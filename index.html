@@ -1502,3 +1502,40 @@ renderCity();
   };
 })();
 </script>
+<script>
+(function(){
+  if (!G.zeroInit) {
+    G.builtPlots = [];
+    Object.keys(G.bldgs).forEach(k => { G.bldgs[k] = 0; });
+    G.zeroInit = true;
+    saveGame(false);
+  }
+
+  const origOpenBldg = openBldgModal;
+  openBldgModal = function(id) {
+    if (!G.builtPlots.includes(id)) {
+      const b = BUILDINGS_DB.find(x => x.id === id);
+      const needTc = id !== 'tc' && (!G.builtPlots.includes('tc') || G.bldgs.tc < 1);
+      const c = getBldgCost(id, 1);
+      const ok = !needTc && G.res.food >= c.food && G.res.wood >= c.wood && G.res.stone >= c.stone && G.res.iron >= c.iron;
+
+      openModal(`🏗️ Pusta Parcela: ${b.name}`, `
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
+          ${spriteHtml(IMG.bldgSheet, b.col, b.row, 5, 5, 52, true)}
+          <div style="font-size:11px; color:#b89f80;">${b.desc}</div>
+        </div>
+        ${needTc ? '<div style="color:#e74c3c; font-size:11px; font-weight:bold; margin-bottom:6px;">❌ Najpierw wybuduj Cytadelę (Ratusz) na głównym wzgórzu!</div>' : ''}
+        <div class="card" style="background:#1c130c; font-size:11px;">
+          <b>Koszt budowy (Poz. 1):</b><br>
+          🌴 ${fmtNum(c.food)} | 🪵 ${fmtNum(c.wood)} | 🧱 ${fmtNum(c.stone)} | ⛏️ ${fmtNum(c.iron)}
+        </div>
+        <button class="btn btn-green" style="width:100%; font-size:12px;" ${!ok?'disabled':''} onclick="constructNewBuilding('${id}')">🔨 WYBUDUJ OD ZERA</button>
+      `);
+      return;
+    }
+    origOpenBldg(id);
+  };
+
+  renderCity();
+})();
+</script>
