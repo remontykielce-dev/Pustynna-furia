@@ -1407,3 +1407,98 @@ renderCity();
 </script>
 </body>
 </html>
+<script>
+(function(){
+  const st = document.createElement('style');
+  st.textContent = `#view-map { height: calc(100vh - 142px) !important; min-height: 440px !important; }`;
+  document.head.appendChild(st);
+
+  setupWorldCanvas = function() {
+    const cv = document.getElementById('world-cv');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const objsImg = new Image(); objsImg.src = IMG.mapObjs;
+    const colsImg = new Image(); colsImg.src = IMG.marchCols;
+    const TILE = 24;
+
+    let drag = false, sx = 0, sy = 0, moved = false;
+    cv.onpointerdown = e => { drag = true; moved = false; sx = e.clientX; sy = e.clientY; };
+    cv.onpointermove = e => {
+      if (!drag) return;
+      const dx = Math.round((e.clientX - sx) / TILE), dy = Math.round((e.clientY - sy) / TILE);
+      if (dx !== 0 || dy !== 0) {
+        moved = true;
+        G.world.camX = Math.max(0, Math.min(1599, G.world.camX - dx));
+        G.world.camY = Math.max(0, Math.min(1599, G.world.camY - dy));
+        sx = e.clientX; sy = e.clientY;
+      }
+    };
+    cv.onpointerup = e => {
+      if (drag && !moved) {
+        const rect = cv.getBoundingClientRect();
+        const gx = Math.round(G.world.camX + (e.clientX - rect.left - rect.width / 2) / TILE);
+        const gy = Math.round(G.world.camY + (e.clientY - rect.top - rect.height / 2) / TILE);
+        const hit = getMapObjects().find(o => Math.abs(o.x - gx) <= Math.ceil(o.size / 2) && Math.abs(o.y - gy) <= Math.ceil(o.size / 2));
+        if (hit) openMapObjectModal(hit);
+      }
+      drag = false;
+    };
+
+    if (mapAnimId) cancelAnimationFrame(mapAnimId);
+    function draw() {
+      if (!document.getElementById('view-map').classList.contains('active')) return;
+      cv.width = cv.clientWidth; cv.height = cv.clientHeight;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const cx = cv.width / 2, cy = cv.height / 2;
+
+      const hqPx = cx + (G.alliance.hqX - G.world.camX) * TILE;
+      const hqPy = cy + (G.alliance.hqY - G.world.camY) * TILE;
+      ctx.fillStyle = 'rgba(52, 152, 219, 0.22)';
+      ctx.strokeStyle = '#3498db'; ctx.lineWidth = 2;
+      ctx.fillRect(hqPx - 7 * TILE, hqPy - 7 * TILE, 14 * TILE, 14 * TILE);
+      ctx.strokeRect(hqPx - 7 * TILE, hqPy - 7 * TILE, 14 * TILE, 14 * TILE);
+
+      getMapObjects().forEach(o => {
+        const px = cx + (o.x - G.world.camX) * TILE;
+        const py = cy + (o.y - G.world.camY) * TILE;
+        const sz = Math.max(36, o.size * 20);
+        if (objsImg.complete) {
+          const sw = objsImg.width / 4, sh = objsImg.height / 4;
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.drawImage(objsImg, o.col * sw, o.row * sh, sw, sh, px - sz / 2, py - sz / 2, sz, sz);
+          ctx.restore();
+        }
+        ctx.fillStyle = 'rgba(18,12,8,0.85)';
+        ctx.fillRect(px - 46, py + sz / 2, 92, 14);
+        ctx.fillStyle = '#ffd700'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(o.name.split(' (')[0], px, py + sz / 2 + 10);
+      });
+
+      const demoBlue = { fromX: G.alliance.hqX, fromY: G.alliance.hqY, toX: G.alliance.hqX + 4, toY: G.alliance.hqY + 4, color: '#3498db', startTime: Date.now() - 4000, endTime: Date.now() + 8000, type: 'bt' };
+      [...G.world.marches, demoBlue].forEach(m => {
+        const x1 = cx + ((m.returning ? m.toX : m.fromX) - G.world.camX) * TILE;
+        const y1 = cy + ((m.returning ? m.toY : m.fromY) - G.world.camY) * TILE;
+        const x2 = cx + ((m.returning ? m.fromX : m.toX) - G.world.camX) * TILE;
+        const y2 = cy + ((m.returning ? m.fromY : m.toY) - G.world.camY) * TILE;
+        ctx.strokeStyle = m.color; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+
+        const prog = Math.min(1, Math.max(0, (Date.now() - m.startTime) / (m.endTime - m.startTime)));
+        const mx = x1 + (x2 - x1) * prog, my = y1 + (y2 - y1) * prog;
+        if (colsImg.complete) {
+          const cw = colsImg.width / 2, ch = colsImg.height / 2;
+          const cCol = m.type === 'gather' ? 1 : 0;
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.drawImage(colsImg, cCol * cw, 0, cw, ch, mx - 18, my - 18, 36, 36);
+          ctx.restore();
+        }
+      });
+
+      mapAnimId = requestAnimationFrame(draw);
+    }
+    draw();
+  };
+})();
+</script>
