@@ -1539,3 +1539,90 @@ renderCity();
   renderCity();
 })();
 </script>
+<style>
+.sp-ico { mix-blend-mode: screen !important; filter: contrast(1.3) brightness(1.15) !important; background: transparent !important; border: none !important; }
+#view-city { padding: 0 !important; position: relative !important; height: calc(100vh - 142px) !important; overflow: auto !important; }
+#view-map { height: calc(100vh - 142px) !important; min-height: 440px !important; }
+.city-canvas { position: relative; width: 760px; height: 680px; background: url('9924.jpg') center/cover no-repeat; margin: 0 auto; }
+.city-plot { position: absolute; transform: translate(-50%, -50%); text-align: center; cursor: pointer; z-index: 5; }
+.plot-tag { background: rgba(18,12,8,0.88); border: 1px solid #c8963e; color: #ffd700; font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; white-space: nowrap; margin-top: -3px; }
+</style>
+<script>
+(function(){
+  Object.assign(IMG, {
+    iconApk:'9937.jpg', splash:'9936.jpg', resSheet:'9940.jpg', worldMap:'9923.jpg',
+    cityBase:'9924.jpg', bldgSheet:'9927.jpg', mapObjs:'9928.jpg', marchCols:'9935.jpg',
+    units:'9929.jpg', heroesSSR:'9925.jpg', heroesSR:'9926.jpg', conqPrev:'9527.jpg',
+    conqArena:'9930.jpg', banners:'9938.jpg', bagItems:'9931.jpg', recAcad:'9932.jpg',
+    tavernBg:'9933.jpg', allyBg:'9939.jpg', golemBg:'9934.jpg', intelBg:'9941.jpg', intelObjs:'9942.jpg'
+  });
+
+  if (!G.zeroInit) {
+    G.builtPlots = [];
+    Object.keys(G.bldgs).forEach(k => { G.bldgs[k] = 0; });
+    G.zeroInit = true;
+    saveGame(false);
+  }
+
+  const COORDS = {
+    tc:[380,145,74], wall:[380,545,68], embassy:[255,215,50], command:[505,215,50],
+    barracks:[210,320,52], stable:[550,320,52], range:[230,435,52], academy:[515,435,52],
+    infirmary:[325,380,48], storehouse:[440,380,48], watchtower:[155,220,48], tavern:[605,220,48],
+    food1:[95,380,42], food2:[95,465,42], food3:[155,535,42], food4:[235,585,42],
+    wood1:[665,380,42], wood2:[665,465,42], wood3:[605,535,42],
+    stone1:[525,585,42], stone2:[455,620,42], stone3:[305,620,42],
+    iron1:[130,305,40], iron2:[630,305,40], iron3:[380,275,44]
+  };
+
+  window.constructNewBuilding = function(id) {
+    const c = getBldgCost(id, 1);
+    if (G.res.food < c.food || G.res.wood < c.wood || G.res.stone < c.stone || G.res.iron < c.iron) return;
+    G.res.food -= c.food; G.res.wood -= c.wood; G.res.stone -= c.stone; G.res.iron -= c.iron;
+    G.builtPlots.push(id); G.bldgs[id] = 1; saveGame(false); closeModal(); renderCity();
+  };
+
+  const origOpen = openBldgModal;
+  openBldgModal = function(id) {
+    if (!G.builtPlots.includes(id)) {
+      const b = BUILDINGS_DB.find(x => x.id === id);
+      const needTc = id !== 'tc' && (!G.builtPlots.includes('tc') || G.bldgs.tc < 1);
+      const c = getBldgCost(id, 1);
+      const ok = !needTc && G.res.food >= c.food && G.res.wood >= c.wood && G.res.stone >= c.stone && G.res.iron >= c.iron;
+      openModal(`🏗️ Pusta Parcela: ${b.name}`, `
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
+          ${spriteHtml(IMG.bldgSheet, b.col, b.row, 5, 5, 52, true)}
+          <div style="font-size:11px; color:#b89f80;">${b.desc}</div>
+        </div>
+        ${needTc ? '<div style="color:#e74c3c; font-size:11px; font-weight:bold; margin-bottom:6px;">❌ Najpierw wybuduj Cytadelę (Ratusz)!</div>' : ''}
+        <div class="card" style="background:#1c130c; font-size:11px;">Koszt: 🌴${fmtNum(c.food)} | 🪵${fmtNum(c.wood)} | 🧱${fmtNum(c.stone)} | ⛏️${fmtNum(c.iron)}</div>
+        <button class="btn btn-green" style="width:100%;" ${!ok?'disabled':''} onclick="constructNewBuilding('${id}')">🔨 WYBUDUJ OD ZERA</button>
+      `);
+      return;
+    }
+    origOpen(id);
+  };
+
+  renderCity = function() {
+    const el = document.getElementById('view-city');
+    const plots = BUILDINGS_DB.map(b => {
+      const [x, y, sz] = COORDS[b.id] ||;
+      if (!G.builtPlots.includes(b.id)) {
+        return `<div class="city-plot" style="left:${x}px; top:${y}px;" onclick="openBldgModal('${b.id}')">
+          <div style="width:40px; height:40px; border-radius:50%; background:rgba(20,14,9,0.8); border:2px dashed #ffd700; display:flex; align-items:center; justify-content:center; color:#ffd700; font-size:20px; font-weight:bold; margin:0 auto;">+</div>
+          <div class="plot-tag" style="color:#58d68d;">${b.name.split(' ')[0]}</div>
+        </div>`;
+      }
+      return `<div class="city-plot" style="left:${x}px; top:${y}px;" onclick="openBldgModal('${b.id}')">
+        ${spriteHtml(IMG.bldgSheet, b.col, b.row, 5, 5, sz, true)}
+        <div class="plot-tag">${b.name.split(' ')[0]} <span style="color:#fff;">Poz.${G.bldgs[b.id]}</span></div>
+      </div>`;
+    }).join('');
+    el.innerHTML = `<div class="city-canvas" style="background-image:url('${IMG.cityBase}')">${plots}</div>`;
+    if (!el.dataset.centered) { el.scrollLeft = 190; el.dataset.centered = '1'; }
+  };
+
+  renderCity();
+})();
+</script>
+</body>
+</html>
