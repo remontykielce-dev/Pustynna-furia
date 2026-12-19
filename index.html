@@ -1286,78 +1286,124 @@ function openSettingsModal() {
   `);
 }
 </script>
+(function(){
+  const P = 'https://' + 'i.postimg.cc/';
+  Object.assign(IMG, {
+    iconApk:   P + 'dDM3CKPW/9937.jpg',
+    splash:    P + 'FHydj1Kg/9936.jpg',
+    resSheet:  P + 'cCW41BR3/9940.jpg',
+    worldMap:  P + 'NGDHnK8V/9923.jpg',
+    cityBase:  P + 'gJdxSpxn/9924.jpg',
+    bldgSheet: P + 'Qt9jJnbD/9927.jpg',
+    mapObjs:   P + '2S0mRf9b/9928.jpg',
+    marchCols: P + 'FRWJ7qKF/9935.jpg',
+    units:     P + 'TY9vg66s/9929.jpg',
+    heroesSSR: P + 'sDtDHz8x/9925.jpg',
+    heroesSR:  P + '4NKx1yWp/9926.jpg',
+    conqPrev:  P + 'hvQRVzKr/9527.jpg',
+    conqArena: P + 'y8b5y6r9/9930.jpg',
+    banners:   P + '6pXLsk2S/9938.jpg',
+    bagItems:  P + 'FFVBnVBm/9931.jpg',
+    recAcad:   P + 'ZnbVhXMT/9932.jpg',
+    tavernBg:  P + 'rFzNCGXT/9933.jpg',
+    allyBg:    P + 'qR3zv7WF/9939.jpg',
+    golemBg:   P + '4y0tFMC6/9934.jpg',
+    intelBg:   P + 'nhWF9J40/9941.jpg',
+    intelObjs: P + 'X7H3tbzY/9942.jpg'
+  });
+  document.getElementById('ico-food').innerHTML  = spriteHtml(IMG.resSheet,0,0,3,2,16,false);
+  document.getElementById('ico-wood').innerHTML  = spriteHtml(IMG.resSheet,1,0,3,2,16,false);
+  document.getElementById('ico-stone').innerHTML = spriteHtml(IMG.resSheet,2,0,3,2,16,false);
+  document.getElementById('ico-iron').innerHTML  = spriteHtml(IMG.resSheet,0,1,3,2,16,false);
+  document.getElementById('ico-gems').innerHTML  = spriteHtml(IMG.resSheet,1,1,3,2,16,false);
+  renderCity();
+})();
+</script>
+<script>
+(function(){
+  const P = 'https://' + 'i.postimg.cc/';
+  Object.assign(IMG, {
+    iconApk:   P + 'dDM3CKPW/9937.jpg',
+    splash:    P + 'FHydj1Kg/9936.jpg',
+    resSheet:  P + 'cCW41BR3/9940.jpg',
+    worldMap:  P + 'NGDHnK8V/9923.jpg',
+    cityBase:  P + 'gJdxSpxn/9924.jpg',
+    bldgSheet: P + 'Qt9jJnbD/9927.jpg',
+    mapObjs:   P + '2S0mRf9b/9928.jpg',
+    marchCols: P + 'FRWJ7qKF/9935.jpg',
+    units:     P + 'TY9vg66s/9929.jpg',
+    heroesSSR: P + 'sDtDHz8x/9925.jpg',
+    heroesSR:  P + '4NKx1yWp/9926.jpg',
+    conqPrev:  P + 'hvQRVzKr/9527.jpg',
+    conqArena: P + 'y8b5y6r9/9930.jpg',
+    banners:   P + '6pXLsk2S/9938.jpg',
+    bagItems:  P + 'FFVBnVBm/9931.jpg',
+    recAcad:   P + 'ZnbVhXMT/9932.jpg',
+    tavernBg:  P + 'rFzNCGXT/9933.jpg',
+    allyBg:    P + 'qR3zv7WF/9939.jpg',
+    golemBg:   P + '4y0tFMC6/9934.jpg',
+    intelBg:   P + 'nhWF9J40/9941.jpg',
+    intelObjs: P + 'X7H3tbzY/9942.jpg'
+  });
+  document.getElementById('ico-food').innerHTML  = spriteHtml(IMG.resSheet,0,0,3,2,16,false);
+  document.getElementById('ico-wood').innerHTML  = spriteHtml(IMG.resSheet,1,0,3,2,16,false);
+  document.getElementById('ico-stone').innerHTML = spriteHtml(IMG.resSheet,2,0,3,2,16,false);
+  document.getElementById('ico-iron').innerHTML  = spriteHtml(IMG.resSheet,0,1,3,2,16,false);
+  document.getElementById('ico-gems').innerHTML  = spriteHtml(IMG.resSheet,1,1,3,2,16,false);
+  renderCity();
+})();
+</script>
 <style>
-.sp-ico { mix-blend-mode: normal !important; opacity: 1 !important; visibility: visible !important; border-radius: 6px; }
-
-#view-map { height: calc(100vh - 155px) !important; min-height: 420px !important; }
+.sp-ico { mix-blend-mode: screen !important; filter: contrast(1.32) brightness(1.15) !important; background-color: transparent !important; border: none !important; }
+#view-city { padding: 0 !important; position: relative !important; height: calc(100vh - 142px) !important; overflow: auto !important; }
+.city-canvas { position: relative; width: 760px; height: 680px; background: url('https://postimg.cc') center/cover no-repeat; margin: 0 auto; }
+.city-plot { position: absolute; transform: translate(-50%, -50%); text-align: center; cursor: pointer; z-index: 5; transition: transform 0.12s; }
+.city-plot:active { transform: translate(-50%, -50%) scale(0.92); }
+.plot-tag { background: rgba(18,12,8,0.88); border: 1px solid #c8963e; color: #ffd700; font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; white-space: nowrap; margin-top: -4px; box-shadow: 0 2px 4px #000; }
+.plot-act { background: #27ae60; color: #fff; font-size: 9px; padding: 1px 5px; border-radius: 8px; }
 </style>
+<script>
+const CITY_COORDS = {
+  tc:[380,145,74], wall:[380,545,68], embassy:[255,215,50], command:[505,215,50],
+  barracks:[210,320,52], stable:[550,320,52], range:[230,435,52], academy:[515,435,52],
+  infirmary:[325,380,48], storehouse:[440,380,48], watchtower:[155,220,48], tavern:[605,220,48],
+  food1:[95,380,42], food2:[95,465,42], food3:[155,535,42], food4:[235,585,42],
+  wood1:[665,380,42], wood2:[665,465,42], wood3:[605,535,42],
+  stone1:[525,585,42], stone2:[455,620,42], stone3:[305,620,42],
+  iron1:[130,305,40], iron2:[630,305,40], iron3:[380,275,44]
+};
+
+renderCity = function() {
+  const el = document.getElementById('view-city');
+  let qHtml = '';
+  if (G.buildQueue) {
+    const b = BUILDINGS_DB.find(x => x.id === G.buildQueue.id);
+    const left = Math.max(0, (G.buildQueue.endTime - Date.now()) / 1000);
+    qHtml = `<div style="position:sticky; top:6px; left:6px; right:6px; z-index:20; margin:6px; background:rgba(18,12,8,0.92); border:1px solid #2ecc71; border-radius:8px; padding:6px 8px; display:flex; justify-content:space-between; align-items:center; font-size:11px;">
+      <span>🔨 <b>${b.name}</b> → Poz.${G.buildQueue.targetLvl} (${fmtTime(left)})</span>
+      <div style="display:flex; gap:4px;">
+        <button class="btn btn-blue" style="padding:3px 7px;" onclick="helpBuild()">🤝 Pomoc</button>
+        <button class="btn btn-green" style="padding:3px 7px;" onclick="speedBuild(300)">⏩ -5m</button>
+      </div>
+    </div>`;
+  }
+
+  const plots = BUILDINGS_DB.map(b => {
+    const [x, y, sz] = CITY_COORDS[b.id] ||;
+    const lvl = G.bldgs[b.id] || 1;
+    const isUp = G.buildQueue && G.buildQueue.id === b.id;
+    const isTr = b.type === 'train' && G.trainQueue[b.unit];
+    return `<div class="city-plot" style="left:${x}px; top:${y}px;" onclick="openBldgModal('${b.id}')">
+      ${isUp ? '<div class="plot-act">🔨 Budowa</div>' : (isTr ? '<div class="plot-act">⚔️ Szkolenie</div>' : '')}
+      ${spriteHtml(IMG.bldgSheet, b.col, b.row, 5, 5, sz, true)}
+      <div class="plot-tag">${b.name.split(' ')[0]} <span style="color:#fff;">Poz.${lvl}</span></div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = qHtml + `<div class="city-canvas" style="background-image:url('${IMG.cityBase}')">${plots}</div>`;
+  if (!el.dataset.centered) { el.scrollLeft = 190; el.dataset.centered = '1'; }
+};
+renderCity();
+</script>
 </body>
 </html>
-<script>
-(function(){
-  const P = 'https://' + 'i.postimg.cc/';
-  Object.assign(IMG, {
-    iconApk:   P + 'dDM3CKPW/9937.jpg',
-    splash:    P + 'FHydj1Kg/9936.jpg',
-    resSheet:  P + 'cCW41BR3/9940.jpg',
-    worldMap:  P + 'NGDHnK8V/9923.jpg',
-    cityBase:  P + 'gJdxSpxn/9924.jpg',
-    bldgSheet: P + 'Qt9jJnbD/9927.jpg',
-    mapObjs:   P + '2S0mRf9b/9928.jpg',
-    marchCols: P + 'FRWJ7qKF/9935.jpg',
-    units:     P + 'TY9vg66s/9929.jpg',
-    heroesSSR: P + 'sDtDHz8x/9925.jpg',
-    heroesSR:  P + '4NKx1yWp/9926.jpg',
-    conqPrev:  P + 'hvQRVzKr/9527.jpg',
-    conqArena: P + 'y8b5y6r9/9930.jpg',
-    banners:   P + '6pXLsk2S/9938.jpg',
-    bagItems:  P + 'FFVBnVBm/9931.jpg',
-    recAcad:   P + 'ZnbVhXMT/9932.jpg',
-    tavernBg:  P + 'rFzNCGXT/9933.jpg',
-    allyBg:    P + 'qR3zv7WF/9939.jpg',
-    golemBg:   P + '4y0tFMC6/9934.jpg',
-    intelBg:   P + 'nhWF9J40/9941.jpg',
-    intelObjs: P + 'X7H3tbzY/9942.jpg'
-  });
-  document.getElementById('ico-food').innerHTML  = spriteHtml(IMG.resSheet,0,0,3,2,16,false);
-  document.getElementById('ico-wood').innerHTML  = spriteHtml(IMG.resSheet,1,0,3,2,16,false);
-  document.getElementById('ico-stone').innerHTML = spriteHtml(IMG.resSheet,2,0,3,2,16,false);
-  document.getElementById('ico-iron').innerHTML  = spriteHtml(IMG.resSheet,0,1,3,2,16,false);
-  document.getElementById('ico-gems').innerHTML  = spriteHtml(IMG.resSheet,1,1,3,2,16,false);
-  renderCity();
-})();
-</script>
-<script>
-(function(){
-  const P = 'https://' + 'i.postimg.cc/';
-  Object.assign(IMG, {
-    iconApk:   P + 'dDM3CKPW/9937.jpg',
-    splash:    P + 'FHydj1Kg/9936.jpg',
-    resSheet:  P + 'cCW41BR3/9940.jpg',
-    worldMap:  P + 'NGDHnK8V/9923.jpg',
-    cityBase:  P + 'gJdxSpxn/9924.jpg',
-    bldgSheet: P + 'Qt9jJnbD/9927.jpg',
-    mapObjs:   P + '2S0mRf9b/9928.jpg',
-    marchCols: P + 'FRWJ7qKF/9935.jpg',
-    units:     P + 'TY9vg66s/9929.jpg',
-    heroesSSR: P + 'sDtDHz8x/9925.jpg',
-    heroesSR:  P + '4NKx1yWp/9926.jpg',
-    conqPrev:  P + 'hvQRVzKr/9527.jpg',
-    conqArena: P + 'y8b5y6r9/9930.jpg',
-    banners:   P + '6pXLsk2S/9938.jpg',
-    bagItems:  P + 'FFVBnVBm/9931.jpg',
-    recAcad:   P + 'ZnbVhXMT/9932.jpg',
-    tavernBg:  P + 'rFzNCGXT/9933.jpg',
-    allyBg:    P + 'qR3zv7WF/9939.jpg',
-    golemBg:   P + '4y0tFMC6/9934.jpg',
-    intelBg:   P + 'nhWF9J40/9941.jpg',
-    intelObjs: P + 'X7H3tbzY/9942.jpg'
-  });
-  document.getElementById('ico-food').innerHTML  = spriteHtml(IMG.resSheet,0,0,3,2,16,false);
-  document.getElementById('ico-wood').innerHTML  = spriteHtml(IMG.resSheet,1,0,3,2,16,false);
-  document.getElementById('ico-stone').innerHTML = spriteHtml(IMG.resSheet,2,0,3,2,16,false);
-  document.getElementById('ico-iron').innerHTML  = spriteHtml(IMG.resSheet,0,1,3,2,16,false);
-  document.getElementById('ico-gems').innerHTML  = spriteHtml(IMG.resSheet,1,1,3,2,16,false);
-  renderCity();
-})();
-</script>
