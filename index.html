@@ -1327,3 +1327,37 @@ function openSettingsModal() {
   renderCity();
 })();
 </script>
+<script>
+(function(){
+  const P = 'https://' + 'i.postimg.cc/';
+  Object.assign(IMG, {
+    iconApk:   P + 'dDM3CKPW/9937.jpg',
+    splash:    P + 'FHydj1Kg/9936.jpg',
+    resSheet:  P + 'cCW41BR3/9940.jpg',
+    worldMap:  P + 'NGDHnK8V/9923.jpg',
+    cityBase:  P + 'gJdxSpxn/9924.jpg',
+    bldgSheet: P + 'Qt9jJnbD/9927.jpg',
+    mapObjs:   P + '2S0mRf9b/9928.jpg',
+    marchCols: P + 'FRWJ7qKF/9935.jpg',
+    units:     P + 'TY9vg66s/9929.jpg',
+    heroesSSR: P + 'sDtDHz8x/9925.jpg',
+    heroesSR:  P + '4NKx1yWp/9926.jpg',
+    conqPrev:  P + 'hvQRVzKr/9527.jpg',
+    conqArena: P + 'y8b5y6r9/9930.jpg',
+    banners:   P + '6pXLsk2S/9938.jpg',
+    bagItems:  P + 'FFVBnVBm/9931.jpg',
+    recAcad:   P + 'ZnbVhXMT/9932.jpg',
+    tavernBg:  P + 'rFzNCGXT/9933.jpg',
+    allyBg:    P + 'qR3zv7WF/9939.jpg',
+    golemBg:   P + '4y0tFMC6/9934.jpg',
+    intelBg:   P + 'nhWF9J40/9941.jpg',
+    intelObjs: P + 'X7H3tbzY/9942.jpg'
+  });
+  document.getElementById('ico-food').innerHTML  = spriteHtml(IMG.resSheet,0,0,3,2,16,false);
+  document.getElementById('ico-wood').innerHTML  = spriteHtml(IMG.resSheet,1,0,3,2,16,false);
+  document.getElementById('ico-stone').innerHTML = spriteHtml(IMG.resSheet,2,0,3,2,16,false);
+  document.getElementById('ico-iron').innerHTML  = spriteHtml(IMG.resSheet,0,1,3,2,16,false);
+  document.getElementById('ico-gems').innerHTML  = spriteHtml(IMG.resSheet,1,1,3,2,16,false);
+  renderCity();
+})();
+</script>
