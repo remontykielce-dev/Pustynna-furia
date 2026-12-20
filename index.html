@@ -1630,7 +1630,7 @@ renderCity();
 </html>
 <style>
   #view-city{padding:0!important;overflow:auto!important;position:relative!important}
-  #pf-city-canvas{position:relative;width:1000px;height:1000px;background-size:cover;background-position:center}
+  #pf-city-canvas{position:relative;width:1200px;height:900px;background-size:cover;background-position:center}
   .pf-plot{position:absolute;transform:translate(-50%,-50%);text-align:center;cursor:pointer;z-index:5}
   .pf-plus{width:44px;height:44px;border-radius:50%;background:rgba(43,138,158,.92);border:2px dashed #f3c65f;color:#fff;font-size:24px;font-weight:700;display:grid;place-items:center;margin:0 auto;box-shadow:0 0 12px rgba(243,198,95,.8)}
   .pf-bimg{width:88px;height:88px;background-size:500% 500%;background-repeat:no-repeat;margin:0 auto;filter:drop-shadow(0 5px 5px rgba(0,0,0,.65))}
@@ -1639,13 +1639,17 @@ renderCity();
 <script>
 (function(){
   let cleanBldgUrl='';
-  const COORDS={
-    tc:[500,430],wall:[500,620],embassy:[360,410],command:[640,410],barracks:[310,520],
-    stable:[690,520],range:[370,630],academy:[630,630],infirmary:[250,420],store:[750,420],
-    watchtower:[500,270],tavern:[380,300],food1:[180,310],food2:[210,590],food3:[240,710],
-    food4:[340,760],wood1:[820,310],wood2:[790,590],wood3:[760,710],wood4:[660,760],
-    stone1:[440,790],stone2:[560,790],iron1:[430,220],iron2:[570,220],iron3:[500,170]
+    const COORDS={
+    tc:[350,185], wall:[735,805],
+    embassy:[555,275], command:[705,275], barracks:[640,355], stable:[790,355],
+    range:[210,415], academy:[140,480], infirmary:[285,485], store:[215,565],
+    tavern:[355,615], watchtower:[920,445],
+    food1:[380,685], food2:[485,720], food3:[305,745], food4:[675,525],
+    wood1:[770,560], wood2:[625,625],
+    stone1:[855,525], stone2:[985,535], stone3:[815,635], stone4:[935,640],
+    iron1:[410,805], iron2:[540,805], iron3:[660,720]
   };
+
   function prepareCleanSheet(){
     if(cleanBldgUrl||!IMG.bldgSheet)return;
     const im=new Image();im.crossOrigin='anonymous';
@@ -1670,3 +1674,5 @@ renderCity();
   renderCity();
 })();
 </script>
+</body>
+</html>
