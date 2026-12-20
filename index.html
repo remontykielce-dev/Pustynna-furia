@@ -1644,15 +1644,15 @@ renderCity();
   .pf-bimg{width:96px;height:96px;background-size:500% 500%;background-repeat:no-repeat;margin:0 auto;filter:drop-shadow(0 5px 5px rgba(0,0,0,.6))}
   .pf-lbl{background:rgba(36,27,19,.92);border:1px solid #f3c65f;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;color:#fff;white-space:nowrap;display:inline-block;margin-top:-6px}
   #pf-drawer{position:fixed;top:96px;left:0;width:225px;background:rgba(43,34,26,.95);border:1px solid #7a6248;border-left:none;border-radius:0 10px 10px 0;z-index:85;transform:translateX(-100%);transition:.25s;font-size:11px;color:#fff}
-  const PCT={
+    const PCT={
     tc:[29.2,19.5], wall:[61.2,89.0],
-    embassy:[48.0,27.8], command:[60.0,27.8], barracks:[54.2,37.2], stable:[66.7,37.2],
-    range:[18.8,44.5], academy:[10.5,50.5], infirmary:[24.5,51.0], store:[16.2,61.0],
-    tavern:[25.5,64.5], watchtower:[76.7,47.2],
-    food1:[45.8,65.5], food2:[55.5,70.5], food3:[36.5,73.5], food4:[55.8,56.1],
-    wood1:[64.2,61.1], wood2:[51.7,67.8],
-    stone1:[71.7,56.1], stone2:[82.1,57.2], stone3:[68.3,68.3], stone4:[78.3,68.9],
-    iron1:[34.2,86.5], iron2:[45.0,86.5], iron3:[55.0,78.3]
+    embassy:[47.5,24.5], command:[60.5,24.5], barracks:[54.0,32.5], stable:[67.5,32.5],
+    range:[18.5,42.5], academy:[10.5,49.5], infirmary:[24.5,49.5], store:[16.5,58.5],
+    tavern:[27.5,61.5], watchtower:[78.5,46.5],
+    food1:[32.5,70.5], food2:[41.5,73.5], food3:[26.5,79.5], food4:[51.5,74.5],
+    wood1:[36.5,82.5], wood2:[47.5,83.5],
+    stone1:[69.5,53.5], stone2:[82.5,53.5], stone3:[73.5,63.5], stone4:[86.5,63.5],
+    iron1:[34.5,89.5], iron2:[46.5,89.5], iron3:[78.5,74.5]
   };
   function stripBlackToPng(src,cb){
     const im=new Image();im.crossOrigin='anonymous';
@@ -1671,10 +1671,13 @@ renderCity();
   }
   stripBlackToPng('./image_832d1005.jpg',u=>{IMG.bldgSheet=u;renderCity();});
   stripBlackToPng('./image_c574c4b.jpg',u=>{IMG.mapObjs=u;});
+  const st=document.createElement('style');
+  st.textContent='#top-bar,#top-bar *{color:#f3e7d0!important}#bottom-nav .nav-btn{color:#f3e7d0!important;font-weight:700!important}#bottom-nav .nav-btn.active{color:#f3c65f!important}';
+  document.head.appendChild(st);
   const nav=document.getElementById('bottom-nav');
-  if(nav){nav.style.color='#f3e7d0';nav.innerHTML='<div class="nav-btn" style="color:#f3e7d0" onclick="switchView(\'conquest\',this)"><span>⚔️</span>Podbój</div><div class="nav-btn" style="color:#f3e7d0" onclick="switchView(\'heroes\',this)"><span>🦸</span>Bohaterowie</div><div class="nav-btn" style="color:#f3e7d0" onclick="switchView(\'bag\',this)"><span>🎒</span>Plecak</div><div class="nav-btn" style="color:#f3e7d0" onclick="openBldgModal(\'tavern\')"><span>⚖️</span>Sklep</div><div class="nav-btn" style="color:#f3e7d0" onclick="switchView(\'alliance\',this)"><span>🛡️</span>Sojusz</div><div class="nav-btn active" style="color:#f3c65f" onclick="const m=this.dataset.m!==\'w\';this.dataset.m=m?\'w\':\'c\';this.innerHTML=m?\'<span>🏰</span>Miasto\':\'<span>🗺️</span>Świat\';switchView(m?\'map\':\'city\',this)"><span>🗺️</span>Świat</div>';}
+  if(nav){nav.innerHTML='<div class="nav-btn" onclick="switchView(\'conquest\',this)"><span>⚔️</span>Podbój</div><div class="nav-btn" onclick="switchView(\'heroes\',this)"><span>🦸</span>Bohaterowie</div><div class="nav-btn" onclick="switchView(\'bag\',this)"><span>🎒</span>Plecak</div><div class="nav-btn" onclick="openBldgModal(\'tavern\')"><span>⚖️</span>Sklep</div><div class="nav-btn" onclick="switchView(\'alliance\',this)"><span>🛡️</span>Sojusz</div><div class="nav-btn active" onclick="const m=this.dataset.m!==\'w\';this.dataset.m=m?\'w\':\'c\';this.innerHTML=m?\'<span>🏰</span>Miasto\':\'<span>🗺️</span>Świat\';switchView(m?\'map\':\'city\',this)"><span>🗺️</span>Świat</div>';}
   const origDef=createDefaultState, origModal=openBldgModal;
-  window.createDefaultState=function(){const st=origDef();BUILDINGS_DB.forEach(b=>st.bldgs[b.id]=0);return st;};
+  window.createDefaultState=function(){const s=origDef();BUILDINGS_DB.forEach(b=>s.bldgs[b.id]=0);return s;};
   window.buildLevelOne=function(id){
     if(id!=='tc'&&(G.bldgs.tc||0)<1)return alert('Najpierw wybuduj Cytadelę na górnym tarasie!');
     if(G.buildQueue)return alert('Kolejka budowy jest już zajęta!');
@@ -1709,3 +1712,4 @@ renderCity();
 </script>
 </body>
 </html>
+
