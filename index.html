@@ -1628,7 +1628,7 @@ renderCity();
 </script>
 </body>
 </html>
-<style>
+ <style>
   :root{--bg-panel:#ebe1ce;--bg-card:#fff8eb;--border-gold:#8c7051;--gold-bright:#f3c65f;--text-main:#3b2e23;--text-muted:#6e5841}
   #top-bar{background:linear-gradient(#5c4736,#3d2f23)!important;border-bottom:2px solid #8c7051!important}
   #bottom-nav{background:linear-gradient(#5a4635,#382b20)!important;border-top:2px solid #f3c65f!important;grid-template-columns:repeat(6,1fr)!important}
@@ -1641,8 +1641,8 @@ renderCity();
   #pf-city-canvas{position:relative;width:1200px;height:900px;background-size:100% 100%}
   .pf-plot{position:absolute;transform:translate(-50%,-50%);text-align:center;cursor:pointer;z-index:5}
   .pf-plus{width:42px;height:42px;border-radius:50%;background:rgba(43,138,158,.92);border:2px dashed #f3c65f;color:#fff;font-size:22px;font-weight:700;display:grid;place-items:center;margin:0 auto;box-shadow:0 0 12px rgba(243,198,95,.85)}
-  .pf-bimg{width:92px;height:92px;background-size:500% 500%;background-repeat:no-repeat;margin:0 auto;mix-blend-mode:lighten;filter:contrast(1.22) brightness(1.06) drop-shadow(0 4px 4px rgba(0,0,0,.5))}
-  .pf-lbl{background:rgba(36,27,19,.92);border:1px solid #f3c65f;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;color:#fff;white-space:nowrap;display:inline-block;margin-top:-4px}
+  .pf-bimg{width:96px;height:96px;background-size:500% 500%;background-repeat:no-repeat;margin:0 auto;filter:drop-shadow(0 5px 5px rgba(0,0,0,.6))}
+  .pf-lbl{background:rgba(36,27,19,.92);border:1px solid #f3c65f;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;color:#fff;white-space:nowrap;display:inline-block;margin-top:-6px}
   #pf-drawer{position:fixed;top:96px;left:0;width:225px;background:rgba(43,34,26,.95);border:1px solid #7a6248;border-left:none;border-radius:0 10px 10px 0;z-index:85;transform:translateX(-100%);transition:.25s;font-size:11px;color:#fff}
   #pf-drawer.open{transform:translateX(0)}
   #pf-dbtn{position:absolute;right:-22px;top:35%;width:22px;height:48px;background:#4e3d2f;border:1px solid #7a6248;border-left:none;border-radius:0 8px 8px 0;color:#f3c65f;display:grid;place-items:center;font-weight:700;cursor:pointer}
@@ -1652,18 +1652,38 @@ renderCity();
 <div id="pf-drawer"><div id="pf-dbtn" onclick="this.parentElement.classList.toggle('open');this.textContent=this.parentElement.classList.contains('open')?'◀':'▶'">▶</div><div class="pfd-sec">🔨 Budowa</div><div id="pfd-b" class="pfd-row">Wolne</div><div class="pfd-sec">🛡️ Szkolenie</div><div id="pfd-t" class="pfd-row">Brak</div><div class="pfd-sec">📘 Badania</div><div id="pfd-r" class="pfd-row">Brak</div><div class="pfd-sec">🚩 Przemarsze</div><div id="pfd-m" class="pfd-row">0 aktywnych</div></div>
 <script>
 (function(){
-  const COORDS={
-    tc:[350,175], wall:[735,800],
-    embassy:[575,250], command:[720,250], barracks:[650,335], stable:[800,335],
-    range:[225,400], academy:[140,475], infirmary:[295,480], store:[225,565],
-    tavern:[370,595], watchtower:[920,425],
-    food1:[395,665], food2:[490,705], food3:[320,730], food4:[670,505],
-    wood1:[770,550], wood2:[620,610],
-    stone1:[860,505], stone2:[985,515], stone3:[820,615], stone4:[940,620],
-    iron1:[410,795], iron2:[540,795], iron3:[660,705]
+  IMG.bldgSheet='./image_832d1005.jpg';
+  IMG.mapObjs='./image_c574c4b.jpg';
+  IMG.worldMap='./image_92c05d59.jpg';
+  const PCT={
+    tc:[29.2,19.5], wall:[61.2,89.0],
+    embassy:[48.0,27.8], command:[60.0,27.8], barracks:[54.2,37.2], stable:[66.7,37.2],
+    range:[18.8,44.5], academy:[11.7,52.8], infirmary:[24.6,53.3], store:[18.8,62.8],
+    tavern:[30.8,66.1], watchtower:[76.7,47.2],
+    food1:[32.9,73.9], food2:[40.8,78.3], food3:[26.7,81.1], food4:[55.8,56.1],
+    wood1:[64.2,61.1], wood2:[51.7,67.8],
+    stone1:[71.7,56.1], stone2:[82.1,57.2], stone3:[68.3,68.3], stone4:[78.3,68.9],
+    iron1:[34.2,88.3], iron2:[45.0,88.3], iron3:[55.0,78.3]
   };
+  function stripBlackToPng(src,cb){
+    const im=new Image();im.crossOrigin='anonymous';
+    im.onload=()=>{
+      const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
+      const x=c.getContext('2d');x.drawImage(im,0,0);
+      const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+      for(let i=0;i<p.length;i+=4){
+        const br=Math.max(p[i],p[i+1],p[i+2]);
+        if(br<32)p[i+3]=0;
+        else if(br<52)p[i+3]=Math.round((br-32)/20*255);
+      }
+      x.putImageData(d,0,0);cb(c.toDataURL('image/png'));
+    };
+    im.src=src;
+  }
+  stripBlackToPng('./image_832d1005.jpg',u=>{IMG.bldgSheet=u;renderCity();});
+  stripBlackToPng('./image_c574c4b.jpg',u=>{IMG.mapObjs=u;});
   const nav=document.getElementById('bottom-nav');
-  if(nav){nav.innerHTML='<div class="nav-btn" onclick="switchView(\'conquest\',this)"><span>⚔️</span>Podbój</div><div class="nav-btn" onclick="switchView(\'heroes\',this)"><span>🦸</span>Bohaterowie</div><div class="nav-btn" onclick="switchView(\'bag\',this)"><span>🎒</span>Plecak</div><div class="nav-btn" onclick="openBldgModal(\'tavern\')"><span>⚖️</span>Sklep</div><div class="nav-btn" onclick="switchView(\'alliance\',this)"><span>🛡️</span>Sojusz</div><div class="nav-btn active" id="lr-sw" onclick="const m=this.dataset.m!==\'w\';this.dataset.m=m?\'w\':\'c\';this.innerHTML=m?\'<span>🏰</span>Miasto\':\'<span>🗺️</span>Świat\';switchView(m?\'map\':\'city\',this)"><span>🗺️</span>Świat</div>';}
+  if(nav){nav.innerHTML='<div class="nav-btn" onclick="switchView(\'conquest\',this)"><span>⚔️</span>Podbój</div><div class="nav-btn" onclick="switchView(\'heroes\',this)"><span>🦸</span>Bohaterowie</div><div class="nav-btn" onclick="switchView(\'bag\',this)"><span>🎒</span>Plecak</div><div class="nav-btn" onclick="openBldgModal(\'tavern\')"><span>⚖️</span>Sklep</div><div class="nav-btn" onclick="switchView(\'alliance\',this)"><span>🛡️</span>Sojusz</div><div class="nav-btn active" onclick="const m=this.dataset.m!==\'w\';this.dataset.m=m?\'w\':\'c\';this.innerHTML=m?\'<span>🏰</span>Miasto\':\'<span>🗺️</span>Świat\';switchView(m?\'map\':\'city\',this)"><span>🗺️</span>Świat</div>';}
   const origDef=createDefaultState, origModal=openBldgModal;
   window.createDefaultState=function(){const st=origDef();BUILDINGS_DB.forEach(b=>st.bldgs[b.id]=0);return st;};
   window.buildLevelOne=function(id){
@@ -1684,14 +1704,14 @@ renderCity();
   window.renderCity=function(){
     const el=document.getElementById('view-city'),now=Date.now();
     el.innerHTML='<div id="pf-city-canvas" style="background-image:url(\''+IMG.cityBase+'\')">'+BUILDINGS_DB.map(b=>{
-      const lv=G.bldgs[b.id]||0,[x,y]=COORDS[b.id]||[500,500];
+      const lv=G.bldgs[b.id]||0,[xp,yp]=PCT[b.id]||[50,50];
       if(G.buildQueue&&G.buildQueue.id===b.id){
         const rem=Math.max(0,(G.buildQueue.endTime-now)/1000);
-        return '<div class="pf-plot" style="left:'+x+'px;top:'+y+'px" onclick="finishBuildNow()"><div class="pf-plus" style="background:#d97706;font-size:16px">🔨</div><div class="pf-lbl" style="border-color:#4ade80">Budowa '+fmtTime(rem)+' <b style="color:#4ade80">[Darmowe ✓]</b></div></div>';
+        return '<div class="pf-plot" style="left:'+xp+'%;top:'+yp+'%" onclick="finishBuildNow()"><div class="pf-plus" style="background:#d97706;font-size:16px">🔨</div><div class="pf-lbl" style="border-color:#4ade80">Budowa '+fmtTime(rem)+' <b style="color:#4ade80">[Darmowe ✓]</b></div></div>';
       }
       return lv===0
-        ?'<div class="pf-plot" style="left:'+x+'px;top:'+y+'px" onclick="openBldgModal(\''+b.id+'\')"><div class="pf-plus">+</div><div class="pf-lbl">'+b.name+'</div></div>'
-        :'<div class="pf-plot" style="left:'+x+'px;top:'+y+'px" onclick="openBldgModal(\''+b.id+'\')"><div class="pf-bimg" style="background-image:url(\''+IMG.bldgSheet+'\');background-position:'+(b.col*25)+'% '+(b.row*25)+'%"></div><div class="pf-lbl"><b style="color:#f3c65f">'+lv+'</b> '+b.name+'</div></div>';
+        ?'<div class="pf-plot" style="left:'+xp+'%;top:'+yp+'%" onclick="openBldgModal(\''+b.id+'\')"><div class="pf-plus">+</div><div class="pf-lbl">'+b.name+'</div></div>'
+        :'<div class="pf-plot" style="left:'+xp+'%;top:'+yp+'%" onclick="openBldgModal(\''+b.id+'\')"><div class="pf-bimg" style="background-image:url(\''+IMG.bldgSheet+'\');background-position:'+(b.col*25)+'% '+(b.row*25)+'%"></div><div class="pf-lbl"><b style="color:#f3c65f">'+lv+'</b> '+b.name+'</div></div>';
     }).join('')+'</div>';
   };
   setInterval(()=>{const now=Date.now();if(G.buildQueue&&document.getElementById('view-city').classList.contains('active'))renderCity();document.getElementById('pfd-b').textContent=G.buildQueue?G.buildQueue.id+' ('+fmtTime((G.buildQueue.endTime-now)/1000)+')':'Wolne miejsce';},1000);
