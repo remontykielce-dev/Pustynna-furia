@@ -1628,3 +1628,45 @@ renderCity();
 </script>
 </body>
 </html>
+<style>
+  #view-city{padding:0!important;overflow:auto!important;position:relative!important}
+  #pf-city-canvas{position:relative;width:1000px;height:1000px;background-size:cover;background-position:center}
+  .pf-plot{position:absolute;transform:translate(-50%,-50%);text-align:center;cursor:pointer;z-index:5}
+  .pf-plus{width:44px;height:44px;border-radius:50%;background:rgba(43,138,158,.92);border:2px dashed #f3c65f;color:#fff;font-size:24px;font-weight:700;display:grid;place-items:center;margin:0 auto;box-shadow:0 0 12px rgba(243,198,95,.8)}
+  .pf-bimg{width:88px;height:88px;background-size:500% 500%;background-repeat:no-repeat;margin:0 auto;filter:drop-shadow(0 5px 5px rgba(0,0,0,.65))}
+  .pf-lbl{background:rgba(36,27,19,.92);border:1px solid #f3c65f;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;color:#fff;white-space:nowrap;display:inline-block;margin-top:-2px}
+</style>
+<script>
+(function(){
+  let cleanBldgUrl='';
+  const COORDS={
+    tc:[500,430],wall:[500,620],embassy:[360,410],command:[640,410],barracks:[310,520],
+    stable:[690,520],range:[370,630],academy:[630,630],infirmary:[250,420],store:[750,420],
+    watchtower:[500,270],tavern:[380,300],food1:[180,310],food2:[210,590],food3:[240,710],
+    food4:[340,760],wood1:[820,310],wood2:[790,590],wood3:[760,710],wood4:[660,760],
+    stone1:[440,790],stone2:[560,790],iron1:[430,220],iron2:[570,220],iron3:[500,170]
+  };
+  function prepareCleanSheet(){
+    if(cleanBldgUrl||!IMG.bldgSheet)return;
+    const im=new Image();im.crossOrigin='anonymous';
+    im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4)if(p[i]<26&&p[i+1]<26&&p[i+2]<26)p[i+3]=0;x.putImageData(d,0,0);cleanBldgUrl=c.toDataURL();renderCity();};
+    im.src=IMG.bldgSheet;
+  }
+  const origDef=createDefaultState;
+  window.createDefaultState=function(){const st=origDef();BUILDINGS_DB.forEach(b=>st.bldgs[b.id]=0);return st;};
+  if(Object.values(G.bldgs).every(v=>v===1)&&calcPower()<15000){BUILDINGS_DB.forEach(b=>G.bldgs[b.id]=0);}
+  window.renderCity=function(){
+    prepareCleanSheet();
+    const el=document.getElementById('view-city');
+    const plots=BUILDINGS_DB.map(b=>{
+      const lv=G.bldgs[b.id]||0,[x,y]=COORDS[b.id]||[500,500];
+      const bg=cleanBldgUrl||IMG.bldgSheet;
+      return lv===0
+        ?`<div class="pf-plot" style="left:${x}px;top:${y}px" onclick="openBldgModal('${b.id}')"><div class="pf-plus">+</div><div class="pf-lbl">${b.name}</div></div>`
+        :`<div class="pf-plot" style="left:${x}px;top:${y}px" onclick="openBldgModal('${b.id}')"><div class="pf-bimg" style="background-image:url('${bg}');background-position:${b.col*25}% ${b.row*25}%"></div><div class="pf-lbl"><b style="color:#f3c65f">${lv}</b> ${b.name}</div></div>`;
+    }).join('');
+    el.innerHTML=`<div id="pf-city-canvas" style="background-image:url('${IMG.cityBase}')">${plots}</div>`;
+  };
+  renderCity();
+})();
+</script>
