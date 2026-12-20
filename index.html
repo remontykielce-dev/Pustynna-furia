@@ -1472,17 +1472,6 @@ window.lrOpen=function(tab,btn){
   if(tab==='alliance'){t.textContent='🛡️ Sojusz [ICE]';b.innerHTML=`<div class="lrm-grid" style="grid-template-columns:1fr 1fr"><div class="lrm-box">⚔️ <b>Wojna</b></div><div class="lrm-box">🎁 <b>Skrzynie</b></div><div class="lrm-box">🚩 <b>Terytorium</b></div><div class="lrm-box">📘 <b>Technologia</b></div></div><button class="lr-btn" style="background:#b83227" onclick="m.style.display='none';lrSimulateAttack(true,52)">🚨 Testuj Alarm Ataku Wroga (52s)</button><button class="lr-btn" onclick="lrSimulateAttack(false)">✅ Wyłącz Alarm Ataku</button>`;}
 };
 </script>
-  <div id="lr-img-test" style="position:fixed;inset:60px 10px 65px 10px;background:#2b2117;border:2px solid var(--gold);border-radius:10px;z-index:9998;overflow:auto;padding:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:10px"></div>
-<script>
-fetch('https://github.com')
-  .then(r=>r.json()).then(d=>{
-    const box=document.getElementById('lr-img-test');
-    const imgs=(d.tree||[]).filter(f=>/\.(jpg|jpeg|png|webp)$/i.test(f.path));
-    box.innerHTML='<div style="grid-column:1/-1;display:flex;justify-content:space-between"><b>Znalezione grafiki ('+imgs.length+'):</b><button onclick="this.closest(\'#lr-img-test\').remove()">✕ Zamknij</button></div>'+
-      imgs.map(f=>`<div style="background:#3d2f23;padding:4px;border-radius:6px;text-align:center"><img src="./${f.path}" style="width:100%;height:70px;object-fit:contain"><div style="word-break:break-all;margin-top:3px">${f.path}</div></div>`).join('');
-  });
-</script>
-
 </body>
 </html>
 
