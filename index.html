@@ -1665,17 +1665,30 @@ renderCity();
     im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4)if(p[i]<26&&p[i+1]<26&&p[i+2]<26)p[i+3]=0;x.putImageData(d,0,0);cleanBldgUrl=c.toDataURL();renderCity();};
     im.src=IMG.bldgSheet;
   }
-  const origDef=createDefaultState;
+    const origDef=createDefaultState, origModal=openBldgModal;
   window.createDefaultState=function(){const st=origDef();BUILDINGS_DB.forEach(b=>st.bldgs[b.id]=0);return st;};
   if(Object.values(G.bldgs).every(v=>v===1)&&calcPower()<15000){BUILDINGS_DB.forEach(b=>G.bldgs[b.id]=0);}
+  window.buildLevelOne=function(id){
+    if(id!=='tc'&&(G.bldgs.tc||0)<1)return alert('Najpierw wybuduj Cytadelę na górnym tarasie!');
+    if(G.buildQueue)return alert('Kolejka budowy jest już zajęta!');
+    const cost=getBldgCost(id,1);
+    if(G.res.food<cost.food||G.res.wood<cost.wood)return alert('Za mało surowców!');
+    G.res.food-=cost.food;G.res.wood-=cost.wood;G.res.stone-=cost.stone;G.res.iron-=cost.iron;
+    G.buildQueue={id:id,targetLvl:1,endTime:Date.now()+10000,totalTime:10};
+    closeModal();updateTopBar();renderCity();
+  };
+  window.openBldgModal=function(id){
+    if((G.bldgs[id]||0)>0)return origModal(id);
+    const b=BUILDINGS_DB.find(x=>x.id===id),c=getBldgCost(id,1);
+    openModal(b.name+' (Nowy budynek)','<p style="margin-bottom:10px">'+b.desc+'</p><div class="card"><b>Koszt budowy (Poz. 1):</b><br>🌾 '+fmtNum(c.food)+' &nbsp; 🪵 '+fmtNum(c.wood)+' &nbsp; 🪨 '+fmtNum(c.stone)+'</div><button class="btn btn-green" style="width:100%;padding:10px;font-size:14px" onclick="buildLevelOne(\''+id+'\')">🔨 Wybuduj na tej parceli</button>');
+  };
   window.finishBuildNow=function(){if(!G.buildQueue)return;G.bldgs[G.buildQueue.id]=G.buildQueue.targetLvl;G.buildQueue=null;updateTopBar();renderCity();};
   window.renderCity=function(){
     prepareCleanSheet();
     const el=document.getElementById('view-city'),bg=cleanBldgUrl||IMG.bldgSheet,now=Date.now();
     el.innerHTML='<div id="pf-city-canvas" style="background-image:url(\''+IMG.cityBase+'\')">'+BUILDINGS_DB.map(b=>{
       const lv=G.bldgs[b.id]||0,[x,y]=COORDS[b.id]||[500,500];
-      const building=G.buildQueue&&G.buildQueue.id===b.id;
-      if(building){
+      if(G.buildQueue&&G.buildQueue.id===b.id){
         const rem=Math.max(0,(G.buildQueue.endTime-now)/1000);
         return '<div class="pf-plot" style="left:'+x+'px;top:'+y+'px" onclick="finishBuildNow()"><div class="pf-plus" style="background:#d97706;font-size:16px">🔨</div><div class="pf-lbl" style="border-color:#4ade80">Budowa '+fmtTime(rem)+' <b style="color:#4ade80">[Darmowe ✓]</b></div></div>';
       }
@@ -1684,15 +1697,13 @@ renderCity();
         :'<div class="pf-plot" style="left:'+x+'px;top:'+y+'px" onclick="openBldgModal(\''+b.id+'\')"><div class="pf-bimg" style="background-image:url(\''+bg+'\');background-position:'+(b.col*25)+'% '+(b.row*25)+'%"></div><div class="pf-lbl"><b style="color:#f3c65f">'+lv+'</b> '+b.name+'</div></div>';
     }).join('')+'</div>';
   };
-  setInterval(()=>{
-    const now=Date.now();
-    if(G.buildQueue&&document.getElementById('view-city').classList.contains('active'))renderCity();
-    document.getElementById('pfd-b').textContent=G.buildQueue?G.buildQueue.id+' ('+fmtTime((G.buildQueue.endTime-now)/1000)+')':'Wolne miejsce';
-    const tr=['inf','cav','arc'].map(c=>G.trainQueue[c]?c.toUpperCase()+': '+fmtTime((G.trainQueue[c].endTime-now)/1000):null).filter(Boolean);
-    document.getElementById('pfd-t').textContent=tr.length?tr.join(' | '):'Koszary wolne';
-    document.getElementById('pfd-r').textContent=G.techQueue?G.techQueue.branch+' ('+fmtTime((G.techQueue.endTime-now)/1000)+')':'Brak badań';
-    document.getElementById('pfd-m').textContent=G.world.marches.length+'/'+G.research.marchSlots+' aktywnych';
-  },1000);
+  setInterval(()=>{const now=Date.now();if(G.buildQueue&&document.getElementById('view-city').classList.contains('active'))renderCity();document.getElementById('pfd-b').textContent=G.buildQueue?G.buildQueue.id+' ('+fmtTime((G.buildQueue.endTime-now)/1000)+')':'Wolne miejsce';},1000);
+  renderCity();
+})();
+</script>
+</body>
+</html>
+
   renderCity();
 })();
 </script>
