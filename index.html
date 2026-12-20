@@ -1472,7 +1472,15 @@ window.lrOpen=function(tab,btn){
   if(tab==='alliance'){t.textContent='🛡️ Sojusz [ICE]';b.innerHTML=`<div class="lrm-grid" style="grid-template-columns:1fr 1fr"><div class="lrm-box">⚔️ <b>Wojna</b></div><div class="lrm-box">🎁 <b>Skrzynie</b></div><div class="lrm-box">🚩 <b>Terytorium</b></div><div class="lrm-box">📘 <b>Technologia</b></div></div><button class="lr-btn" style="background:#b83227" onclick="m.style.display='none';lrSimulateAttack(true,52)">🚨 Testuj Alarm Ataku Wroga (52s)</button><button class="lr-btn" onclick="lrSimulateAttack(false)">✅ Wyłącz Alarm Ataku</button>`;}
 };
 </script>
+<style>
+  body > div:not([id^="lr-"]) { display: none !important; }
+  #lr-city-wrap, #lr-world-wrap { z-index: 800 !important; }
+  #lr-modal { z-index: 950 !important; }
+  #lr-drawer { z-index: 930 !important; }
+  #lr-quest, #lr-chat, #lr-coords { z-index: 910 !important; }
+</style>
 </body>
 </html>
+
 
 
