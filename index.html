@@ -1644,26 +1644,15 @@ renderCity();
   .pf-bimg{width:96px;height:96px;background-size:500% 500%;background-repeat:no-repeat;margin:0 auto;filter:drop-shadow(0 5px 5px rgba(0,0,0,.6))}
   .pf-lbl{background:rgba(36,27,19,.92);border:1px solid #f3c65f;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;color:#fff;white-space:nowrap;display:inline-block;margin-top:-6px}
   #pf-drawer{position:fixed;top:96px;left:0;width:225px;background:rgba(43,34,26,.95);border:1px solid #7a6248;border-left:none;border-radius:0 10px 10px 0;z-index:85;transform:translateX(-100%);transition:.25s;font-size:11px;color:#fff}
-  #pf-drawer.open{transform:translateX(0)}
-  #pf-dbtn{position:absolute;right:-22px;top:35%;width:22px;height:48px;background:#4e3d2f;border:1px solid #7a6248;border-left:none;border-radius:0 8px 8px 0;color:#f3c65f;display:grid;place-items:center;font-weight:700;cursor:pointer}
-  .pfd-sec{background:#463729;padding:4px 8px;font-weight:700;color:#f3c65f}
-  .pfd-row{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.08)}
-</style>
-<div id="pf-drawer"><div id="pf-dbtn" onclick="this.parentElement.classList.toggle('open');this.textContent=this.parentElement.classList.contains('open')?'◀':'▶'">▶</div><div class="pfd-sec">🔨 Budowa</div><div id="pfd-b" class="pfd-row">Wolne</div><div class="pfd-sec">🛡️ Szkolenie</div><div id="pfd-t" class="pfd-row">Brak</div><div class="pfd-sec">📘 Badania</div><div id="pfd-r" class="pfd-row">Brak</div><div class="pfd-sec">🚩 Przemarsze</div><div id="pfd-m" class="pfd-row">0 aktywnych</div></div>
-<script>
-(function(){
-  IMG.bldgSheet='./image_832d1005.jpg';
-  IMG.mapObjs='./image_c574c4b.jpg';
-  IMG.worldMap='./image_92c05d59.jpg';
   const PCT={
     tc:[29.2,19.5], wall:[61.2,89.0],
     embassy:[48.0,27.8], command:[60.0,27.8], barracks:[54.2,37.2], stable:[66.7,37.2],
-    range:[18.8,44.5], academy:[11.7,52.8], infirmary:[24.6,53.3], store:[18.8,62.8],
-    tavern:[30.8,66.1], watchtower:[76.7,47.2],
-    food1:[32.9,73.9], food2:[40.8,78.3], food3:[26.7,81.1], food4:[55.8,56.1],
+    range:[18.8,44.5], academy:[10.5,50.5], infirmary:[24.5,51.0], store:[16.2,61.0],
+    tavern:[25.5,64.5], watchtower:[76.7,47.2],
+    food1:[45.8,65.5], food2:[55.5,70.5], food3:[36.5,73.5], food4:[55.8,56.1],
     wood1:[64.2,61.1], wood2:[51.7,67.8],
     stone1:[71.7,56.1], stone2:[82.1,57.2], stone3:[68.3,68.3], stone4:[78.3,68.9],
-    iron1:[34.2,88.3], iron2:[45.0,88.3], iron3:[55.0,78.3]
+    iron1:[34.2,86.5], iron2:[45.0,86.5], iron3:[55.0,78.3]
   };
   function stripBlackToPng(src,cb){
     const im=new Image();im.crossOrigin='anonymous';
@@ -1683,7 +1672,7 @@ renderCity();
   stripBlackToPng('./image_832d1005.jpg',u=>{IMG.bldgSheet=u;renderCity();});
   stripBlackToPng('./image_c574c4b.jpg',u=>{IMG.mapObjs=u;});
   const nav=document.getElementById('bottom-nav');
-  if(nav){nav.innerHTML='<div class="nav-btn" onclick="switchView(\'conquest\',this)"><span>⚔️</span>Podbój</div><div class="nav-btn" onclick="switchView(\'heroes\',this)"><span>🦸</span>Bohaterowie</div><div class="nav-btn" onclick="switchView(\'bag\',this)"><span>🎒</span>Plecak</div><div class="nav-btn" onclick="openBldgModal(\'tavern\')"><span>⚖️</span>Sklep</div><div class="nav-btn" onclick="switchView(\'alliance\',this)"><span>🛡️</span>Sojusz</div><div class="nav-btn active" onclick="const m=this.dataset.m!==\'w\';this.dataset.m=m?\'w\':\'c\';this.innerHTML=m?\'<span>🏰</span>Miasto\':\'<span>🗺️</span>Świat\';switchView(m?\'map\':\'city\',this)"><span>🗺️</span>Świat</div>';}
+  if(nav){nav.style.color='#f3e7d0';nav.innerHTML='<div class="nav-btn" style="color:#f3e7d0" onclick="switchView(\'conquest\',this)"><span>⚔️</span>Podbój</div><div class="nav-btn" style="color:#f3e7d0" onclick="switchView(\'heroes\',this)"><span>🦸</span>Bohaterowie</div><div class="nav-btn" style="color:#f3e7d0" onclick="switchView(\'bag\',this)"><span>🎒</span>Plecak</div><div class="nav-btn" style="color:#f3e7d0" onclick="openBldgModal(\'tavern\')"><span>⚖️</span>Sklep</div><div class="nav-btn" style="color:#f3e7d0" onclick="switchView(\'alliance\',this)"><span>🛡️</span>Sojusz</div><div class="nav-btn active" style="color:#f3c65f" onclick="const m=this.dataset.m!==\'w\';this.dataset.m=m?\'w\':\'c\';this.innerHTML=m?\'<span>🏰</span>Miasto\':\'<span>🗺️</span>Świat\';switchView(m?\'map\':\'city\',this)"><span>🗺️</span>Świat</div>';}
   const origDef=createDefaultState, origModal=openBldgModal;
   window.createDefaultState=function(){const st=origDef();BUILDINGS_DB.forEach(b=>st.bldgs[b.id]=0);return st;};
   window.buildLevelOne=function(id){
