@@ -64,6 +64,68 @@
     box-shadow: inset 0 3px 0 #f5c451;
   }
   .pf-nav-ico { font-size: 19px; line-height: 1; }
+  #pf-city-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #c89d5c;
+    touch-action: none;
+    user-select: none;
+  }
+  #pf-city-stage {
+    position: absolute;
+    width: 1200px;
+    height: 900px;
+    transform-origin: 0 0;
+    background-image: url('./image_92c05d59.jpg');
+    background-size: cover;
+    background-position: center;
+  }
+  .pf-plot {
+    position: absolute;
+    width: 96px;
+    height: 96px;
+    transform: translate(-50%, -55%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .pf-plot-plus {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 224, 130, 0.9), rgba(168, 114, 38, 0.85));
+    border: 2px solid #fff3c4;
+    color: #3a2208;
+    font-size: 26px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+  }
+  .pf-plot-img {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 6px rgba(0,0,0,0.5));
+    pointer-events: none;
+  }
+  .pf-plot-tag {
+    position: absolute;
+    bottom: -4px;
+    background: rgba(26, 20, 14, 0.88);
+    border: 1px solid #c99e52;
+    border-radius: 8px;
+    padding: 1px 6px;
+    color: #fff5d6;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
   .lr-sand-screen {
     background: linear-gradient(180deg, #dfd3bc 0%, #ede4d3 18%, #e6dac4 100%);
     color: #2c1e12;
@@ -83,108 +145,21 @@
     box-shadow: 0 2px 6px rgba(0,0,0,0.35);
     flex-shrink: 0;
   }
-  .lr-header-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 16px;
-    font-weight: 800;
-    text-shadow: 0 1px 2px #000;
-  }
-  .lr-back-diamond {
-    width: 24px;
-    height: 24px;
-    background: linear-gradient(135deg, #f3d078, #b88428);
-    border: 1.5px solid #fff3c4;
-    transform: rotate(45deg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-  .lr-back-diamond span {
-    transform: rotate(-45deg);
-    color: #3a230a;
-    font-weight: 900;
-    font-size: 13px;
-  }
-  .lr-sort-select {
-    background: rgba(25, 17, 10, 0.72);
-    color: #fff5dc;
-    border: 1px solid #9c7a4c;
-    border-radius: 6px;
-    padding: 4px 10px;
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .lr-hero-grid-wrap {
-    flex: 1;
-    overflow-y: auto;
-    padding: 8px 8px 14px 8px;
-    -webkit-overflow-scrolling: touch;
-  }
-  .lr-hero-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 7px;
-  }
-  .lr-hero-card {
-    position: relative;
-    aspect-ratio: 3 / 4.15;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 3px 6px rgba(0,0,0,0.35);
-    cursor: pointer;
-    user-select: none;
-    background: #2b2118;
-    border: 2px solid #d49b27;
-  }
-  .lr-hero-card.rarity-SSR {
-    border-color: #f5b935;
-    background: linear-gradient(180deg, #f3a825 0%, #c97214 55%, #5c3309 100%);
-  }
-  .lr-hero-card.rarity-SR {
-    border-color: #b469eb;
-    background: linear-gradient(180deg, #9d50d9 0%, #652b9c 55%, #311252 100%);
-  }
-  .lr-hero-card.rarity-R {
-    border-color: #4ea1e8;
-    background: linear-gradient(180deg, #3c8bd4 0%, #235891 55%, #122c4d 100%);
-  }
+  .lr-header-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; text-shadow: 0 1px 2px #000; }
+  .lr-back-diamond { width: 24px; height: 24px; background: linear-gradient(135deg, #f3d078, #b88428); border: 1.5px solid #fff3c4; transform: rotate(45deg); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .lr-back-diamond span { transform: rotate(-45deg); color: #3a230a; font-weight: 900; font-size: 13px; }
+  .lr-sort-select { background: rgba(25, 17, 10, 0.72); color: #fff5dc; border: 1px solid #9c7a4c; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 700; }
+  .lr-hero-grid-wrap { flex: 1; overflow-y: auto; padding: 8px 8px 14px 8px; -webkit-overflow-scrolling: touch; }
+  .lr-hero-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .lr-hero-card { position: relative; aspect-ratio: 3 / 4.15; border-radius: 8px; overflow: hidden; box-shadow: 0 3px 6px rgba(0,0,0,0.35); cursor: pointer; user-select: none; background: #2b2118; border: 2px solid #d49b27; }
+  .lr-hero-card.rarity-SSR { border-color: #f5b935; background: linear-gradient(180deg, #f3a825 0%, #c97214 55%, #5c3309 100%); }
+  .lr-hero-card.rarity-SR { border-color: #b469eb; background: linear-gradient(180deg, #9d50d9 0%, #652b9c 55%, #311252 100%); }
+  .lr-hero-card.rarity-R { border-color: #4ea1e8; background: linear-gradient(180deg, #3c8bd4 0%, #235891 55%, #122c4d 100%); }
   .lr-hero-card.locked { filter: grayscale(0.85) brightness(0.75); }
-  .lr-hero-portrait {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 38px;
-  }
-  .lr-hero-class-badge {
-    position: absolute;
-    top: 4px;
-    left: 4px;
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
-    background: rgba(24, 34, 48, 0.88);
-    border: 1px solid #8fb8de;
-    color: #e4f2ff;
-    font-size: 11px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2;
-  }
-  .lr-hero-bottom-grad {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: 16px 4px 4px 4px;
-    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.85) 65%, rgba(0,0,0,0.96) 100%);
-    z-index: 2;
-  }
+  .lr-hero-portrait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .lr-hero-portrait svg { width: 88%; height: 88%; margin-top: -6px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.55)); }
+  .lr-hero-class-badge { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 4px; background: rgba(24, 34, 48, 0.9); border: 1px solid #8fb8de; color: #e4f2ff; font-size: 11px; display: flex; align-items: center; justify-content: center; z-index: 2; }
+  .lr-hero-bottom-grad { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 4px 4px 4px; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.85) 65%, rgba(0,0,0,0.96) 100%); z-index: 2; }
   .lr-hero-lvl-row { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
   .lr-hero-lvl { color: #fff; font-size: 11px; font-weight: 800; text-shadow: 0 1px 2px #000; }
   .lr-hero-up-arrow { color: #54e846; font-size: 12px; font-weight: 900; }
@@ -193,20 +168,7 @@
   .lr-star-off { color: #5c5366; }
   .lr-hero-shard-bar { background: rgba(0,0,0,0.75); border-radius: 4px; padding: 2px 4px; text-align: center; color: #ffd97d; font-size: 10px; font-weight: 800; }
   .lr-hero-footer-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 10px 10px 10px; background: #d7c9b0; border-top: 1px solid #b5a384; flex-shrink: 0; }
-  .lr-btn-teal {
-    position: relative;
-    background: linear-gradient(180deg, #3da4b8 0%, #247487 100%);
-    border: 1.5px solid #82d9eb;
-    border-radius: 8px;
-    color: #fff;
-    font-size: 13px;
-    font-weight: 800;
-    padding: 10px 6px;
-    text-align: center;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
-    box-shadow: 0 3px 0 #164c59;
-    cursor: pointer;
-  }
+  .lr-btn-teal { position: relative; background: linear-gradient(180deg, #3da4b8 0%, #247487 100%); border: 1.5px solid #82d9eb; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 800; padding: 10px 6px; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.6); box-shadow: 0 3px 0 #164c59; cursor: pointer; }
   .lr-red-dot { position: absolute; top: -4px; right: -4px; width: 11px; height: 11px; border-radius: 50%; background: #ff3b30; border: 1.5px solid #fff; }
   .lr-bag-tabs { display: grid; grid-template-columns: repeat(5, 1fr); background: #6c5945; padding: 4px 4px 0 4px; gap: 3px; flex-shrink: 0; }
   .lr-bag-tab { background: #8a745c; color: #f3e7d3; border-radius: 6px 6px 0 0; padding: 7px 2px; font-size: 11px; font-weight: 800; text-align: center; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -229,10 +191,11 @@
   .lr-bag-slot.q-blue { border-color: #5ca8eb; background: radial-gradient(circle at 50% 45%, #8ec7f7 0%, #3d7cb8 100%); }
   .lr-bag-slot.q-purple { border-color: #b86ef0; background: radial-gradient(circle at 50% 45%, #d39ef7 0%, #763ca8 100%); }
   .lr-bag-slot.q-gold { border-color: #f5bd41; background: radial-gradient(circle at 50% 45%, #fae08c 0%, #c4831b 100%); }
-  .lr-bag-val-tag { position: absolute; top: 3px; left: 3px; background: rgba(35, 28, 20, 0.78); color: #fff6dc; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; }
-  .lr-bag-icon { font-size: 34px; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45)); }
-  .lr-bag-qty { position: absolute; bottom: 2px; right: 5px; color: #fff; font-size: 12px; font-weight: 900; text-shadow: -1px -1px 0 #1f1710, 1px -1px 0 #1f1710, -1px 1px 0 #1f1710, 1px 1px 0 #1f1710, 0 2px 3px #000; }
-
+  .lr-bag-val-tag { position: absolute; top: 3px; left: 3px; background: rgba(35, 28, 20, 0.82); color: #fff6dc; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; z-index: 2; }
+  .lr-bag-icon { width: 58%; height: 58%; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45)); }
+  .lr-bag-icon svg { width: 100%; height: 100%; }
+  .lr-bag-qty { position: absolute; bottom: 2px; right: 5px; color: #fff; font-size: 12px; font-weight: 900; text-shadow: -1px -1px 0 #1f1710, 1px -1px 0 #1f1710, -1px 1px 0 #1f1710, 1px 1px 0 #1f1710, 0 2px 3px #000; z-index: 2; }
+  .lr-panel-card { background: #f6efe2; border: 1.5px solid #c2ae8c; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.12); }
   #lr-world-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #c8a46e; touch-action: none; user-select: none; }
   #lr-world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .lr-march-panel { position: absolute; top: 8px; left: 8px; width: 146px; background: rgba(24, 22, 19, 0.85); border: 1px solid rgba(212, 175, 106, 0.55); border-radius: 8px; color: #fff; font-size: 11px; z-index: 15; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.45); }
@@ -272,7 +235,7 @@
     <div class="pf-nav-btn" data-tab="bag"><span class="pf-nav-ico">🎒</span><span>Plecak</span></div>
     <div class="pf-nav-btn" data-tab="shop"><span class="pf-nav-ico">⚖️</span><span>Sklep</span></div>
     <div class="pf-nav-btn" data-tab="alliance"><span class="pf-nav-ico">🛡️</span><span>Sojusz</span></div>
-    <div class="pf-nav-btn active" data-tab="world"><span class="pf-nav-ico">🌍</span><span>Świat</span></div>
+    <div class="pf-nav-btn active" data-tab="world" id="nav-world-city"><span class="pf-nav-ico" id="nav-wc-ico">🌍</span><span id="nav-wc-txt">Świat</span></div>
   </div>
 </div>
 
@@ -280,7 +243,17 @@
 (function() {
   'use strict';
 
-  var G = { res: { food: 245000, wood: 190000, stone: 88000, iron: 42000, gems: 1400, gold: 12, exp: 50000 } };
+  var G = {
+    res: { food: 245000, wood: 190000, stone: 88000, iron: 42000, gems: 1400, gold: 12, exp: 50000 },
+    cityPlots: {
+      1: { id: 'citadel', name: 'Cytadela', lvl: 25, row: 0, col: 0 },
+      2: { id: 'barracks', name: 'Koszary Piechoty', lvl: 22, row: 1, col: 0 },
+      3: { id: 'range', name: 'Strzelnica', lvl: 21, row: 1, col: 1 },
+      4: { id: 'stables', name: 'Stajnie Kawalerii', lvl: 21, row: 1, col: 2 },
+      5: { id: 'academy', name: 'Akademia', lvl: 23, row: 0, col: 2 },
+      6: { id: 'embassy', name: 'Ambasada', lvl: 20, row: 0, col: 3 }
+    }
+  };
 
   function updateTopBar() {
     var fmt = function(n) { return n >= 1000000 ? (n/1000000).toFixed(2) + 'M' : (n >= 1000 ? Math.floor(n/1000) + 'K' : String(n)); };
@@ -289,42 +262,97 @@
     var s = document.getElementById('res-stone'); if (s) s.textContent = fmt(G.res.stone);
     var g = document.getElementById('res-gems'); if (g) g.textContent = G.res.gems.toLocaleString('pl-PL');
   }
+
+  function extractCleanSheet(src, cols, rows, cb) {
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function() {
+      var c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      var ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      var idata = ctx.getImageData(0, 0, c.width, c.height);
+      var d = idata.data;
+      for (var i = 0; i < d.length; i += 4) {
+        var lum = Math.max(d[i], d[i + 1], d[i + 2]);
+        if (lum < 52) {
+          d[i + 3] = 0;
+        } else if (lum < 74) {
+          d[i + 3] = Math.round(((lum - 52) / 22) * 255);
+        }
+      }
+      ctx.putImageData(idata, 0, 0);
+      cb(c);
+    };
+    img.src = src;
+  }
+  function getHeroSvg(idx) {
+    var palettes = [
+      ['#f5c451', '#8c3b19', '#2b1b12'],
+      ['#5ec8f8', '#1d4f8c', '#102542'],
+      ['#d47af5', '#69248f', '#2c0e40'],
+      ['#6be36b', '#1e6e32', '#0e3618']
+    ];
+    var p = palettes[idx % palettes.length];
+    return '<svg viewBox="0 0 100 120">' +
+      '<defs><radialGradient id="hg' + idx + '" cx="50%" cy="35%" r="60%"><stop offset="0%" stop-color="' + p[0] + '"/><stop offset="100%" stop-color="' + p[1] + '"/></radialGradient></defs>' +
+      '<path d="M18 115 Q20 76 50 74 Q80 76 82 115 Z" fill="' + p[2] + '" stroke="' + p[0] + '" stroke-width="2.5"/>' +
+      '<path d="M30 78 L50 96 L70 78" fill="none" stroke="' + p[0] + '" stroke-width="3"/>' +
+      '<circle cx="50" cy="46" r="23" fill="#e8b88a" stroke="' + p[2] + '" stroke-width="2"/>' +
+      '<path d="M25 42 Q50 12 75 42 Q72 22 50 18 Q28 22 25 42 Z" fill="url(#hg' + idx + ')" stroke="' + p[0] + '" stroke-width="2"/>' +
+      '<circle cx="42" cy="46" r="2.5" fill="#1f140c"/><circle cx="58" cy="46" r="2.5" fill="#1f140c"/>' +
+      '<path d="M43 57 Q50 62 57 57" fill="none" stroke="#6e351e" stroke-width="2.2" stroke-linecap="round"/>' +
+    '</svg>';
+  }
+
+  function getItemSvg(type) {
+    if (type === 'gems') return '<svg viewBox="0 0 64 64"><polygon points="32,6 54,22 46,56 18,56 10,22" fill="#47c9ff" stroke="#e0f7ff" stroke-width="3"/><polygon points="32,6 44,22 32,56 20,22" fill="#9be7ff" opacity="0.65"/></svg>';
+    if (type === 'gold') return '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="22" ry="12" fill="#d98a16" stroke="#fff0a6" stroke-width="2.5"/><ellipse cx="32" cy="34" rx="22" ry="12" fill="#ffd24c" stroke="#fff6c7" stroke-width="2.5"/></svg>';
+    if (type === 'exp') return '<svg viewBox="0 0 64 64"><rect x="26" y="8" width="12" height="10" rx="2" fill="#c99b52"/><circle cx="32" cy="40" r="18" fill="#5ce65c" stroke="#e3ffe3" stroke-width="3"/><circle cx="26" cy="34" r="5" fill="#ffffff" opacity="0.6"/></svg>';
+    if (type === 'food') return '<svg viewBox="0 0 64 64"><path d="M12 34 Q32 58 52 34 Z" fill="#a86428" stroke="#f5d193" stroke-width="2.5"/><circle cx="24" cy="30" r="8" fill="#e87a24"/><circle cx="38" cy="28" r="9" fill="#f59b25"/><circle cx="31" cy="23" r="8" fill="#d95b18"/></svg>';
+    if (type === 'wood') return '<svg viewBox="0 0 64 64"><rect x="10" y="26" width="44" height="14" rx="6" fill="#8f5324" stroke="#deb07a" stroke-width="2.5"/><circle cx="50" cy="33" r="6" fill="#e3b882"/></svg>';
+    if (type === 'stone') return '<svg viewBox="0 0 64 64"><polygon points="14,46 20,18 46,16 52,44 34,52" fill="#9aa3ab" stroke="#e6edf2" stroke-width="2.5"/></svg>';
+    if (type === 'iron') return '<svg viewBox="0 0 64 64"><polygon points="12,44 22,22 44,22 52,44" fill="#5c768d" stroke="#cbe6ff" stroke-width="2.5"/></svg>';
+    if (type === 'sp') return '<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="#3598db" stroke="#d6f0ff" stroke-width="3"/><path d="M32 22 V35 L41 40" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>';
+    return '<svg viewBox="0 0 64 64"><rect x="12" y="18" width="40" height="32" rx="6" fill="#b87428" stroke="#ffe19c" stroke-width="3"/><rect x="27" y="28" width="10" height="12" rx="2" fill="#ffd447"/></svg>';
+  }
   var LR_HEROES = [
-    { id: 'h1', name: 'Malik Niezłomny', rarity: 'SSR', cls: 'shield', clsName: 'Piechota', lvl: 80, stars: 5, power: 48200, unlocked: true, shards: 10, req: 10, avatar: '🦁', bonus: '+25% Ataku Rajdu' },
-    { id: 'h2', name: 'Zahra Burzy', rarity: 'SSR', cls: 'bow', clsName: 'Łucznicy', lvl: 80, stars: 5, power: 46900, unlocked: true, shards: 10, req: 10, avatar: '👸', bonus: '+25% Obrony Garnizonu' },
-    { id: 'h3', name: 'Tariq Architekt', rarity: 'SSR', cls: 'cav', clsName: 'Kawaleria', lvl: 80, stars: 5, power: 45100, unlocked: true, shards: 10, req: 10, avatar: '👳', bonus: '+20% Szybkości Budowy' },
-    { id: 'h4', name: 'Nadia Łowczyni', rarity: 'SSR', cls: 'shield', clsName: 'Piechota', lvl: 80, stars: 4, power: 41800, unlocked: true, shards: 10, req: 10, avatar: '🧝‍♀️', bonus: '+25% Obrażeń Ołtarza' },
-    { id: 'h5', name: 'Valkor Piasków', rarity: 'SR', cls: 'shield', clsName: 'Piechota', lvl: 65, stars: 4, power: 31200, unlocked: true, shards: 10, req: 10, avatar: '🧔', bonus: '+25% HP Piechoty' },
-    { id: 'h6', name: 'Rasha Szybka', rarity: 'SR', cls: 'bow', clsName: 'Łucznicy', lvl: 60, stars: 4, power: 29400, unlocked: true, shards: 10, req: 10, avatar: '🧕', bonus: '+25% Obrażeń Rajdu' },
-    { id: 'h7', name: 'Kaelen Zwiadowca', rarity: 'SR', cls: 'cav', clsName: 'Kawaleria', lvl: 55, stars: 3, power: 25800, unlocked: true, shards: 10, req: 10, avatar: '🥷', bonus: '+20% Prędkości Marszu' },
-    { id: 'h8', name: 'Amira Alchemik', rarity: 'SR', cls: 'bow', clsName: 'Łucznicy', lvl: 50, stars: 3, power: 23900, unlocked: true, shards: 10, req: 10, avatar: '🧙‍♀️', bonus: '+20% Badań Akademii' },
-    { id: 'h9', name: 'Bram Młot', rarity: 'R', cls: 'shield', clsName: 'Piechota', lvl: 40, stars: 3, power: 16500, unlocked: true, shards: 10, req: 10, avatar: '⚒️', bonus: '+15% Wydobycia Kamienia' },
-    { id: 'h10', name: 'Soraia Piasku', rarity: 'R', cls: 'cav', clsName: 'Kawaleria', lvl: 38, stars: 3, power: 15200, unlocked: true, shards: 10, req: 10, avatar: '🗡️', bonus: '+15% Zbioru Daktyli' },
-    { id: 'h11', name: 'Omar Kuchmistrz', rarity: 'R', cls: 'bow', clsName: 'Łucznicy', lvl: 35, stars: 2, power: 14100, unlocked: true, shards: 10, req: 10, avatar: '👨‍🍳', bonus: '+15% Pojemności Oddziału' },
-    { id: 'h12', name: 'Suliman Weteran', rarity: 'SSR', cls: 'cav', clsName: 'Kawaleria', lvl: 1, stars: 1, power: 9500, unlocked: false, shards: 4, req: 10, avatar: '👑', bonus: '+30% Ataku Kawalerii' }
+    { id: 'h1', name: 'Malik Niezłomny', rarity: 'SSR', cls: 'shield', clsName: 'Piechota', lvl: 80, stars: 5, power: 48200, unlocked: true, shards: 10, req: 10, svgIdx: 0, bonus: '+25% Ataku Rajdu' },
+    { id: 'h2', name: 'Zahra Burzy', rarity: 'SSR', cls: 'bow', clsName: 'Łucznicy', lvl: 80, stars: 5, power: 46900, unlocked: true, shards: 10, req: 10, svgIdx: 1, bonus: '+25% Obrony Garnizonu' },
+    { id: 'h3', name: 'Tariq Architekt', rarity: 'SSR', cls: 'cav', clsName: 'Kawaleria', lvl: 80, stars: 5, power: 45100, unlocked: true, shards: 10, req: 10, svgIdx: 2, bonus: '+20% Szybkości Budowy' },
+    { id: 'h4', name: 'Nadia Łowczyni', rarity: 'SSR', cls: 'shield', clsName: 'Piechota', lvl: 80, stars: 4, power: 41800, unlocked: true, shards: 10, req: 10, svgIdx: 3, bonus: '+25% Obrażeń Ołtarza' },
+    { id: 'h5', name: 'Valkor Piasków', rarity: 'SR', cls: 'shield', clsName: 'Piechota', lvl: 65, stars: 4, power: 31200, unlocked: true, shards: 10, req: 10, svgIdx: 0, bonus: '+25% HP Piechoty' },
+    { id: 'h6', name: 'Rasha Szybka', rarity: 'SR', cls: 'bow', clsName: 'Łucznicy', lvl: 60, stars: 4, power: 29400, unlocked: true, shards: 10, req: 10, svgIdx: 1, bonus: '+25% Obrażeń Rajdu' },
+    { id: 'h7', name: 'Kaelen Zwiadowca', rarity: 'SR', cls: 'cav', clsName: 'Kawaleria', lvl: 55, stars: 3, power: 25800, unlocked: true, shards: 10, req: 10, svgIdx: 2, bonus: '+20% Prędkości Marszu' },
+    { id: 'h8', name: 'Amira Alchemik', rarity: 'SR', cls: 'bow', clsName: 'Łucznicy', lvl: 50, stars: 3, power: 23900, unlocked: true, shards: 10, req: 10, svgIdx: 3, bonus: '+20% Badań Akademii' },
+    { id: 'h9', name: 'Bram Młot', rarity: 'R', cls: 'shield', clsName: 'Piechota', lvl: 40, stars: 3, power: 16500, unlocked: true, shards: 10, req: 10, svgIdx: 0, bonus: '+15% Wydobycia Kamienia' },
+    { id: 'h10', name: 'Soraia Piasku', rarity: 'R', cls: 'cav', clsName: 'Kawaleria', lvl: 38, stars: 3, power: 15200, unlocked: true, shards: 10, req: 10, svgIdx: 1, bonus: '+15% Zbioru Daktyli' },
+    { id: 'h11', name: 'Omar Kuchmistrz', rarity: 'R', cls: 'bow', clsName: 'Łucznicy', lvl: 35, stars: 2, power: 14100, unlocked: true, shards: 10, req: 10, svgIdx: 2, bonus: '+15% Pojemności Oddziału' },
+    { id: 'h12', name: 'Suliman Weteran', rarity: 'SSR', cls: 'cav', clsName: 'Kawaleria', lvl: 1, stars: 1, power: 9500, unlocked: false, shards: 4, req: 10, svgIdx: 3, bonus: '+30% Ataku Kawalerii' }
   ];
 
   var LR_BAG_ITEMS = [
-    { id: 'b1', cat: 'Zasoby', name: 'Klejnoty Królestwa', tag: '100', qty: 14, icon: '💎', q: 'q-purple', res: 'gems', val: 100 },
-    { id: 'b2', cat: 'Zasoby', name: 'Sztaby Złota', tag: '1', qty: 12, icon: '🪙', q: 'q-gold', res: 'gold', val: 1 },
-    { id: 'b3', cat: 'Zasoby', name: 'Eliksir EXP Bohatera', tag: '1 K', qty: 4107, icon: '🧪', q: 'q-green', res: 'exp', val: 1000 },
-    { id: 'b4', cat: 'Zasoby', name: 'Eliksir EXP Bohatera', tag: '5 K', qty: 1227, icon: '⚗️', q: 'q-blue', res: 'exp', val: 5000 },
-    { id: 'b5', cat: 'Zasoby', name: 'Skrzynia Zasobów', tag: '10 K', qty: 2325, icon: '🧰', q: 'q-green', res: 'food', val: 10000 },
-    { id: 'b6', cat: 'Zasoby', name: 'Skrzynia Sojuszu', tag: '50 K', qty: 350, icon: '📦', q: 'q-purple', res: 'wood', val: 50000 },
-    { id: 'b7', cat: 'Zasoby', name: 'Kosz Daktyli', tag: '10 K', qty: 14, icon: '🧺', q: 'q-green', res: 'food', val: 10000 },
-    { id: 'b8', cat: 'Zasoby', name: 'Wóz Daktyli', tag: '100 K', qty: 23, icon: '🥖', q: 'q-blue', res: 'food', val: 100000 },
-    { id: 'b9', cat: 'Zasoby', name: 'Drewno Palmowe', tag: '10 K', qty: 15, icon: '🪵', q: 'q-green', res: 'wood', val: 10000 },
-    { id: 'b10', cat: 'Zasoby', name: 'Kłody Palmowe', tag: '100 K', qty: 18, icon: '🌲', q: 'q-blue', res: 'wood', val: 100000 },
-    { id: 'b11', cat: 'Zasoby', name: 'Bloki Piaskowca', tag: '2 K', qty: 15, icon: '🧱', q: 'q-green', res: 'stone', val: 2000 },
-    { id: 'b12', cat: 'Zasoby', name: 'Sztaby Rudy', tag: '500', qty: 15, icon: '⛏️', q: 'q-blue', res: 'iron', val: 500 },
-    { id: 'b13', cat: 'Przyśpiesz', name: 'Przyspieszenie Budowy', tag: '5 m', qty: 84, icon: '⏳', q: 'q-green', res: 'sp', val: 5 },
-    { id: 'b14', cat: 'Przyśpiesz', name: 'Przyspieszenie Ogólne', tag: '15 m', qty: 42, icon: '⚡', q: 'q-blue', res: 'sp', val: 15 },
-    { id: 'b15', cat: 'Przyśpiesz', name: 'Przyspieszenie Szkolenia', tag: '1 h', qty: 19, icon: '⏩', q: 'q-purple', res: 'sp', val: 60 },
-    { id: 'b16', cat: 'Dochód', name: 'Bonus Produkcji Daktyli', tag: '24 h', qty: 6, icon: '🌾', q: 'q-blue', res: 'buff', val: 24 },
-    { id: 'b17', cat: 'Dochód', name: 'Tarcza Pokoju Królestwa', tag: '8 h', qty: 4, icon: '🛡️', q: 'q-purple', res: 'buff', val: 8 },
-    { id: 'b18', cat: 'Ekwipunek', name: 'Skrzynia Mitycznej Zbroi', tag: 'SSR', qty: 2, icon: '🦺', q: 'q-gold', res: 'eq', val: 1 },
-    { id: 'b19', cat: 'Inne', name: 'Teleportacja Zaawansowana', tag: '1', qty: 3, icon: '🧭', q: 'q-purple', res: 'tp', val: 1 },
-    { id: 'b20', cat: 'Inne', name: 'Róg Wezwania Rajdu', tag: '1', qty: 7, icon: '📯', q: 'q-blue', res: 'horn', val: 1 }
+    { id: 'b1', cat: 'Zasoby', name: 'Klejnoty Królestwa', tag: '100', qty: 14, svg: 'gems', q: 'q-purple', res: 'gems', val: 100 },
+    { id: 'b2', cat: 'Zasoby', name: 'Sztaby Złota', tag: '1', qty: 12, svg: 'gold', q: 'q-gold', res: 'gold', val: 1 },
+    { id: 'b3', cat: 'Zasoby', name: 'Eliksir EXP Bohatera', tag: '1 K', qty: 4107, svg: 'exp', q: 'q-green', res: 'exp', val: 1000 },
+    { id: 'b4', cat: 'Zasoby', name: 'Eliksir EXP Bohatera', tag: '5 K', qty: 1227, svg: 'exp', q: 'q-blue', res: 'exp', val: 5000 },
+    { id: 'b5', cat: 'Zasoby', name: 'Skrzynia Zasobów', tag: '10 K', qty: 2325, svg: 'box', q: 'q-green', res: 'food', val: 10000 },
+    { id: 'b6', cat: 'Zasoby', name: 'Skrzynia Sojuszu', tag: '50 K', qty: 350, svg: 'box', q: 'q-purple', res: 'wood', val: 50000 },
+    { id: 'b7', cat: 'Zasoby', name: 'Kosz Daktyli', tag: '10 K', qty: 14, svg: 'food', q: 'q-green', res: 'food', val: 10000 },
+    { id: 'b8', cat: 'Zasoby', name: 'Wóz Daktyli', tag: '100 K', qty: 23, svg: 'food', q: 'q-blue', res: 'food', val: 100000 },
+    { id: 'b9', cat: 'Zasoby', name: 'Drewno Palmowe', tag: '10 K', qty: 15, svg: 'wood', q: 'q-green', res: 'wood', val: 10000 },
+    { id: 'b10', cat: 'Zasoby', name: 'Kłody Palmowe', tag: '100 K', qty: 18, svg: 'wood', q: 'q-blue', res: 'wood', val: 100000 },
+    { id: 'b11', cat: 'Zasoby', name: 'Bloki Piaskowca', tag: '2 K', qty: 15, svg: 'stone', q: 'q-green', res: 'stone', val: 2000 },
+    { id: 'b12', cat: 'Zasoby', name: 'Sztaby Rudy', tag: '500', qty: 15, svg: 'iron', q: 'q-blue', res: 'iron', val: 500 },
+    { id: 'b13', cat: 'Przyśpiesz', name: 'Przyspieszenie Budowy', tag: '5 m', qty: 84, svg: 'sp', q: 'q-green', res: 'sp', val: 5 },
+    { id: 'b14', cat: 'Przyśpiesz', name: 'Przyspieszenie Ogólne', tag: '15 m', qty: 42, svg: 'sp', q: 'q-blue', res: 'sp', val: 15 },
+    { id: 'b15', cat: 'Przyśpiesz', name: 'Przyspieszenie Szkolenia', tag: '1 h', qty: 19, svg: 'sp', q: 'q-purple', res: 'sp', val: 60 },
+    { id: 'b16', cat: 'Dochód', name: 'Bonus Produkcji Daktyli', tag: '24 h', qty: 6, svg: 'food', q: 'q-blue', res: 'buff', val: 24 },
+    { id: 'b17', cat: 'Dochód', name: 'Tarcza Pokoju Królestwa', tag: '8 h', qty: 4, svg: 'box', q: 'q-purple', res: 'buff', val: 8 },
+    { id: 'b18', cat: 'Ekwipunek', name: 'Skrzynia Mitycznej Zbroi', tag: 'SSR', qty: 2, svg: 'box', q: 'q-gold', res: 'eq', val: 1 },
+    { id: 'b19', cat: 'Inne', name: 'Teleportacja Zaawansowana', tag: '1', qty: 3, svg: 'gems', q: 'q-purple', res: 'tp', val: 1 },
+    { id: 'b20', cat: 'Inne', name: 'Róg Wezwania Rajdu', tag: '1', qty: 7, svg: 'gold', q: 'q-blue', res: 'horn', val: 1 }
   ];
 
   var lrBagTab = 'Zasoby';
@@ -345,6 +373,132 @@
     wrap.onclick = function(e) {
       if (e.target === wrap || e.target.id === 'lr-modal-x') wrap.remove();
     };
+  }
+  var citySheetCache = null;
+  var cityPlotCoords = [, [34, 34], [66, 34], [24, 44], [76, 44],
+, [60, 46], [18, 56], [33, 56], [50, 56],
+, [82, 56], [25, 68], [42, 68], [58, 68],
+, [16, 78], [32, 79], [50, 79], [68, 79],
+, [28, 88], [44, 89], [58, 89], [74, 88]
+  ];
+  var cityBldgCatalog = [
+    { id: 'citadel', name: 'Cytadela', row: 0, col: 0 },
+    { id: 'barracks', name: 'Koszary Piechoty', row: 1, col: 0 },
+    { id: 'range', name: 'Strzelnica', row: 1, col: 1 },
+    { id: 'stables', name: 'Stajnie Kawalerii', row: 1, col: 2 },
+    { id: 'academy', name: 'Akademia', row: 0, col: 2 },
+    { id: 'embassy', name: 'Ambasada', row: 0, col: 3 },
+    { id: 'oasis_farm', name: 'Farma Daktyli', row: 2, col: 0 },
+    { id: 'sawmill', name: 'Tartak Palmowy', row: 2, col: 1 },
+    { id: 'quarry', name: 'Kamieniołom', row: 2, col: 2 },
+    { id: 'iron_mine', name: 'Huta Rudy', row: 2, col: 3 }
+  ];
+
+  function getBuildingDataUrl(sheetCanvas, row, col) {
+    var cw = sheetCanvas.width / 5;
+    var ch = sheetCanvas.height / 5;
+    var tmp = document.createElement('canvas');
+    tmp.width = cw;
+    tmp.height = ch;
+    tmp.getContext('2d').drawImage(sheetCanvas, col * cw, row * ch, cw, ch, 0, 0, cw, ch);
+    return tmp.toDataURL('image/png');
+  }
+
+  function renderLrCity(container) {
+    if (!container) return;
+    container.innerHTML = '<div id="pf-city-wrap"><div id="pf-city-stage"></div></div>';
+    var wrap = document.getElementById('pf-city-wrap');
+    var stage = document.getElementById('pf-city-stage');
+
+    var cam = { x: -380, y: -160, scale: 0.72, drag: false, lx: 0, ly: 0 };
+    function applyCityTransform() {
+      stage.style.transform = 'translate(' + cam.x + 'px, ' + cam.y + 'px) scale(' + cam.scale + ')';
+    }
+    applyCityTransform();
+
+    wrap.addEventListener('touchstart', function(e) {
+      if (e.touches.length === 1) {
+        cam.drag = true;
+        cam.lx = e.touches[0].clientX;
+        cam.ly = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    wrap.addEventListener('touchmove', function(e) {
+      if (e.touches.length === 1 && cam.drag) {
+        cam.x += e.touches[0].clientX - cam.lx;
+        cam.y += e.touches[0].clientY - cam.ly;
+        cam.lx = e.touches[0].clientX;
+        cam.ly = e.touches[0].clientY;
+        applyCityTransform();
+      }
+    }, { passive: true });
+    wrap.addEventListener('touchend', function() { cam.drag = false; });
+
+    function drawPlots() {
+      stage.innerHTML = '';
+      for (var i = 0; i < cityPlotCoords.length; i++) {
+        var idx = i + 1;
+        var pos = cityPlotCoords[i];
+        var b = G.cityPlots[idx];
+        var el = document.createElement('div');
+        el.className = 'pf-plot';
+        el.style.left = pos[0] + '%';
+        el.style.top = pos[1] + '%';
+        el.setAttribute('data-pidx', idx);
+
+        if (b && citySheetCache) {
+          var url = getBuildingDataUrl(citySheetCache, b.row, b.col);
+          el.innerHTML = '<img class="pf-plot-img" src="' + url + '"><div class="pf-plot-tag">' + b.name + ' Poz.' + b.lvl + '</div>';
+        } else if (b) {
+          el.innerHTML = '<div class="pf-plot-plus">🏛️</div><div class="pf-plot-tag">' + b.name + ' Poz.' + b.lvl + '</div>';
+        } else {
+          el.innerHTML = '<div class="pf-plot-plus">+</div>';
+        }
+
+        el.onclick = function() {
+          var pNum = parseInt(this.getAttribute('data-pidx'), 10);
+          var cur = G.cityPlots[pNum];
+          if (cur) {
+            showLrModal(cur.name + ' • Poz. ' + cur.lvl,
+              '<p>Poziom budynku: <b>' + cur.lvl + ' / 30</b></p>' +
+              '<p>Moc osady: <b>+' + (cur.lvl * 1250) + '</b></p>' +
+              '<div class="lr-btn-teal" style="width:100%;margin-top:10px;" id="lr-up-bldg">⬆ Ulepsz do Poz. ' + (cur.lvl + 1) + '</div>');
+            document.getElementById('lr-up-bldg').onclick = function() {
+              cur.lvl += 1;
+              document.getElementById('lr-active-modal').remove();
+              drawPlots();
+            };
+          } else {
+            var listHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">';
+            for (var k = 0; k < cityBldgCatalog.length; k++) {
+              listHtml += '<div class="lr-btn-teal" data-bcat="' + k + '">' + cityBldgCatalog[k].name + '</div>';
+            }
+            listHtml += '</div>';
+            showLrModal('Budowa na parceli #' + pNum, listHtml);
+            var bBtns = document.querySelectorAll('[data-bcat]');
+            for (var x = 0; x < bBtns.length; x++) {
+              bBtns[x].onclick = function() {
+                var catObj = cityBldgCatalog[parseInt(this.getAttribute('data-bcat'), 10)];
+                G.cityPlots[pNum] = { id: catObj.id, name: catObj.name, lvl: 1, row: catObj.row, col: catObj.col };
+                document.getElementById('lr-active-modal').remove();
+                drawPlots();
+              };
+            }
+          }
+        };
+        stage.appendChild(el);
+      }
+    }
+
+    if (!citySheetCache) {
+      drawPlots();
+      extractCleanSheet('./image_832d1005.jpg', 5, 5, function(clean) {
+        citySheetCache = clean;
+        drawPlots();
+      });
+    } else {
+      drawPlots();
+    }
   }
   function renderLrHeroes(container) {
     if (!container) return;
@@ -371,7 +525,7 @@
       cardsHtml +=
         '<div class="lr-hero-card rarity-' + h.rarity + (h.unlocked ? '' : ' locked') + '" data-hid="' + h.id + '">' +
           '<div class="lr-hero-class-badge">' + clsIcon + '</div>' +
-          '<div class="lr-hero-portrait">' + h.avatar + '</div>' +
+          '<div class="lr-hero-portrait">' + getHeroSvg(h.svgIdx) + '</div>' +
           '<div class="lr-hero-bottom-grad">' + bottomInfo + '</div>' +
         '</div>';
     }
@@ -400,7 +554,7 @@
     if (sel) sel.onchange = function() { lrHeroSort = this.value; renderLrHeroes(container); };
 
     var back = document.getElementById('lr-hero-back');
-    if (back) back.onclick = function() { switchView('world'); };
+    if (back) back.onclick = function() { switchView('city'); };
 
     var cards = container.querySelectorAll('.lr-hero-card');
     for (var c = 0; c < cards.length; c++) {
@@ -424,7 +578,7 @@
         } else {
           showLrModal(hero.name + ' • Poz. ' + hero.lvl,
             '<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">' +
-              '<div style="font-size:44px;">' + hero.avatar + '</div>' +
+              '<div style="width:54px;height:64px;">' + getHeroSvg(hero.svgIdx) + '</div>' +
               '<div><div>Rzadkość: <b>' + hero.rarity + '</b> (' + hero.clsName + ')</div>' +
               '<div>Moc bojowa: <b>' + hero.power.toLocaleString('pl-PL') + '</b></div>' +
               '<div>Bonus: <b>' + hero.bonus + '</b></div></div>' +
@@ -473,7 +627,7 @@
       slotsHtml +=
         '<div class="lr-bag-slot ' + it.q + '" data-bid="' + it.id + '">' +
           '<div class="lr-bag-val-tag">' + it.tag + '</div>' +
-          '<div class="lr-bag-icon">' + it.icon + '</div>' +
+          '<div class="lr-bag-icon">' + getItemSvg(it.svg) + '</div>' +
           '<div class="lr-bag-qty">' + it.qty.toLocaleString('pl-PL') + '</div>' +
         '</div>';
     }
@@ -495,7 +649,7 @@
       '</div>';
 
     var back = document.getElementById('lr-bag-back');
-    if (back) back.onclick = function() { switchView('world'); };
+    if (back) back.onclick = function() { switchView('city'); };
 
     var tabEls = container.querySelectorAll('.lr-bag-tab');
     for (var k = 0; k < tabEls.length; k++) {
@@ -512,7 +666,7 @@
         var item = LR_BAG_ITEMS.filter(function(x) { return x.id === bid; })[0];
         if (!item) return;
         showLrModal(item.name + ' (' + item.tag + ')',
-          '<div style="text-align:center;font-size:46px;margin:4px 0;">' + item.icon + '</div>' +
+          '<div style="width:64px;height:64px;margin:0 auto 8px auto;">' + getItemSvg(item.svg) + '</div>' +
           '<p style="text-align:center;">Posiadana ilość: <b>' + item.qty.toLocaleString('pl-PL') + '</b></p>' +
           '<input type="range" id="lr-use-range" min="1" max="' + item.qty + '" value="' + Math.min(5, item.qty) + '" style="width:100%;margin:8px 0;">' +
           '<div style="text-align:center;font-weight:800;margin-bottom:10px;">Ilość do użycia: <span id="lr-use-cnt">' + Math.min(5, item.qty) + '</span></div>' +
@@ -535,6 +689,39 @@
     }
   }
 
+  function renderLrExtraTab(container, tab) {
+    var title = tab === 'conquest' ? 'Podbój — Etap 142' : (tab === 'shop' ? 'Wędrowny Handlarz' : 'Sojusz [ice] Pustynne Wilki');
+    var bodyHtml = '';
+    if (tab === 'conquest') {
+      bodyHtml =
+        '<div class="lr-panel-card"><b>Dochód pasywny:</b> +12 400 Daktyli/godz. • +4 200 EXP/godz.<div class="lr-btn-teal" style="margin-top:8px;" id="lr-claim-afk">Odbierz skrzynię łupów</div></div>' +
+        '<div class="lr-panel-card"><b>Następna bitwa:</b> Strażnicy Wydm (Moc: 1,18M)<div class="lr-btn-teal" style="margin-top:8px;" id="lr-fight-stage">⚔️ Rozpocznij walkę</div></div>';
+    } else if (tab === 'shop') {
+      bodyHtml =
+        '<div class="lr-panel-card"><b>Skrzynia Zasobów 100K</b> (Zniżka -50%)<div class="lr-btn-teal" style="margin-top:8px;" id="lr-buy-1">Kup za 100 💎</div></div>' +
+        '<div class="lr-panel-card"><b>Przyspieszenie 1h (x3)</b> (Zniżka -40%)<div class="lr-btn-teal" style="margin-top:8px;" id="lr-buy-2">Kup za 180 💎</div></div>';
+    } else {
+      bodyHtml =
+        '<div class="lr-panel-card"><b>Sojusz [ice] Pustynne Wilki</b> • Poziom 8 • Członkowie: 68/80</div>' +
+        '<div class="lr-panel-card"><b>Pomoc sojusznicza:</b> 4 członków czeka na wsparcie budowy<div class="lr-btn-teal" style="margin-top:8px;" id="lr-ally-help">🤝 Pomóż wszystkim</div></div>';
+    }
+    container.innerHTML =
+      '<div class="lr-sand-screen">' +
+        '<div class="lr-header-bar"><div class="lr-header-title"><div class="lr-back-diamond" id="lr-ext-back"><span>‹</span></div><span>' + title + '</span></div></div>' +
+        '<div style="padding:10px;overflow-y:auto;flex:1;">' + bodyHtml + '</div>' +
+      '</div>';
+    document.getElementById('lr-ext-back').onclick = function() { switchView('city'); };
+    var cAfk = document.getElementById('lr-claim-afk');
+    if (cAfk) cAfk.onclick = function() { G.res.food += 25000; updateTopBar(); showLrModal('Odebrano łupy!', '<p>Dodano <b>+25 000 Daktyli</b> do magazynu.</p>'); };
+    var fStg = document.getElementById('lr-fight-stage');
+    if (fStg) fStg.onclick = function() { G.res.gems += 50; updateTopBar(); showLrModal('Zwycięstwo!', '<p>Pokonano Strażników Wydm! Nagroda: <b>+50 💎</b>.</p>'); };
+    var b1 = document.getElementById('lr-buy-1');
+    if (b1) b1.onclick = function() { if (G.res.gems >= 100) { G.res.gems -= 100; G.res.food += 100000; updateTopBar(); showLrModal('Zakup udany', '<p>Otrzymano <b>100 000 Daktyli</b>.</p>'); } };
+    var b2 = document.getElementById('lr-buy-2');
+    if (b2) b2.onclick = function() { if (G.res.gems >= 180) { G.res.gems -= 180; updateTopBar(); showLrModal('Zakup udany', '<p>Otrzymano <b>3x Przyspieszenie 1h</b>.</p>'); } };
+    var aHlp = document.getElementById('lr-ally-help');
+    if (aHlp) aHlp.onclick = function() { showLrModal('Pomoc wysłana', '<p>Skrócono czas budowy 4 sojusznikom!</p>'); };
+  }
   var wmState = {
     camX: 427,
     camY: 735,
@@ -572,28 +759,6 @@
       { type: 'caravan', x: 435, y: 710, lvl: 5, tag: '', name: 'Karawana Kupiecka', row: 2, col: 2 }
     ];
   }
-
-  function loadCleanSpriteSheet(src, cb) {
-    var img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = function() {
-      var c = document.createElement('canvas');
-      c.width = img.width;
-      c.height = img.height;
-      var ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      var idata = ctx.getImageData(0, 0, c.width, c.height);
-      var d = idata.data;
-      for (var i = 0; i < d.length; i += 4) {
-        if (d[i] < 24 && d[i + 1] < 24 && d[i + 2] < 24) {
-          d[i + 3] = 0;
-        }
-      }
-      ctx.putImageData(idata, 0, 0);
-      cb(c);
-    };
-    img.src = src;
-  }
   function renderLrWorld(container) {
     if (!container) return;
     initWorldEntities();
@@ -629,7 +794,7 @@
       tImg.onload = function() { wmState.tileImg = tImg; };
     }
     if (!wmState.sheetImg) {
-      loadCleanSpriteSheet('./image_c574c4b.jpg', function(cleanCanvas) {
+      extractCleanSheet('./image_c574c4b.jpg', 4, 4, function(cleanCanvas) {
         wmState.sheetImg = cleanCanvas;
       });
     }
@@ -981,39 +1146,68 @@
     requestAnimationFrame(drawFrame);
   }
 
+  var currentTab = 'city';
+
   function switchView(tab) {
+    currentTab = tab;
     var container = document.getElementById('view-container');
     if (!container) return;
+
     var navBtns = document.querySelectorAll('.pf-nav-btn');
     for (var i = 0; i < navBtns.length; i++) {
-      if (navBtns[i].getAttribute('data-tab') === tab) {
-        navBtns[i].classList.add('active');
-      } else {
-        navBtns[i].classList.remove('active');
-      }
+      navBtns[i].classList.remove('active');
     }
-    if (tab === 'heroes') {
-      renderLrHeroes(container);
-    } else if (tab === 'bag') {
-      renderLrBag(container);
-    } else if (tab === 'world') {
+
+    var wcBtn = document.getElementById('nav-world-city');
+    var wcIco = document.getElementById('nav-wc-ico');
+    var wcTxt = document.getElementById('nav-wc-txt');
+
+    if (tab === 'world') {
+      if (wcBtn) wcBtn.classList.add('active');
+      if (wcIco) wcIco.textContent = '🏰';
+      if (wcTxt) wcTxt.textContent = 'Miasto';
       renderLrWorld(container);
+    } else if (tab === 'city') {
+      if (wcBtn) wcBtn.classList.add('active');
+      if (wcIco) wcIco.textContent = '🌍';
+      if (wcTxt) wcTxt.textContent = 'Świat';
+      renderLrCity(container);
     } else {
-      container.innerHTML = '<div class="lr-sand-screen" style="align-items:center;justify-content:center;font-weight:800;font-size:16px;">Zakładka w budowie — kliknij Świat, Bohaterowie lub Plecak</div>';
+      if (wcIco) wcIco.textContent = '🌍';
+      if (wcTxt) wcTxt.textContent = 'Świat';
+      var activeBtn = document.querySelector('.pf-nav-btn[data-tab="' + tab + '"]');
+      if (activeBtn) activeBtn.classList.add('active');
+
+      if (tab === 'heroes') {
+        renderLrHeroes(container);
+      } else if (tab === 'bag') {
+        renderLrBag(container);
+      } else {
+        renderLrExtraTab(container, tab);
+      }
     }
   }
 
   var navBtns = document.querySelectorAll('.pf-nav-btn');
   for (var n = 0; n < navBtns.length; n++) {
     navBtns[n].onclick = function() {
-      switchView(this.getAttribute('data-tab'));
+      var t = this.getAttribute('data-tab');
+      if (t === 'world') {
+        switchView(currentTab === 'city' ? 'world' : 'city');
+      } else {
+        switchView(t);
+      }
     };
   }
 
   updateTopBar();
-  switchView('world');
+  switchView('city');
 })();
 </script>
 </body>
 </html>
+
+
+
+
 
