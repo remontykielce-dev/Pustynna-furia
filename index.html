@@ -113,6 +113,24 @@ window.addEventListener('DOMContentLoaded', function() {
   }, 60);
 });
 </script>
+<script>
+window.addEventListener('load', function() {
+  var navBtns = document.querySelectorAll('.pf-nav-btn');
+  for (var i = 0; i < navBtns.length; i++) {
+    navBtns[i].onclick = function() {
+      for (var j = 0; j < navBtns.length; j++) navBtns[j].classList.remove('active');
+      this.classList.add('active');
+      var tab = this.getAttribute('data-tab');
+      if (typeof window.switchView === 'function') {
+        window.switchView(tab);
+      }
+    };
+  }
+  if (typeof window.switchView === 'function') {
+    window.switchView('world');
+  }
+});
+</script>
 
 <style id="pf-lordrush-v2-css">
   .lr-sand-screen {
