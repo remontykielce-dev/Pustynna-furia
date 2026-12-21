@@ -2,1241 +2,556 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Pustynna Furia</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #1e160f; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-  #app { display: flex; flex-direction: column; width: 100%; height: 100%; }
-  #pf-topbar {
-    height: 46px;
-    background: linear-gradient(180deg, #4b3826 0%, #2e2115 100%);
-    border-bottom: 2px solid #9e7a48;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 6px;
-    color: #fff6df;
-    font-size: 11px;
-    font-weight: 800;
-    flex-shrink: 0;
-    z-index: 50;
+  :root{
+    --dark:#3b2e23;
+    --bar:#4e3d2f;
+    --bar2:#3d2f23;
+    --parch:#ebe1ce;
+    --card:#fff8eb;
+    --gold:#f3c65f;
+    --teal:#2b8a9e;
+    --green:#58a535;
+    --red:#c0392b;
+    --brd:#7a6248;
+    --txt:#3b2e23;
   }
-  .pf-res-pill {
-    background: rgba(18, 13, 8, 0.78);
-    border: 1px solid #7d5f37;
-    border-radius: 12px;
-    padding: 3px 6px;
-    display: flex;
-    align-items: center;
-    gap: 3px;
-  }
-  #view-container {
-    flex: 1;
-    width: 100%;
-    position: relative;
-    overflow: hidden;
-  }
-  #pf-bottombar {
-    height: 58px;
-    background: linear-gradient(180deg, #4a3725 0%, #2a1e13 100%);
-    border-top: 2px solid #a6814c;
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    flex-shrink: 0;
-    z-index: 50;
-  }
-  .pf-nav-btn {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: #e6d5b8;
-    font-size: 10px;
-    font-weight: 800;
-    cursor: pointer;
-    border-right: 1px solid rgba(255,255,255,0.08);
-    gap: 2px;
-  }
-  .pf-nav-btn.active {
-    background: radial-gradient(circle at 50% 30%, rgba(245, 196, 81, 0.35), transparent 75%);
-    color: #ffd666;
-    box-shadow: inset 0 3px 0 #f5c451;
-  }
-  .pf-nav-ico { font-size: 19px; line-height: 1; }
-  #pf-city-wrap {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #c89d5c;
-    touch-action: none;
-    user-select: none;
-  }
-  #pf-city-stage {
-    position: absolute;
-    width: 1200px;
-    height: 900px;
-    transform-origin: 0 0;
-    background-image: url('./image_92c05d59.jpg');
-    background-size: cover;
-    background-position: center;
-  }
-  .pf-plot {
-    position: absolute;
-    width: 96px;
-    height: 96px;
-    transform: translate(-50%, -55%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-  .pf-plot-plus {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, rgba(255, 224, 130, 0.9), rgba(168, 114, 38, 0.85));
-    border: 2px solid #fff3c4;
-    color: #3a2208;
-    font-size: 26px;
-    font-weight: 900;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.45);
-  }
-  .pf-plot-img {
-    width: 96px;
-    height: 96px;
-    object-fit: contain;
-    filter: drop-shadow(0 6px 6px rgba(0,0,0,0.5));
-    pointer-events: none;
-  }
-  .pf-plot-tag {
-    position: absolute;
-    bottom: -4px;
-    background: rgba(26, 20, 14, 0.88);
-    border: 1px solid #c99e52;
-    border-radius: 8px;
-    padding: 1px 6px;
-    color: #fff5d6;
-    font-size: 10px;
-    font-weight: 800;
-    white-space: nowrap;
-  }
-  .lr-sand-screen {
-    background: linear-gradient(180deg, #dfd3bc 0%, #ede4d3 18%, #e6dac4 100%);
-    color: #2c1e12;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    overflow: hidden;
-  }
-  .lr-header-bar {
-    background: linear-gradient(180deg, #5c4632 0%, #433121 100%);
-    color: #fff6e0;
-    padding: 8px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 2px solid #8c6b43;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
-    flex-shrink: 0;
-  }
-  .lr-header-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; text-shadow: 0 1px 2px #000; }
-  .lr-back-diamond { width: 24px; height: 24px; background: linear-gradient(135deg, #f3d078, #b88428); border: 1.5px solid #fff3c4; transform: rotate(45deg); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  .lr-back-diamond span { transform: rotate(-45deg); color: #3a230a; font-weight: 900; font-size: 13px; }
-  .lr-sort-select { background: rgba(25, 17, 10, 0.72); color: #fff5dc; border: 1px solid #9c7a4c; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 700; }
-  .lr-hero-grid-wrap { flex: 1; overflow-y: auto; padding: 8px 8px 14px 8px; -webkit-overflow-scrolling: touch; }
-  .lr-hero-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
-  .lr-hero-card { position: relative; aspect-ratio: 3 / 4.15; border-radius: 8px; overflow: hidden; box-shadow: 0 3px 6px rgba(0,0,0,0.35); cursor: pointer; user-select: none; background: #2b2118; border: 2px solid #d49b27; }
-  .lr-hero-card.rarity-SSR { border-color: #f5b935; background: linear-gradient(180deg, #f3a825 0%, #c97214 55%, #5c3309 100%); }
-  .lr-hero-card.rarity-SR { border-color: #b469eb; background: linear-gradient(180deg, #9d50d9 0%, #652b9c 55%, #311252 100%); }
-  .lr-hero-card.rarity-R { border-color: #4ea1e8; background: linear-gradient(180deg, #3c8bd4 0%, #235891 55%, #122c4d 100%); }
-  .lr-hero-card.locked { filter: grayscale(0.85) brightness(0.75); }
-  .lr-hero-portrait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-  .lr-hero-portrait svg { width: 88%; height: 88%; margin-top: -6px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.55)); }
-  .lr-hero-class-badge { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 4px; background: rgba(24, 34, 48, 0.9); border: 1px solid #8fb8de; color: #e4f2ff; font-size: 11px; display: flex; align-items: center; justify-content: center; z-index: 2; }
-  .lr-hero-bottom-grad { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 4px 4px 4px; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.85) 65%, rgba(0,0,0,0.96) 100%); z-index: 2; }
-  .lr-hero-lvl-row { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
-  .lr-hero-lvl { color: #fff; font-size: 11px; font-weight: 800; text-shadow: 0 1px 2px #000; }
-  .lr-hero-up-arrow { color: #54e846; font-size: 12px; font-weight: 900; }
-  .lr-hero-stars { display: flex; justify-content: center; gap: 1px; margin-top: 2px; font-size: 10px; line-height: 1; }
-  .lr-star-on { color: #ffd43b; }
-  .lr-star-off { color: #5c5366; }
-  .lr-hero-shard-bar { background: rgba(0,0,0,0.75); border-radius: 4px; padding: 2px 4px; text-align: center; color: #ffd97d; font-size: 10px; font-weight: 800; }
-  .lr-hero-footer-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 10px 10px 10px; background: #d7c9b0; border-top: 1px solid #b5a384; flex-shrink: 0; }
-  .lr-btn-teal { position: relative; background: linear-gradient(180deg, #3da4b8 0%, #247487 100%); border: 1.5px solid #82d9eb; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 800; padding: 10px 6px; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.6); box-shadow: 0 3px 0 #164c59; cursor: pointer; }
-  .lr-red-dot { position: absolute; top: -4px; right: -4px; width: 11px; height: 11px; border-radius: 50%; background: #ff3b30; border: 1.5px solid #fff; }
-  .lr-bag-tabs { display: grid; grid-template-columns: repeat(5, 1fr); background: #6c5945; padding: 4px 4px 0 4px; gap: 3px; flex-shrink: 0; }
-  .lr-bag-tab { background: #8a745c; color: #f3e7d3; border-radius: 6px 6px 0 0; padding: 7px 2px; font-size: 11px; font-weight: 800; text-align: center; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lr-bag-tab.active { background: #e9decb; color: #3a2818; box-shadow: 0 -2px 4px rgba(0,0,0,0.2); }
-  .lr-bag-grid-wrap { flex: 1; overflow-y: auto; padding: 10px 8px; -webkit-overflow-scrolling: touch; }
-  .lr-bag-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .lr-bag-slot {
-    position: relative;
-    aspect-ratio: 1 / 1;
-    border-radius: 9px;
-    border: 2px solid #75b858;
-    background: radial-gradient(circle at 50% 45%, #a8df89 0%, #5a9e42 100%);
-    box-shadow: inset 0 0 8px rgba(255,255,255,0.35), 0 2px 5px rgba(0,0,0,0.28);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    user-select: none;
-  }
-  .lr-bag-slot.q-blue { border-color: #5ca8eb; background: radial-gradient(circle at 50% 45%, #8ec7f7 0%, #3d7cb8 100%); }
-  .lr-bag-slot.q-purple { border-color: #b86ef0; background: radial-gradient(circle at 50% 45%, #d39ef7 0%, #763ca8 100%); }
-  .lr-bag-slot.q-gold { border-color: #f5bd41; background: radial-gradient(circle at 50% 45%, #fae08c 0%, #c4831b 100%); }
-  .lr-bag-val-tag { position: absolute; top: 3px; left: 3px; background: rgba(35, 28, 20, 0.82); color: #fff6dc; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; z-index: 2; }
-  .lr-bag-icon { width: 58%; height: 58%; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45)); }
-  .lr-bag-icon svg { width: 100%; height: 100%; }
-  .lr-bag-qty { position: absolute; bottom: 2px; right: 5px; color: #fff; font-size: 12px; font-weight: 900; text-shadow: -1px -1px 0 #1f1710, 1px -1px 0 #1f1710, -1px 1px 0 #1f1710, 1px 1px 0 #1f1710, 0 2px 3px #000; z-index: 2; }
-  .lr-panel-card { background: #f6efe2; border: 1.5px solid #c2ae8c; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.12); }
-  #lr-world-root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #c8a46e; touch-action: none; user-select: none; }
-  #lr-world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .lr-march-panel { position: absolute; top: 8px; left: 8px; width: 146px; background: rgba(24, 22, 19, 0.85); border: 1px solid rgba(212, 175, 106, 0.55); border-radius: 8px; color: #fff; font-size: 11px; z-index: 15; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.45); }
-  .lr-march-hdr { display: flex; align-items: center; justify-content: space-between; padding: 5px 8px; background: rgba(45, 38, 30, 0.92); font-weight: 800; color: #f7e4b5; cursor: pointer; }
-  .lr-march-item { display: flex; align-items: center; gap: 5px; padding: 5px 6px; border-top: 1px solid rgba(255,255,255,0.1); }
-  .lr-march-bar-wrap { flex: 1; min-width: 0; }
-  .lr-march-txt { font-size: 10px; font-weight: 700; color: #f5f5f5; white-space: nowrap; }
-  .lr-march-prog { margin-top: 2px; height: 11px; background: #2b2b2b; border-radius: 3px; position: relative; overflow: hidden; }
-  .lr-march-prog-fill { height: 100%; background: linear-gradient(90deg, #3da832, #6be354); }
-  .lr-march-time { position: absolute; inset: 0; text-align: center; font-size: 9px; font-weight: 800; line-height: 11px; color: #fff; text-shadow: 0 1px 1px #000; }
-  .lr-march-speedup { width: 22px; height: 22px; border-radius: 5px; background: linear-gradient(180deg, #43b5d9, #1f7a9c); border: 1px solid #9be4ff; color: #fff; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-  .lr-map-right-tools { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 15; }
-  .lr-map-circle-btn { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4e4235, #241d16); border: 2px solid #d4af6a; color: #ffeab8; font-size: 16px; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,0.5); cursor: pointer; }
-  .lr-map-circle-btn small { font-size: 9px; line-height: 1; color: #ffd466; }
-  .lr-map-bottom-hud { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; z-index: 15; pointer-events: none; }
-  .lr-map-bottom-hud > * { pointer-events: auto; }
-  .lr-coord-pill { flex: 1; max-width: 215px; height: 34px; background: rgba(24, 21, 18, 0.88); border: 1.5px solid #a88754; border-radius: 17px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; color: #fff6df; font-size: 12px; font-weight: 800; box-shadow: 0 3px 8px rgba(0,0,0,0.5); cursor: pointer; }
-  .lr-modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; }
-  .lr-modal-box { width: 100%; max-width: 340px; background: linear-gradient(180deg, #f2e8d5 0%, #dfd1b8 100%); border: 2.5px solid #9e7844; border-radius: 12px; color: #2b1d10; overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,0.65); }
-  .lr-modal-hdr { background: linear-gradient(180deg, #5e4731, #42301f); color: #fff4d6; padding: 10px 14px; font-weight: 800; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
-  .lr-modal-body { padding: 14px; font-size: 13px; }
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+  body{background:var(--dark);color:#f3e7d0;font-family:sans-serif;overflow:hidden;height:100vh;width:100vw}
+  #top{position:fixed;top:0;left:0;right:0;height:54px;background:linear-gradient(#5c4736,var(--bar2));border-bottom:2px solid var(--brd);display:flex;align-items:center;justify-content:space-between;padding:0 8px;z-index:900;font-size:12px}
+  .pill{background:rgba(0,0,0,.45);border:1px solid #8c7051;border-radius:12px;padding:2px 8px;display:flex;align-items:center;gap:4px}
+  #r-tools{position:fixed;right:8px;top:62px;display:flex;flex-direction:column;gap:6px;z-index:880}
+  .tbtn{width:40px;height:40px;border-radius:10px;background:linear-gradient(#5c4736,var(--bar2));border:1.5px solid var(--gold);color:#fff;font-size:17px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+  #drawer{position:fixed;top:108px;left:0;width:236px;background:rgba(43,34,26,.96);border:1px solid var(--brd);border-left:none;border-radius:0 10px 10px 0;z-index:920;transform:translateX(-100%);transition:.25s;font-size:11px;box-shadow:3px 3px 12px rgba(0,0,0,.6)}
+  #drawer.open{transform:translateX(0)}
+  #drawer-btn{position:absolute;right:-24px;top:38%;width:24px;height:52px;background:var(--bar);border:1px solid var(--brd);border-left:none;border-radius:0 8px 8px 0;color:var(--gold);display:grid;place-items:center;font-weight:700}
+  .dtabs{display:grid;grid-template-columns:1fr 1fr;background:#2a2018;border-bottom:1px solid var(--brd)}
+  .dtabs button{padding:7px;border:none;background:none;color:#bfa98a;font-weight:700;font-size:12px}
+  .dtabs button.act{background:var(--teal);color:#fff}
+  .dsec{background:#463729;padding:4px 8px;font-weight:700;color:var(--gold);display:flex;justify-content:space-between}
+  .drow{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.07)}
+  .prog{height:12px;background:#221a13;border-radius:6px;overflow:hidden;margin-top:3px;position:relative}
+  .prog>div{height:100%;background:linear-gradient(90deg,#6bc235,#468e20)}
+  .prog>span{position:absolute;inset:0;text-align:center;font-size:9px;line-height:12px}
+  #city-wrap,#world-wrap{position:fixed;inset:54px 0 58px 0;overflow:auto;background:#8c6d46}
+  #world-wrap{background:#b99768;display:none}
+  #city-map{position:relative;width:1200px;height:900px;background-size:100% 100%;background-repeat:no-repeat}
+  .plot{position:absolute;transform:translate(-50%,-50%);text-align:center;z-index:5}
+  .plus{width:42px;height:42px;border-radius:50%;background:rgba(43,138,158,.92);border:2px dashed var(--gold);color:#fff;font-size:22px;font-weight:700;display:grid;place-items:center;margin:0 auto;box-shadow:0 0 12px rgba(243,198,95,.85)}
+  .bimg{width:92px;height:92px;background-size:500% 500%;background-repeat:no-repeat;margin:0 auto;filter:drop-shadow(0 5px 5px rgba(0,0,0,.6))}
+  .lbl{background:rgba(36,27,19,.92);border:1px solid var(--gold);border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;color:#fff;white-space:nowrap;display:inline-block;margin-top:-4px}
+  #cal-bar{position:fixed;top:58px;left:8px;right:56px;background:rgba(36,27,19,.95);border:2px solid var(--gold);border-radius:10px;padding:5px 10px;z-index:890;display:none;align-items:center;justify-content:space-between;font-size:11px}
+  #coords{position:fixed;bottom:124px;left:50%;transform:translateX(-50%);background:rgba(36,27,19,.92);border:1px solid var(--gold);border-radius:14px;padding:4px 14px;font-size:12px;font-weight:700;display:none;z-index:860}
+  @keyframes alarm{0%,100%{box-shadow:inset 0 0 28px 10px rgba(255,20,20,.92)}50%{box-shadow:inset 0 0 44px 18px rgba(255,20,20,.3)}}
+  #atk-frame{position:fixed;inset:0;pointer-events:none;z-index:9999;display:none;animation:alarm 1.1s infinite}
+  #atk-badge{position:fixed;right:8px;top:210px;background:rgba(165,15,15,.95);border:2px solid #ff5252;border-radius:10px;padding:4px 8px;font-size:11px;font-weight:700;text-align:center;z-index:885;display:none}
+  #quest{position:fixed;bottom:84px;left:8px;right:8px;height:34px;background:linear-gradient(90deg,rgba(46,36,27,.95),rgba(46,36,27,.75));border:1px solid var(--brd);border-radius:18px;display:flex;align-items:center;padding:0 12px;gap:8px;font-size:12px;z-index:860}
+  #chat{position:fixed;bottom:58px;left:0;right:0;height:22px;background:rgba(28,21,16,.92);padding:0 10px;font-size:11px;line-height:22px;color:#e5d7be;z-index:860;white-space:nowrap;overflow:hidden}
+  #nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:linear-gradient(#5a4635,#382b20);border-top:2px solid var(--gold);display:grid;grid-template-columns:repeat(6,1fr);z-index:900}
+  #nav button{background:none;border:none;color:#f3e7d0;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  #nav button.act{background:radial-gradient(circle,rgba(243,198,95,.35),transparent);color:var(--gold)}
+  #modal{position:fixed;inset:54px 0 58px 0;background:var(--parch);color:var(--txt);z-index:940;display:none;flex-direction:column}
+  .mhdr{background:linear-gradient(#5c4736,var(--bar2));color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:700;border-bottom:2px solid var(--gold)}
+  .mbody{flex:1;overflow:auto;padding:10px;font-size:12px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .box{background:var(--card);border:2px solid #b89b72;border-radius:8px;padding:8px;text-align:center;color:var(--txt)}
+  .btn{background:linear-gradient(#38a3b8,#217485);border:1px solid #8ce0f0;color:#fff;font-weight:700;padding:8px 12px;border-radius:8px;width:100%;margin-top:8px;font-size:13px}
+  .btn-g{background:linear-gradient(#6bc235,#468e20);border-color:#a5e878}
+  #pop{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;place-items:center;z-index:960}
+  .card{width:88%;max-width:340px;background:var(--parch);color:var(--txt);border:3px solid var(--brd);border-radius:12px;padding:14px;text-align:center}
 </style>
 </head>
 <body>
-<div id="app">
-  <div id="pf-topbar">
-    <div class="pf-res-pill">⚡ <span id="res-power">1,42M</span></div>
-    <div class="pf-res-pill">🌴 <span id="res-food">245K</span></div>
-    <div class="pf-res-pill">🪵 <span id="res-wood">190K</span></div>
-    <div class="pf-res-pill">🧱 <span id="res-stone">88K</span></div>
-    <div class="pf-res-pill">💎 <span id="res-gems">1 400</span></div>
+<div id="top">
+  <div style="display:flex;align-items:center;gap:6px">
+    <div style="width:38px;height:38px;border:2px solid var(--gold);border-radius:6px;background:#6b4e35;display:grid;place-items:center;font-size:20px">👑</div>
+    <div>
+      <div class="pill">⚔️ <b id="hud-pwr">0</b></div>
+      <div style="font-size:10px;color:#d8c3a0;margin-top:2px">👷 <span id="hud-bld">0/2</span> &nbsp; 🌾 <span id="hud-food">5.0K</span> &nbsp; 🪵 <span id="hud-wood">5.0K</span></div>
+    </div>
   </div>
-  <div id="view-container"></div>
-  <div id="pf-bottombar">
-    <div class="pf-nav-btn" data-tab="conquest"><span class="pf-nav-ico">⚔️</span><span>Podbój</span></div>
-    <div class="pf-nav-btn" data-tab="heroes"><span class="pf-nav-ico">🦸</span><span>Bohaterowie</span></div>
-    <div class="pf-nav-btn" data-tab="bag"><span class="pf-nav-ico">🎒</span><span>Plecak</span></div>
-    <div class="pf-nav-btn" data-tab="shop"><span class="pf-nav-ico">⚖️</span><span>Sklep</span></div>
-    <div class="pf-nav-btn" data-tab="alliance"><span class="pf-nav-ico">🛡️</span><span>Sojusz</span></div>
-    <div class="pf-nav-btn active" data-tab="world" id="nav-world-city"><span class="pf-nav-ico" id="nav-wc-ico">🌍</span><span id="nav-wc-txt">Świat</span></div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+    <div class="pill" style="border-color:#4fc3f7">💎 <b id="hud-gems">500</b> <span style="background:var(--green);padding:0 5px;border-radius:4px">+</span></div>
+    <div class="pill" style="color:var(--gold)">🛡️ <b>VIP 1</b></div>
   </div>
 </div>
-
+<div id="r-tools">
+  <button class="tbtn" onclick="startCalib()" title="Ustaw place">🎯</button>
+  <button class="tbtn" onclick="openTab('mail')" title="Poczta">✉️</button>
+  <button class="tbtn" onclick="openTab('orders')" title="Rozkaz Lorda">📜</button>
+</div>
+<div id="cal-bar"><span id="cal-txt">Dotknij plac dla budynku</span><button onclick="stopCalib()" style="background:#a33;border:1px solid var(--gold);color:#fff;padding:2px 8px;border-radius:5px">✕</button></div>
+<div id="drawer">
+  <div id="drawer-btn" onclick="this.parentElement.classList.toggle('open');this.textContent=this.parentElement.classList.contains('open')?'◀':'▶'">▶</div>
+  <div class="dtabs"><button class="act" onclick="dMode('city',this)">Miasto</button><button onclick="dMode('wild',this)">Pustkowie</button></div>
+  <div id="d-city"><div class="dsec"><span>🔨 Kolejka budowania</span><span id="d-bcnt">0/2</span></div><div id="d-build"></div><div class="dsec"><span>🛡️ Szkolenie oddziałów</span></div><div id="d-train"></div><div class="dsec"><span>📘 Badania</span></div><div id="d-tech"></div></div>
+  <div id="d-wild" style="display:none"><div class="dsec"><span>🚩 Przemarsz</span><span id="d-mcnt">3/6</span></div><div id="d-march"></div></div>
+</div>
+<div id="city-wrap"><div id="city-map" onclick="onCityTap(event)"></div></div>
+<div id="world-wrap"><canvas id="wcan" width="1600" height="1600" onclick="onWorldTap(event)"></canvas></div>
+<div id="coords">🔍 #51 X:377 Y:493</div>
+<div id="atk-frame"></div>
+<div id="atk-badge">⚔️ ATAK<div id="atk-t">00:00:52</div></div>
+<div id="quest"><span>📜</span><span id="quest-txt">Kliknij pustą parcelę (+) i wybuduj Cytadelę (0/1)</span></div>
+<div id="chat">💬 <b>[System]</b> Witaj w Pustynnej Furii! Postaw pierwszy budynek na mapie.</div>
+<div id="nav">
+  <button onclick="openTab('conquest',this)">⚔️<span>Podbój</span></button>
+  <button onclick="openTab('heroes',this)">🦸<span>Bohaterowie</span></button>
+  <button onclick="openTab('bag',this)">🎒<span>Plecak</span></button>
+  <button onclick="openTab('shop',this)">⚖️<span>Sklep</span></button>
+  <button onclick="openTab('alliance',this)">🛡️<span>Sojusz</span></button>
+  <button class="act" id="btn-world" onclick="toggleWorld(this)">🗺️<span>Świat</span></button>
+</div>
+<div id="modal"><div class="mhdr"><span id="m-title">Zakładka</span><button onclick="document.getElementById('modal').style.display='none'" style="background:#a33;border:1px solid var(--gold);color:#fff;border-radius:6px;padding:3px 9px">✕</button></div><div class="mbody" id="m-body"></div></div>
+<div id="pop" onclick="if(event.target===this)this.style.display='none'"><div class="card" id="pop-body"></div></div>
 <script>
-(function() {
-  'use strict';
 
-  var G = {
-    res: { food: 245000, wood: 190000, stone: 88000, iron: 42000, gems: 1400, gold: 12, exp: 50000 },
-    cityPlots: {
-      1: { id: 'citadel', name: 'Cytadela', lvl: 25, row: 0, col: 0 },
-      2: { id: 'barracks', name: 'Koszary Piechoty', lvl: 22, row: 1, col: 0 },
-      3: { id: 'range', name: 'Strzelnica', lvl: 21, row: 1, col: 1 },
-      4: { id: 'stables', name: 'Stajnie Kawalerii', lvl: 21, row: 1, col: 2 },
-      5: { id: 'academy', name: 'Akademia', lvl: 23, row: 0, col: 2 },
-      6: { id: 'embassy', name: 'Ambasada', lvl: 20, row: 0, col: 3 }
+var IMG = {
+  city: './image_540e2276.jpg',
+  bldg: './image_832d1005.jpg',
+  world: './image_92c05d59.jpg',
+  objs: './image_c574c4b.jpg'
+};
+var BLDGS = [
+  {id:'tc',name:'Cytadela',c:0,r:0,cost:500,desc:'Główna twierdza osady. Odblokowuje kolejne budynki.'},
+  {id:'wall',name:'Mur Pustynny',c:1,r:0,cost:350,desc:'Chroni mury miasta przed najazdami.'},
+  {id:'embassy',name:'Ambasada',c:2,r:0,cost:300,desc:'Umożliwia pomoc sojuszników i posiłki.'},
+  {id:'command',name:'Centrum Dowodzenia',c:3,r:0,cost:320,desc:'Zwiększa limit oddziałów w marszu.'},
+  {id:'barracks',name:'Koszary Piechoty',c:4,r:0,cost:280,desc:'Szkoli ciężką piechotę z tarczami.'},
+  {id:'stable',name:'Stajnie Lansjerów',c:0,r:1,cost:280,desc:'Szkoli szybką jazdę i lansjerów.'},
+  {id:'range',name:'Strzelnica Łuczników',c:1,r:1,cost:280,desc:'Szkoli strzelców dalekiego zasięgu.'},
+  {id:'academy',name:'Akademia Badań',c:2,r:1,cost:350,desc:'Opracowuje technologie rozwoju i walki.'},
+  {id:'infirmary',name:'Ambulatorium',c:3,r:1,cost:250,desc:'Leczy rannych żołnierzy po bitwach.'},
+  {id:'store',name:'Spichlerz',c:4,r:1,cost:220,desc:'Chroni surowce przed grabieżą.'},
+  {id:'watchtower',name:'Strażnica',c:0,r:2,cost:260,desc:'Ostrzega przed wrogimi marszami.'},
+  {id:'tavern',name:'Karawanseraj',c:1,r:2,cost:300,desc:'Rekrutacja bohaterów i handel.'},
+  {id:'food1',name:'Oaza Daktyli I',c:2,r:2,cost:120,desc:'Produkuje Zboże co godzinę.'},
+  {id:'food2',name:'Oaza Daktyli II',c:3,r:2,cost:140,desc:'Produkuje Zboże co godzinę.'},
+  {id:'food3',name:'Oaza Daktyli III',c:4,r:2,cost:160,desc:'Produkuje Zboże co godzinę.'},
+  {id:'food4',name:'Oaza Daktyli IV',c:0,r:3,cost:180,desc:'Produkuje Zboże co godzinę.'},
+  {id:'wood1',name:'Tartak I',c:1,r:3,cost:120,desc:'Produkuje Drewno co godzinę.'},
+  {id:'wood2',name:'Tartak II',c:2,r:3,cost:150,desc:'Produkuje Drewno co godzinę.'},
+  {id:'stone1',name:'Kamieniołom I',c:3,r:3,cost:160,desc:'Wydobywa Kamień co godzinę.'},
+  {id:'stone2',name:'Kamieniołom II',c:4,r:3,cost:180,desc:'Wydobywa Kamień co godzinę.'},
+  {id:'stone3',name:'Kamieniołom III',c:0,r:4,cost:200,desc:'Wydobywa Kamień co godzinę.'},
+  {id:'stone4',name:'Kamieniołom IV',c:1,r:4,cost:220,desc:'Wydobywa Kamień co godzinę.'},
+  {id:'iron1',name:'Kopalnia Żelaza I',c:2,r:4,cost:200,desc:'Wydobywa Żelazo co godzinę.'},
+  {id:'iron2',name:'Kopalnia Żelaza II',c:3,r:4,cost:220,desc:'Wydobywa Żelazo co godzinę.'},
+  {id:'iron3',name:'Kopalnia Żelaza III',c:4,r:4,cost:240,desc:'Wydobywa Żelazo co godzinę.'}
+];
+var savedPct = JSON.parse(localStorage.getItem('pf_pct_v2') || 'null');
+var PCT = savedPct || {
+  tc:[29.2,19.5],wall:[61.2,89.0],embassy:[47.5,24.5],command:[60.5,24.5],barracks:[54.0,32.5],
+  stable:[67.5,32.5],range:[18.5,42.5],academy:[10.5,49.5],infirmary:[24.5,49.5],store:[16.5,58.5],
+  tavern:[27.5,61.5],watchtower:[78.5,46.5],food1:[32.5,70.5],food2:[41.5,73.5],food3:[26.5,79.5],
+  food4:[51.5,74.5],wood1:[36.5,82.5],wood2:[47.5,83.5],stone1:[69.5,53.5],stone2:[82.5,53.5],
+  stone3:[73.5,63.5],stone4:[86.5,63.5],iron1:[34.5,89.5],iron2:[46.5,89.5],iron3:[78.5,74.5]
+};
+var G = JSON.parse(localStorage.getItem('pf_save_v1') || 'null') || {
+  res:{food:8000,wood:8000,stone:4000,iron:2000,gems:600},
+  bldgs:{}, troops:{inf:0,cav:0,arc:0},
+  stage:1, afkFood:480, vip:1,
+  buildQ:null, trainQ:{inf:null,cav:null,arc:null}, techQ:null,
+  tech:{growth:1,econ:1,battle:1},
+  heroes:[
+    {name:'Jabel',rar:'SSR',cls:'Jazda',lv:1,stars:3,pwr:1800},
+    {name:'Howard',rar:'SR',cls:'Piechota',lv:1,stars:2,pwr:1100},
+    {name:'Quinn',rar:'SR',cls:'Łucznicy',lv:1,stars:2,pwr:1050},
+    {name:'Chenko',rar:'SR',cls:'Jazda',lv:1,stars:1,pwr:900}
+  ]
+};
+function saveG(){localStorage.setItem('pf_save_v1',JSON.stringify(G));}
+function stripBlack(src,cb){
+  var im=new Image();im.crossOrigin='anonymous';
+  im.onload=function(){
+    var c=document.createElement('canvas');c.width=im.width;c.height=im.height;
+    var x=c.getContext('2d');x.drawImage(im,0,0);
+    var d=x.getImageData(0,0,c.width,c.height),p=d.data;
+    for(var i=0;i<p.length;i+=4){
+      var br=Math.max(p[i],p[i+1],p[i+2]);
+      if(br<32)p[i+3]=0;
+      else if(br<52)p[i+3]=Math.round((br-32)/20*255);
     }
+    x.putImageData(d,0,0);cb(c.toDataURL('image/png'));
   };
+  im.src=src;
+}
+function fmtN(n){
+  if(n>=1e6)return(n/1e6).toFixed(2)+'M';
+  if(n>=1e3)return(n/1e3).toFixed(1)+'K';
+  return Math.floor(n).toString();
+}
+function fmtT(s){
+  s=Math.max(0,Math.floor(s));
+  var h=String(Math.floor(s/3600)).padStart(2,'0');
+  var m=String(Math.floor((s%3600)/60)).padStart(2,'0');
+  var sc=String(s%60).padStart(2,'0');
+  return h+':'+m+':'+sc;
+}
+function getPwr(){
+  var p=0;
+  Object.keys(G.bldgs).forEach(function(k){p+=(G.bldgs[k]||0)*450;});
+  p+=(G.troops.inf+G.troops.cav+G.troops.arc)*12;
+  G.heroes.forEach(function(h){p+=h.pwr+(h.lv-1)*250;});
+  return p;
+}
+function updHud(){
+  document.getElementById('hud-pwr').textContent=getPwr().toLocaleString('pl-PL');
+  document.getElementById('hud-bld').textContent=(G.buildQ?'1/2':'0/2');
+  document.getElementById('hud-food').textContent=fmtN(G.res.food);
+  document.getElementById('hud-wood').textContent=fmtN(G.res.wood);
+  document.getElementById('hud-gems').textContent=G.res.gems.toLocaleString('pl-PL');
+  var qt=document.getElementById('quest-txt');
+  if((G.bldgs.tc||0)<1)qt.textContent='Kliknij pustą parcelę (+) i wybuduj Cytadelę (0/1)';
+  else if((G.bldgs.embassy||0)<1)qt.textContent='Wybuduj Ambasadę na wyznaczonej parceli (0/1)';
+  else qt.textContent='Wyczyść '+G.stage+' etap podboju lub rozbuduj Cytadelę (Poz. '+G.bldgs.tc+')';
+}
 
-  function updateTopBar() {
-    var fmt = function(n) { return n >= 1000000 ? (n/1000000).toFixed(2) + 'M' : (n >= 1000 ? Math.floor(n/1000) + 'K' : String(n)); };
-    var f = document.getElementById('res-food'); if (f) f.textContent = fmt(G.res.food);
-    var w = document.getElementById('res-wood'); if (w) w.textContent = fmt(G.res.wood);
-    var s = document.getElementById('res-stone'); if (s) s.textContent = fmt(G.res.stone);
-    var g = document.getElementById('res-gems'); if (g) g.textContent = G.res.gems.toLocaleString('pl-PL');
+var calIdx = -1;
+function startCalib(){
+  calIdx = 0;
+  document.getElementById('cal-bar').style.display = 'flex';
+  updCalTxt();
+}
+function stopCalib(){
+  calIdx = -1;
+  document.getElementById('cal-bar').style.display = 'none';
+}
+function updCalTxt(){
+  var t = document.getElementById('cal-txt');
+  if(calIdx < 0 || calIdx >= BLDGS.length){
+    t.innerHTML = 'Zapisano wszystkie 25! <button onclick="prompt(\'Skopiuj PCT:\',JSON.stringify(PCT))" style="background:#58a535;border:none;color:#fff;padding:2px 6px;border-radius:4px">📋 PCT</button>';
+    return;
   }
-
-  function extractCleanSheet(src, cols, rows, cb) {
-    var img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = function() {
-      var c = document.createElement('canvas');
-      c.width = img.width;
-      c.height = img.height;
-      var ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      var idata = ctx.getImageData(0, 0, c.width, c.height);
-      var d = idata.data;
-      for (var i = 0; i < d.length; i += 4) {
-        var lum = Math.max(d[i], d[i + 1], d[i + 2]);
-        if (lum < 52) {
-          d[i + 3] = 0;
-        } else if (lum < 74) {
-          d[i + 3] = Math.round(((lum - 52) / 22) * 255);
-        }
-      }
-      ctx.putImageData(idata, 0, 0);
-      cb(c);
-    };
-    img.src = src;
-  }
-  function getHeroSvg(idx) {
-    var palettes = [
-      ['#f5c451', '#8c3b19', '#2b1b12'],
-      ['#5ec8f8', '#1d4f8c', '#102542'],
-      ['#d47af5', '#69248f', '#2c0e40'],
-      ['#6be36b', '#1e6e32', '#0e3618']
-    ];
-    var p = palettes[idx % palettes.length];
-    return '<svg viewBox="0 0 100 120">' +
-      '<defs><radialGradient id="hg' + idx + '" cx="50%" cy="35%" r="60%"><stop offset="0%" stop-color="' + p[0] + '"/><stop offset="100%" stop-color="' + p[1] + '"/></radialGradient></defs>' +
-      '<path d="M18 115 Q20 76 50 74 Q80 76 82 115 Z" fill="' + p[2] + '" stroke="' + p[0] + '" stroke-width="2.5"/>' +
-      '<path d="M30 78 L50 96 L70 78" fill="none" stroke="' + p[0] + '" stroke-width="3"/>' +
-      '<circle cx="50" cy="46" r="23" fill="#e8b88a" stroke="' + p[2] + '" stroke-width="2"/>' +
-      '<path d="M25 42 Q50 12 75 42 Q72 22 50 18 Q28 22 25 42 Z" fill="url(#hg' + idx + ')" stroke="' + p[0] + '" stroke-width="2"/>' +
-      '<circle cx="42" cy="46" r="2.5" fill="#1f140c"/><circle cx="58" cy="46" r="2.5" fill="#1f140c"/>' +
-      '<path d="M43 57 Q50 62 57 57" fill="none" stroke="#6e351e" stroke-width="2.2" stroke-linecap="round"/>' +
-    '</svg>';
-  }
-
-  function getItemSvg(type) {
-    if (type === 'gems') return '<svg viewBox="0 0 64 64"><polygon points="32,6 54,22 46,56 18,56 10,22" fill="#47c9ff" stroke="#e0f7ff" stroke-width="3"/><polygon points="32,6 44,22 32,56 20,22" fill="#9be7ff" opacity="0.65"/></svg>';
-    if (type === 'gold') return '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="22" ry="12" fill="#d98a16" stroke="#fff0a6" stroke-width="2.5"/><ellipse cx="32" cy="34" rx="22" ry="12" fill="#ffd24c" stroke="#fff6c7" stroke-width="2.5"/></svg>';
-    if (type === 'exp') return '<svg viewBox="0 0 64 64"><rect x="26" y="8" width="12" height="10" rx="2" fill="#c99b52"/><circle cx="32" cy="40" r="18" fill="#5ce65c" stroke="#e3ffe3" stroke-width="3"/><circle cx="26" cy="34" r="5" fill="#ffffff" opacity="0.6"/></svg>';
-    if (type === 'food') return '<svg viewBox="0 0 64 64"><path d="M12 34 Q32 58 52 34 Z" fill="#a86428" stroke="#f5d193" stroke-width="2.5"/><circle cx="24" cy="30" r="8" fill="#e87a24"/><circle cx="38" cy="28" r="9" fill="#f59b25"/><circle cx="31" cy="23" r="8" fill="#d95b18"/></svg>';
-    if (type === 'wood') return '<svg viewBox="0 0 64 64"><rect x="10" y="26" width="44" height="14" rx="6" fill="#8f5324" stroke="#deb07a" stroke-width="2.5"/><circle cx="50" cy="33" r="6" fill="#e3b882"/></svg>';
-    if (type === 'stone') return '<svg viewBox="0 0 64 64"><polygon points="14,46 20,18 46,16 52,44 34,52" fill="#9aa3ab" stroke="#e6edf2" stroke-width="2.5"/></svg>';
-    if (type === 'iron') return '<svg viewBox="0 0 64 64"><polygon points="12,44 22,22 44,22 52,44" fill="#5c768d" stroke="#cbe6ff" stroke-width="2.5"/></svg>';
-    if (type === 'sp') return '<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="#3598db" stroke="#d6f0ff" stroke-width="3"/><path d="M32 22 V35 L41 40" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>';
-    return '<svg viewBox="0 0 64 64"><rect x="12" y="18" width="40" height="32" rx="6" fill="#b87428" stroke="#ffe19c" stroke-width="3"/><rect x="27" y="28" width="10" height="12" rx="2" fill="#ffd447"/></svg>';
-  }
-  var LR_HEROES = [
-    { id: 'h1', name: 'Malik Niezłomny', rarity: 'SSR', cls: 'shield', clsName: 'Piechota', lvl: 80, stars: 5, power: 48200, unlocked: true, shards: 10, req: 10, svgIdx: 0, bonus: '+25% Ataku Rajdu' },
-    { id: 'h2', name: 'Zahra Burzy', rarity: 'SSR', cls: 'bow', clsName: 'Łucznicy', lvl: 80, stars: 5, power: 46900, unlocked: true, shards: 10, req: 10, svgIdx: 1, bonus: '+25% Obrony Garnizonu' },
-    { id: 'h3', name: 'Tariq Architekt', rarity: 'SSR', cls: 'cav', clsName: 'Kawaleria', lvl: 80, stars: 5, power: 45100, unlocked: true, shards: 10, req: 10, svgIdx: 2, bonus: '+20% Szybkości Budowy' },
-    { id: 'h4', name: 'Nadia Łowczyni', rarity: 'SSR', cls: 'shield', clsName: 'Piechota', lvl: 80, stars: 4, power: 41800, unlocked: true, shards: 10, req: 10, svgIdx: 3, bonus: '+25% Obrażeń Ołtarza' },
-    { id: 'h5', name: 'Valkor Piasków', rarity: 'SR', cls: 'shield', clsName: 'Piechota', lvl: 65, stars: 4, power: 31200, unlocked: true, shards: 10, req: 10, svgIdx: 0, bonus: '+25% HP Piechoty' },
-    { id: 'h6', name: 'Rasha Szybka', rarity: 'SR', cls: 'bow', clsName: 'Łucznicy', lvl: 60, stars: 4, power: 29400, unlocked: true, shards: 10, req: 10, svgIdx: 1, bonus: '+25% Obrażeń Rajdu' },
-    { id: 'h7', name: 'Kaelen Zwiadowca', rarity: 'SR', cls: 'cav', clsName: 'Kawaleria', lvl: 55, stars: 3, power: 25800, unlocked: true, shards: 10, req: 10, svgIdx: 2, bonus: '+20% Prędkości Marszu' },
-    { id: 'h8', name: 'Amira Alchemik', rarity: 'SR', cls: 'bow', clsName: 'Łucznicy', lvl: 50, stars: 3, power: 23900, unlocked: true, shards: 10, req: 10, svgIdx: 3, bonus: '+20% Badań Akademii' },
-    { id: 'h9', name: 'Bram Młot', rarity: 'R', cls: 'shield', clsName: 'Piechota', lvl: 40, stars: 3, power: 16500, unlocked: true, shards: 10, req: 10, svgIdx: 0, bonus: '+15% Wydobycia Kamienia' },
-    { id: 'h10', name: 'Soraia Piasku', rarity: 'R', cls: 'cav', clsName: 'Kawaleria', lvl: 38, stars: 3, power: 15200, unlocked: true, shards: 10, req: 10, svgIdx: 1, bonus: '+15% Zbioru Daktyli' },
-    { id: 'h11', name: 'Omar Kuchmistrz', rarity: 'R', cls: 'bow', clsName: 'Łucznicy', lvl: 35, stars: 2, power: 14100, unlocked: true, shards: 10, req: 10, svgIdx: 2, bonus: '+15% Pojemności Oddziału' },
-    { id: 'h12', name: 'Suliman Weteran', rarity: 'SSR', cls: 'cav', clsName: 'Kawaleria', lvl: 1, stars: 1, power: 9500, unlocked: false, shards: 4, req: 10, svgIdx: 3, bonus: '+30% Ataku Kawalerii' }
-  ];
-
-  var LR_BAG_ITEMS = [
-    { id: 'b1', cat: 'Zasoby', name: 'Klejnoty Królestwa', tag: '100', qty: 14, svg: 'gems', q: 'q-purple', res: 'gems', val: 100 },
-    { id: 'b2', cat: 'Zasoby', name: 'Sztaby Złota', tag: '1', qty: 12, svg: 'gold', q: 'q-gold', res: 'gold', val: 1 },
-    { id: 'b3', cat: 'Zasoby', name: 'Eliksir EXP Bohatera', tag: '1 K', qty: 4107, svg: 'exp', q: 'q-green', res: 'exp', val: 1000 },
-    { id: 'b4', cat: 'Zasoby', name: 'Eliksir EXP Bohatera', tag: '5 K', qty: 1227, svg: 'exp', q: 'q-blue', res: 'exp', val: 5000 },
-    { id: 'b5', cat: 'Zasoby', name: 'Skrzynia Zasobów', tag: '10 K', qty: 2325, svg: 'box', q: 'q-green', res: 'food', val: 10000 },
-    { id: 'b6', cat: 'Zasoby', name: 'Skrzynia Sojuszu', tag: '50 K', qty: 350, svg: 'box', q: 'q-purple', res: 'wood', val: 50000 },
-    { id: 'b7', cat: 'Zasoby', name: 'Kosz Daktyli', tag: '10 K', qty: 14, svg: 'food', q: 'q-green', res: 'food', val: 10000 },
-    { id: 'b8', cat: 'Zasoby', name: 'Wóz Daktyli', tag: '100 K', qty: 23, svg: 'food', q: 'q-blue', res: 'food', val: 100000 },
-    { id: 'b9', cat: 'Zasoby', name: 'Drewno Palmowe', tag: '10 K', qty: 15, svg: 'wood', q: 'q-green', res: 'wood', val: 10000 },
-    { id: 'b10', cat: 'Zasoby', name: 'Kłody Palmowe', tag: '100 K', qty: 18, svg: 'wood', q: 'q-blue', res: 'wood', val: 100000 },
-    { id: 'b11', cat: 'Zasoby', name: 'Bloki Piaskowca', tag: '2 K', qty: 15, svg: 'stone', q: 'q-green', res: 'stone', val: 2000 },
-    { id: 'b12', cat: 'Zasoby', name: 'Sztaby Rudy', tag: '500', qty: 15, svg: 'iron', q: 'q-blue', res: 'iron', val: 500 },
-    { id: 'b13', cat: 'Przyśpiesz', name: 'Przyspieszenie Budowy', tag: '5 m', qty: 84, svg: 'sp', q: 'q-green', res: 'sp', val: 5 },
-    { id: 'b14', cat: 'Przyśpiesz', name: 'Przyspieszenie Ogólne', tag: '15 m', qty: 42, svg: 'sp', q: 'q-blue', res: 'sp', val: 15 },
-    { id: 'b15', cat: 'Przyśpiesz', name: 'Przyspieszenie Szkolenia', tag: '1 h', qty: 19, svg: 'sp', q: 'q-purple', res: 'sp', val: 60 },
-    { id: 'b16', cat: 'Dochód', name: 'Bonus Produkcji Daktyli', tag: '24 h', qty: 6, svg: 'food', q: 'q-blue', res: 'buff', val: 24 },
-    { id: 'b17', cat: 'Dochód', name: 'Tarcza Pokoju Królestwa', tag: '8 h', qty: 4, svg: 'box', q: 'q-purple', res: 'buff', val: 8 },
-    { id: 'b18', cat: 'Ekwipunek', name: 'Skrzynia Mitycznej Zbroi', tag: 'SSR', qty: 2, svg: 'box', q: 'q-gold', res: 'eq', val: 1 },
-    { id: 'b19', cat: 'Inne', name: 'Teleportacja Zaawansowana', tag: '1', qty: 3, svg: 'gems', q: 'q-purple', res: 'tp', val: 1 },
-    { id: 'b20', cat: 'Inne', name: 'Róg Wezwania Rajdu', tag: '1', qty: 7, svg: 'gold', q: 'q-blue', res: 'horn', val: 1 }
-  ];
-
-  var lrBagTab = 'Zasoby';
-  var lrHeroSort = 'power';
-
-  function showLrModal(title, htmlContent) {
-    var old = document.getElementById('lr-active-modal');
-    if (old) old.remove();
-    var wrap = document.createElement('div');
-    wrap.id = 'lr-active-modal';
-    wrap.className = 'lr-modal-backdrop';
-    wrap.innerHTML =
-      '<div class="lr-modal-box">' +
-        '<div class="lr-modal-hdr"><span>' + title + '</span><span id="lr-modal-x" style="cursor:pointer;padding:0 4px;">✕</span></div>' +
-        '<div class="lr-modal-body">' + htmlContent + '</div>' +
-      '</div>';
-    document.body.appendChild(wrap);
-    wrap.onclick = function(e) {
-      if (e.target === wrap || e.target.id === 'lr-modal-x') wrap.remove();
-    };
-  }
-    var cityPlotCoords = [
-    new Array(50, 22), new Array(34, 34), new Array(66, 34), new Array(24, 44), new Array(76, 44),
-    new Array(40, 46), new Array(60, 46), new Array(18, 56), new Array(33, 56), new Array(50, 56),
-    new Array(67, 56), new Array(82, 56), new Array(25, 68), new Array(42, 68), new Array(58, 68),
-    new Array(75, 68), new Array(16, 78), new Array(32, 79), new Array(50, 79), new Array(68, 79),
-    new Array(84, 78), new Array(28, 88), new Array(44, 89), new Array(58, 89), new Array(74, 88)
-  ];
-
-  var cityBldgCatalog = [
-    { id: 'citadel', name: 'Cytadela', row: 0, col: 0 },
-    { id: 'barracks', name: 'Koszary Piechoty', row: 1, col: 0 },
-    { id: 'range', name: 'Strzelnica', row: 1, col: 1 },
-    { id: 'stables', name: 'Stajnie Kawalerii', row: 1, col: 2 },
-    { id: 'academy', name: 'Akademia', row: 0, col: 2 },
-    { id: 'embassy', name: 'Ambasada', row: 0, col: 3 },
-    { id: 'oasis_farm', name: 'Farma Daktyli', row: 2, col: 0 },
-    { id: 'sawmill', name: 'Tartak Palmowy', row: 2, col: 1 },
-    { id: 'quarry', name: 'Kamieniołom', row: 2, col: 2 },
-    { id: 'iron_mine', name: 'Huta Rudy', row: 2, col: 3 }
-  ];
-
-  function getBuildingDataUrl(sheetCanvas, row, col) {
-    var cw = sheetCanvas.width / 5;
-    var ch = sheetCanvas.height / 5;
-    var tmp = document.createElement('canvas');
-    tmp.width = cw;
-    tmp.height = ch;
-    tmp.getContext('2d').drawImage(sheetCanvas, col * cw, row * ch, cw, ch, 0, 0, cw, ch);
-    return tmp.toDataURL('image/png');
-  }
-
-  function renderLrCity(container) {
-    if (!container) return;
-    container.innerHTML = '<div id="pf-city-wrap"><div id="pf-city-stage"></div></div>';
-    var wrap = document.getElementById('pf-city-wrap');
-    var stage = document.getElementById('pf-city-stage');
-
-    var cam = { x: -380, y: -160, scale: 0.72, drag: false, lx: 0, ly: 0 };
-    function applyCityTransform() {
-      stage.style.transform = 'translate(' + cam.x + 'px, ' + cam.y + 'px) scale(' + cam.scale + ')';
+  t.innerHTML = 'Dotknij plac (' + (calIdx + 1) + '/25): <b style="color:#f3c65f">' + BLDGS[calIdx].name + '</b>';
+}
+function onCityTap(e){
+  if(calIdx < 0) return;
+  var r = e.currentTarget.getBoundingClientRect();
+  var xp = +(((e.clientX - r.left) / r.width) * 100).toFixed(1);
+  var yp = +(((e.clientY - r.top) / r.height) * 100).toFixed(1);
+  PCT[BLDGS[calIdx].id] = [xp, yp];
+  localStorage.setItem('pf_pct_v2', JSON.stringify(PCT));
+  calIdx++;
+  updCalTxt();
+  renderCity();
+}
+function renderCity(){
+  var el = document.getElementById('city-map'), now = Date.now();
+  el.style.backgroundImage = 'url(\'' + IMG.city + '\')';
+  el.innerHTML = BLDGS.map(function(b){
+    var lv = G.bldgs[b.id] || 0, xy = PCT[b.id] ||;
+    if(G.buildQ && G.buildQ.id === b.id){
+      var rem = Math.max(0, (G.buildQ.end - now) / 1000);
+      return '<div class="plot" style="left:' + xy[0] + '%;top:' + xy[1] + '%" onclick="finishBuildNow()"><div class="plus" style="background:#d97706;font-size:16px">🔨</div><div class="lbl" style="border-color:#4ade80">' + fmtT(rem) + ' <b style="color:#4ade80">[Darmowe ✓]</b></div></div>';
     }
-    applyCityTransform();
+    return lv === 0
+      ? '<div class="plot" style="left:' + xy[0] + '%;top:' + xy[1] + '%" onclick="openBldg(' + '\'' + b.id + '\')"><div class="plus">+</div><div class="lbl">' + b.name + '</div></div>'
+      : '<div class="plot" style="left:' + xy[0] + '%;top:' + xy[1] + '%" onclick="openBldg(' + '\'' + b.id + '\')"><div class="bimg" style="background-image:url(\'' + IMG.bldg + '\');background-position:' + (b.c * 25) + '% ' + (b.r * 25) + '%"></div><div class="lbl"><b style="color:#f3c65f">' + lv + '</b> ' + b.name + '</div></div>';
+  }).join('');
+}
 
-    wrap.addEventListener('touchstart', function(e) {
-      if (e.touches.length === 1) {
-        cam.drag = true;
-        cam.lx = e.touches[0].clientX;
-        cam.ly = e.touches[0].clientY;
-      }
-    }, { passive: true });
-    wrap.addEventListener('touchmove', function(e) {
-      if (e.touches.length === 1 && cam.drag) {
-        cam.x += e.touches[0].clientX - cam.lx;
-        cam.y += e.touches[0].clientY - cam.ly;
-        cam.lx = e.touches[0].clientX;
-        cam.ly = e.touches[0].clientY;
-        applyCityTransform();
-      }
-    }, { passive: true });
-    wrap.addEventListener('touchend', function() { cam.drag = false; });
-
-    function drawPlots() {
-      stage.innerHTML = '';
-      for (var i = 0; i < cityPlotCoords.length; i++) {
-        var idx = i + 1;
-        var pos = cityPlotCoords[i];
-        var b = G.cityPlots[idx];
-        var el = document.createElement('div');
-        el.className = 'pf-plot';
-        el.style.left = pos[0] + '%';
-        el.style.top = pos[1] + '%';
-        el.setAttribute('data-pidx', idx);
-
-        if (b && citySheetCache) {
-          var url = getBuildingDataUrl(citySheetCache, b.row, b.col);
-          el.innerHTML = '<img class="pf-plot-img" src="' + url + '"><div class="pf-plot-tag">' + b.name + ' Poz.' + b.lvl + '</div>';
-        } else if (b) {
-          el.innerHTML = '<div class="pf-plot-plus">🏛️</div><div class="pf-plot-tag">' + b.name + ' Poz.' + b.lvl + '</div>';
-        } else {
-          el.innerHTML = '<div class="pf-plot-plus">+</div>';
-        }
-
-        el.onclick = function() {
-          var pNum = parseInt(this.getAttribute('data-pidx'), 10);
-          var cur = G.cityPlots[pNum];
-          if (cur) {
-            showLrModal(cur.name + ' • Poz. ' + cur.lvl,
-              '<p>Poziom budynku: <b>' + cur.lvl + ' / 30</b></p>' +
-              '<p>Moc osady: <b>+' + (cur.lvl * 1250) + '</b></p>' +
-              '<div class="lr-btn-teal" style="width:100%;margin-top:10px;" id="lr-up-bldg">⬆ Ulepsz do Poz. ' + (cur.lvl + 1) + '</div>');
-            document.getElementById('lr-up-bldg').onclick = function() {
-              cur.lvl += 1;
-              document.getElementById('lr-active-modal').remove();
-              drawPlots();
-            };
-          } else {
-            var listHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">';
-            for (var k = 0; k < cityBldgCatalog.length; k++) {
-              listHtml += '<div class="lr-btn-teal" data-bcat="' + k + '">' + cityBldgCatalog[k].name + '</div>';
-            }
-            listHtml += '</div>';
-            showLrModal('Budowa na parceli #' + pNum, listHtml);
-            var bBtns = document.querySelectorAll('[data-bcat]');
-            for (var x = 0; x < bBtns.length; x++) {
-              bBtns[x].onclick = function() {
-                var catObj = cityBldgCatalog[parseInt(this.getAttribute('data-bcat'), 10)];
-                G.cityPlots[pNum] = { id: catObj.id, name: catObj.name, lvl: 1, row: catObj.row, col: catObj.col };
-                document.getElementById('lr-active-modal').remove();
-                drawPlots();
-              };
-            }
-          }
-        };
-        stage.appendChild(el);
-      }
-    }
-
-    if (!citySheetCache) {
-      drawPlots();
-      extractCleanSheet('./image_832d1005.jpg', 5, 5, function(clean) {
-        citySheetCache = clean;
-        drawPlots();
-      });
-    } else {
-      drawPlots();
-    }
+function openBldg(id){
+  if(calIdx >= 0) return;
+  var b = BLDGS.find(function(x){return x.id === id;}), lv = G.bldgs[id] || 0;
+  var cost = Math.floor(b.cost * Math.pow(1.35, lv));
+  var h = '<h3>' + b.name + ' (Poz. ' + lv + ' → ' + (lv + 1) + ')</h3>';
+  h += '<p style="margin:6px 0;font-size:12px">' + b.desc + '</p>';
+  h += '<div class="box" style="margin:8px 0">Koszt: 🌾 <b>' + fmtN(cost) + '</b> &nbsp; 🪵 <b>' + fmtN(cost) + '</b></div>';
+  h += '<button class="btn btn-g" onclick="startBuild(\'' + id + '\',' + cost + ')">🔨 ' + (lv === 0 ? 'Wybuduj tutaj' : 'Ulepsz budynek') + '</button>';
+  if(lv > 0 && (id === 'barracks' || id === 'stable' || id === 'range')){
+    var u = id === 'barracks' ? 'inf' : (id === 'stable' ? 'cav' : 'arc');
+    var un = id === 'barracks' ? 'Piechurów' : (id === 'stable' ? 'Lansjerów' : 'Łuczników');
+    h += '<button class="btn" onclick="trainUnit(\'' + u + '\')">🛡️ Szkol 50 ' + un + ' (1000 🌾)</button>';
   }
-  function renderLrHeroes(container) {
-    if (!container) return;
-    var list = LR_HEROES.slice();
-    list.sort(function(a, b) {
-      if (a.unlocked !== b.unlocked) return a.unlocked ? -1 : 1;
-      if (lrHeroSort === 'lvl') return b.lvl - a.lvl;
-      if (lrHeroSort === 'stars') return b.stars - a.stars;
-      return b.power - a.power;
+  if(lv > 0 && id === 'academy'){
+    h += '<button class="btn" onclick="startTech()">📘 Rozpocznij Badania (1500 🪵)</button>';
+  }
+  document.getElementById('pop-body').innerHTML = h;
+  document.getElementById('pop').style.display = 'grid';
+}
+function startBuild(id, cost){
+  if(id !== 'tc' && (G.bldgs.tc || 0) < 1) return alert('Najpierw wybuduj Cytadelę!');
+  if(G.buildQ) return alert('Kolejka budowy jest już zajęta!');
+  if(G.res.food < cost || G.res.wood < cost) return alert('Za mało surowców!');
+  G.res.food -= cost; G.res.wood -= cost;
+  var dur = 10 + (G.bldgs[id] || 0) * 5;
+  G.buildQ = {id:id, name:BLDGS.find(function(x){return x.id===id;}).name, lv:(G.bldgs[id]||0)+1, end:Date.now()+dur*1000, dur:dur};
+  document.getElementById('pop').style.display = 'none';
+  saveG(); updHud(); renderCity();
+}
+function finishBuildNow(){
+  if(!G.buildQ) return;
+  G.bldgs[G.buildQ.id] = G.buildQ.lv;
+  G.buildQ = null;
+  saveG(); updHud(); renderCity();
+}
+
+function trainUnit(u){
+  if(G.trainQ[u]) return alert('Szkolenie tej jednostki już trwa!');
+  if(G.res.food < 1000) return alert('Za mało Zboża!');
+  G.res.food -= 1000;
+  G.trainQ[u] = {cnt:50, end:Date.now()+15000, dur:15};
+  document.getElementById('pop').style.display = 'none';
+  saveG(); updHud();
+}
+function startTech(){
+  if(G.techQ) return alert('Badania już trwają!');
+  if(G.res.wood < 1500) return alert('Za mało Drewna!');
+  G.res.wood -= 1500;
+  G.techQ = {name:'Taktyka Pustynna', end:Date.now()+20000, dur:20};
+  document.getElementById('pop').style.display = 'none';
+  saveG(); updHud();
+}
+function dMode(m, b){
+  document.querySelectorAll('.dtabs button').forEach(function(x){x.classList.remove('act');});
+  b.classList.add('act');
+  document.getElementById('d-city').style.display = m === 'city' ? 'block' : 'none';
+  document.getElementById('d-wild').style.display = m === 'wild' ? 'block' : 'none';
+}
+function updDrawer(){
+  var now = Date.now();
+  document.getElementById('d-bcnt').textContent = (G.buildQ ? '1/2' : '0/2');
+  var bPct = G.buildQ ? Math.min(100, 100 - ((G.buildQ.end - now) / (G.buildQ.dur * 10))) : 0;
+  document.getElementById('d-build').innerHTML = '<div class="drow"><div style="flex:1"><div>' + (G.buildQ ? G.buildQ.name + ' → Poz.' + G.buildQ.lv : 'Wolne miejsce budowy') + '</div><div class="prog"><div style="width:' + bPct + '%"></div><span>' + (G.buildQ ? fmtT((G.buildQ.end - now)/1000) : 'Dostępne') + '</span></div></div></div>';
+  var trList = [{k:'inf',n:'Piechur ('+G.troops.inf+')'},{k:'cav',n:'Lansjer ('+G.troops.cav+')'},{k:'arc',n:'Łucznik ('+G.troops.arc+')'}];
+  document.getElementById('d-train').innerHTML = trList.map(function(t){
+    var q = G.trainQ[t.k], pct = q ? Math.min(100, 100 - ((q.end - now) / (q.dur * 10))) : 0;
+    return '<div class="drow"><div style="flex:1"><div>' + t.n + '</div><div class="prog"><div style="width:' + pct + '%"></div><span>' + (q ? fmtT((q.end - now)/1000) : 'Gotowe do akcji') + '</span></div></div></div>';
+  }).join('');
+  var tPct = G.techQ ? Math.min(100, 100 - ((G.techQ.end - now) / (G.techQ.dur * 10))) : 0;
+  document.getElementById('d-tech').innerHTML = '<div class="drow"><div style="flex:1"><div>' + (G.techQ ? G.techQ.name : 'Brak aktywnych badań') + '</div><div class="prog"><div style="width:' + tPct + '%"></div><span>' + (G.techQ ? fmtT((G.techQ.end - now)/1000) : 'Bezczynny') + '</span></div></div></div>';
+}
+
+var MARCHES = [
+  {type:'own', x1:800, y1:800, x2:610, y2:640, t:'Ty (Zbiórka Zboża)'},
+  {type:'ally', x1:960, y1:710, x2:730, y2:580, t:'[ICE] Sojusznik'},
+  {type:'other', x1:500, y1:950, x2:690, y2:1010, t:'Obcy gracz'}
+];
+var W_OBJS = [
+  {name:'Oaza Zboża Poz.4', x:610, y:640, c:0, r:1},
+  {name:'Kopalnia Żelaza Poz.3', x:980, y:680, c:2, r:1},
+  {name:'Obóz Bandytów Poz.12', x:690, y:1010, c:0, r:2},
+  {name:'Wielki Skorpion (Boss)', x:920, y:960, c:1, r:2}
+];
+var wBg = new Image(), wObjImg = new Image(), dashOff = 0;
+wBg.src = IMG.world;
+function toggleWorld(btn){
+  var toW = btn.dataset.m !== 'world';
+  btn.dataset.m = toW ? 'world' : 'city';
+  btn.innerHTML = toW ? '🏰<span>Miasto</span>' : '🗺️<span>Świat</span>';
+  document.getElementById('world-wrap').style.display = toW ? 'block' : 'none';
+  document.getElementById('coords').style.display = toW ? 'block' : 'none';
+  if(toW){
+    var w = document.getElementById('world-wrap');
+    w.scrollLeft = 610; w.scrollTop = 600;
+  }
+}
+function simAttack(on, sec){
+  MARCHES = MARCHES.filter(function(m){return m.type !== 'enemy';});
+  if(on) MARCHES.push({type:'enemy', x1:1120, y1:520, x2:800, y2:800, t:'Wróg (Atak na miasto!)', sec:sec || 52});
+}
+function onWorldTap(e){
+  var r = e.currentTarget.getBoundingClientRect();
+  var wx = Math.round(e.clientX - r.left), wy = Math.round(e.clientY - r.top);
+  document.getElementById('coords').textContent = '🔍 #51 X:' + Math.floor(wx/2) + ' Y:' + Math.floor(wy/2);
+  MARCHES[0].x2 = wx; MARCHES[0].y2 = wy; MARCHES[0].t = 'Ty (Marsz X:' + Math.floor(wx/2) + ' Y:' + Math.floor(wy/2) + ')';
+}
+var wCan = document.getElementById('wcan'), wCtx = wCan.getContext('2d');
+var M_COLS = {own:'#39e639', ally:'#38b6ff', other:'#ffffff', enemy:'#ff2a2a'};
+function drawWorld(){
+  dashOff = (dashOff - 0.6) % 24;
+  wCtx.fillStyle = '#c4a373';
+  wCtx.fillRect(0, 0, 1600, 1600);
+  if(wBg.complete && wBg.naturalWidth) wCtx.drawImage(wBg, 0, 0, 1600, 1600);
+  wCtx.strokeStyle = 'rgba(56,182,255,0.75)';
+  wCtx.lineWidth = 4;
+  wCtx.strokeRect(560, 560, 500, 500);
+  if(wObjImg.complete && wObjImg.naturalWidth){
+    var sw = wObjImg.width / 4, sh = wObjImg.height / 4;
+    W_OBJS.forEach(function(o){
+      wCtx.drawImage(wObjImg, o.c * sw, o.r * sh, sw, sh, o.x - 42, o.y - 42, 84, 84);
+      wCtx.fillStyle = 'rgba(36,27,19,0.88)';
+      wCtx.fillRect(o.x - 54, o.y + 38, 108, 18);
+      wCtx.fillStyle = '#fff';
+      wCtx.font = 'bold 10px sans-serif';
+      wCtx.textAlign = 'center';
+      wCtx.fillText(o.name, o.x, o.y + 50);
     });
-
-    var cardsHtml = '';
-    for (var i = 0; i < list.length; i++) {
-      var h = list[i];
-      var clsIcon = h.cls === 'shield' ? '🛡️' : (h.cls === 'bow' ? '🏹' : '⚔️');
-      var starsHtml = '';
-      for (var s = 1; s <= 5; s++) {
-        starsHtml += '<span class="' + (s <= h.stars ? 'lr-star-on' : 'lr-star-off') + '">★</span>';
-      }
-      var bottomInfo = h.unlocked
-        ? '<div class="lr-hero-lvl-row"><span class="lr-hero-lvl">Poz. ' + h.lvl + '</span><span class="lr-hero-up-arrow">⬆</span></div><div class="lr-hero-stars">' + starsHtml + '</div>'
-        : '<div class="lr-hero-shard-bar">🧩 ' + h.shards + '/' + h.req + '</div>';
-
-      cardsHtml +=
-        '<div class="lr-hero-card rarity-' + h.rarity + (h.unlocked ? '' : ' locked') + '" data-hid="' + h.id + '">' +
-          '<div class="lr-hero-class-badge">' + clsIcon + '</div>' +
-          '<div class="lr-hero-portrait">' + getHeroSvg(h.svgIdx) + '</div>' +
-          '<div class="lr-hero-bottom-grad">' + bottomInfo + '</div>' +
-        '</div>';
-    }
-
-    container.innerHTML =
-      '<div class="lr-sand-screen">' +
-        '<div class="lr-header-bar">' +
-          '<div class="lr-header-title">' +
-            '<div class="lr-back-diamond" id="lr-hero-back"><span>‹</span></div>' +
-            '<span>Bohaterowie</span>' +
-          '</div>' +
-          '<select class="lr-sort-select" id="lr-hero-sort-sel">' +
-            '<option value="power"' + (lrHeroSort === 'power' ? ' selected' : '') + '>Siła ▼</option>' +
-            '<option value="lvl"' + (lrHeroSort === 'lvl' ? ' selected' : '') + '>Poziom ▼</option>' +
-            '<option value="stars"' + (lrHeroSort === 'stars' ? ' selected' : '') + '>Gwiazdki ▼</option>' +
-          '</select>' +
-        '</div>' +
-        '<div class="lr-hero-grid-wrap"><div class="lr-hero-grid">' + cardsHtml + '</div></div>' +
-        '<div class="lr-hero-footer-btns">' +
-          '<div class="lr-btn-teal" id="lr-btn-camp">Obóz szkoleniowy</div>' +
-          '<div class="lr-btn-teal" id="lr-btn-recruit">Rekrutuj bohatera<span class="lr-red-dot"></span></div>' +
-        '</div>' +
-      '</div>';
-
-    var sel = document.getElementById('lr-hero-sort-sel');
-    if (sel) sel.onchange = function() { lrHeroSort = this.value; renderLrHeroes(container); };
-
-    var back = document.getElementById('lr-hero-back');
-    if (back) back.onclick = function() { switchView('city'); };
-
-    var cards = container.querySelectorAll('.lr-hero-card');
-    for (var c = 0; c < cards.length; c++) {
-      cards[c].onclick = function() {
-        var hid = this.getAttribute('data-hid');
-        var hero = LR_HEROES.filter(function(x) { return x.id === hid; })[0];
-        if (!hero) return;
-        if (!hero.unlocked) {
-          showLrModal(hero.name + ' [' + hero.rarity + ']',
-            '<p>Klasa: <b>' + hero.clsName + '</b></p>' +
-            '<p>Umiejętność: <b>' + hero.bonus + '</b></p>' +
-            '<p>Odłamki: <b>' + hero.shards + ' / ' + hero.req + '</b></p>' +
-            '<div class="lr-btn-teal" style="width:100%;margin-top:8px;" id="lr-unlock-now">Odblokuj bohatera</div>');
-          var uBtn = document.getElementById('lr-unlock-now');
-          if (uBtn) uBtn.onclick = function() {
-            hero.unlocked = true;
-            hero.shards = hero.req;
-            document.getElementById('lr-active-modal').remove();
-            renderLrHeroes(container);
-          };
-        } else {
-          showLrModal(hero.name + ' • Poz. ' + hero.lvl,
-            '<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">' +
-              '<div style="width:54px;height:64px;">' + getHeroSvg(hero.svgIdx) + '</div>' +
-              '<div><div>Rzadkość: <b>' + hero.rarity + '</b> (' + hero.clsName + ')</div>' +
-              '<div>Moc bojowa: <b>' + hero.power.toLocaleString('pl-PL') + '</b></div>' +
-              '<div>Bonus: <b>' + hero.bonus + '</b></div></div>' +
-            '</div>' +
-            '<div class="lr-btn-teal" style="width:100%;" id="lr-lvlup-hero">⬆ Ulepsz poziom (+1 Poz.)</div>');
-          var lBtn = document.getElementById('lr-lvlup-hero');
-          if (lBtn) lBtn.onclick = function() {
-            hero.lvl += 1;
-            hero.power += 650;
-            document.getElementById('lr-active-modal').remove();
-            renderLrHeroes(container);
-          };
-        }
-      };
-    }
-
-    var campBtn = document.getElementById('lr-btn-camp');
-    if (campBtn) campBtn.onclick = function() {
-      showLrModal('Obóz szkoleniowy', '<p>Wszyscy bohaterowie w Obozie automatycznie dziedziczą poziom <b>Poz. 80</b> Twoich 4 najsilniejszych dowódców.</p>');
-    };
-    var recBtn = document.getElementById('lr-btn-recruit');
-    if (recBtn) recBtn.onclick = function() {
-      showLrModal('Sala Rekrutacji', '<p>Masz darmowe zaawansowane wezwanie bohatera!</p><div class="lr-btn-teal" style="width:100%;margin-top:8px;" id="lr-do-pull">🎲 Rekrutuj (1x Darmowe)</div>');
-      var pBtn = document.getElementById('lr-do-pull');
-      if (pBtn) pBtn.onclick = function() {
-        var lockedH = LR_HEROES.filter(function(x) { return !x.unlocked; })[0] || LR_HEROES[0];
-        lockedH.shards = Math.min(lockedH.req, lockedH.shards + 3);
-        if (lockedH.shards >= lockedH.req) lockedH.unlocked = true;
-        document.getElementById('lr-active-modal').remove();
-        renderLrHeroes(container);
-      };
-    };
+    wCtx.drawImage(wObjImg, 0, 0, sw, sh, 748, 748, 104, 104);
   }
-  function renderLrBag(container) {
-    if (!container) return;
-    var tabs = ['Zasoby', 'Przyśpiesz', 'Dochód', 'Ekwipunek', 'Inne'];
-    var tabsHtml = '';
-    for (var t = 0; t < tabs.length; t++) {
-      tabsHtml += '<div class="lr-bag-tab' + (tabs[t] === lrBagTab ? ' active' : '') + '" data-btab="' + tabs[t] + '">' + tabs[t] + '</div>';
-    }
-
-    var items = LR_BAG_ITEMS.filter(function(it) { return it.cat === lrBagTab && it.qty > 0; });
-    var slotsHtml = '';
-    for (var i = 0; i < items.length; i++) {
-      var it = items[i];
-      slotsHtml +=
-        '<div class="lr-bag-slot ' + it.q + '" data-bid="' + it.id + '">' +
-          '<div class="lr-bag-val-tag">' + it.tag + '</div>' +
-          '<div class="lr-bag-icon">' + getItemSvg(it.svg) + '</div>' +
-          '<div class="lr-bag-qty">' + it.qty.toLocaleString('pl-PL') + '</div>' +
-        '</div>';
-    }
-    if (!slotsHtml) {
-      slotsHtml = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:#6e5941;font-weight:700;">Brak przedmiotów w tej zakładce</div>';
-    }
-
-    container.innerHTML =
-      '<div class="lr-sand-screen">' +
-        '<div class="lr-header-bar">' +
-          '<div class="lr-header-title">' +
-            '<div class="lr-back-diamond" id="lr-bag-back"><span>‹</span></div>' +
-            '<span>Plecak</span>' +
-          '</div>' +
-          '<div class="lr-sort-select">📊 Zasoby</div>' +
-        '</div>' +
-        '<div class="lr-bag-tabs">' + tabsHtml + '</div>' +
-        '<div class="lr-bag-grid-wrap"><div class="lr-bag-grid">' + slotsHtml + '</div></div>' +
-      '</div>';
-
-    var back = document.getElementById('lr-bag-back');
-    if (back) back.onclick = function() { switchView('city'); };
-
-    var tabEls = container.querySelectorAll('.lr-bag-tab');
-    for (var k = 0; k < tabEls.length; k++) {
-      tabEls[k].onclick = function() {
-        lrBagTab = this.getAttribute('data-btab');
-        renderLrBag(container);
-      };
-    }
-
-    var slotEls = container.querySelectorAll('.lr-bag-slot');
-    for (var s = 0; s < slotEls.length; s++) {
-      slotEls[s].onclick = function() {
-        var bid = this.getAttribute('data-bid');
-        var item = LR_BAG_ITEMS.filter(function(x) { return x.id === bid; })[0];
-        if (!item) return;
-        showLrModal(item.name + ' (' + item.tag + ')',
-          '<div style="width:64px;height:64px;margin:0 auto 8px auto;">' + getItemSvg(item.svg) + '</div>' +
-          '<p style="text-align:center;">Posiadana ilość: <b>' + item.qty.toLocaleString('pl-PL') + '</b></p>' +
-          '<input type="range" id="lr-use-range" min="1" max="' + item.qty + '" value="' + Math.min(5, item.qty) + '" style="width:100%;margin:8px 0;">' +
-          '<div style="text-align:center;font-weight:800;margin-bottom:10px;">Ilość do użycia: <span id="lr-use-cnt">' + Math.min(5, item.qty) + '</span></div>' +
-          '<div class="lr-btn-teal" style="width:100%;" id="lr-confirm-use">Użyj</div>');
-        var rng = document.getElementById('lr-use-range');
-        var cnt = document.getElementById('lr-use-cnt');
-        if (rng && cnt) rng.oninput = function() { cnt.textContent = this.value; };
-        var uBtn = document.getElementById('lr-confirm-use');
-        if (uBtn) uBtn.onclick = function() {
-          var n = parseInt(rng.value, 10) || 1;
-          item.qty = Math.max(0, item.qty - n);
-          if (G.res && item.res && G.res[item.res] !== undefined) {
-            G.res[item.res] += n * item.val;
-            updateTopBar();
-          }
-          document.getElementById('lr-active-modal').remove();
-          renderLrBag(container);
-        };
-      };
-    }
+  var atk = false, minS = 999;
+  MARCHES.forEach(function(m){
+    if(m.type === 'enemy'){ atk = true; minS = Math.min(minS, m.sec || 52); }
+    wCtx.save();
+    wCtx.strokeStyle = M_COLS[m.type] || '#fff';
+    wCtx.lineWidth = 4;
+    wCtx.setLineDash([12, 7]);
+    wCtx.lineDashOffset = dashOff;
+    wCtx.beginPath(); wCtx.moveTo(m.x1, m.y1); wCtx.lineTo(m.x2, m.y2); wCtx.stroke();
+    wCtx.restore();
+  });
+  wCtx.fillStyle = 'rgba(36,27,19,0.92)';
+  wCtx.fillRect(742, 848, 116, 22);
+  wCtx.fillStyle = '#f3c65f';
+  wCtx.font = 'bold 11px sans-serif';
+  wCtx.textAlign = 'center';
+  wCtx.fillText('1 Moje miasto', 800, 863);
+  document.getElementById('atk-frame').style.display = atk ? 'block' : 'none';
+  document.getElementById('atk-badge').style.display = atk ? 'block' : 'none';
+  if(atk) document.getElementById('atk-t').textContent = '00:00:' + String(minS).padStart(2, '0');
+  requestAnimationFrame(drawWorld);
+}
+function openTab(tab, btn){
+  if(btn){
+    document.querySelectorAll('#nav button').forEach(function(b){b.classList.remove('act');});
+    btn.classList.add('act');
+  }
+  var m = document.getElementById('modal'), b = document.getElementById('m-body'), t = document.getElementById('m-title');
+  m.style.display = 'flex';
+  if(tab === 'conquest'){
+    var rate = 1200 + G.stage * 320;
+    t.textContent = '⚔️ Podbój — Etap ' + G.stage;
+    b.innerHTML = '<div class="box" style="background:linear-gradient(#3b4d5e,#263340);color:#fff;padding:14px">' +
+      '<h3>🏰 Twierdza Etapu ' + G.stage + '</h3>' +
+      '<p style="margin:6px 0;font-size:11px">Karawana eskortuje łupy • Stawka: <b>' + fmtN(rate) + ' Zboża / godz.</b></p>' +
+      '<div style="display:flex;justify-content:center;gap:6px;margin:10px 0">' +
+      [G.stage-1, G.stage, G.stage+1, G.stage+2].filter(function(x){return x>0;}).map(function(s){
+        return '<span style="padding:4px 8px;border-radius:10px;background:' + (s===G.stage?'#f3c65f;color:#2b2117;font-weight:700':'rgba(0,0,0,.45)') + '">' + s + '</span>';
+      }).join('') + '</div>' +
+      '<button class="btn btn-g" onclick="G.res.food+=Math.floor(G.afkFood);G.afkFood=0;saveG();updHud();openTab(\'conquest\')">📦 Odbierz Pasywny Dochód (' + fmtN(G.afkFood) + ' 🌾)</button>' +
+      '<button class="btn" onclick="if(getPwr()>=G.stage*800){G.stage++;G.res.gems+=25;saveG();updHud();openTab(\'conquest\');}else{alert(\'Za mała Moc! Wymagane: \'+(G.stage*800));}">⚔️ Podbij Etap ' + G.stage + ' (Moc ' + (G.stage*800) + ')</button></div>';
+  }
+  if(tab === 'heroes'){
+    t.textContent = '🦸 Bohaterowie i Obóz Szkoleniowy';
+    b.innerHTML = '<div style="display:flex;gap:6px;margin-bottom:8px">' +
+      '<button class="btn" style="margin:0" onclick="recruitHero()">🔑 Rekrutacja (200 💎)</button>' +
+      '<button class="btn btn-g" style="margin:0" onclick="campSync()">⛺ Obóz Szkoleniowy</button></div>' +
+      '<div class="grid">' + G.heroes.map(function(h, idx){
+        var stars = '★★★★★'.slice(0, h.stars);
+        return '<div class="box" onclick="lvlUpHero(' + idx + ')">' +
+          '<div style="font-size:10px;color:#2b8a9e;font-weight:700">' + h.cls + ' [' + h.rar + ']</div>' +
+          '<b style="font-size:13px">' + h.name + '</b>' +
+          '<div style="color:#d48806;margin:3px 0">' + stars + '</div>' +
+          '<div>Poz. <b>' + h.lv + '</b></div>' +
+          '<div style="font-size:10px;color:#6e5841;margin-top:2px">Dotknij: Ulepsz (300 🌾)</div></div>';
+      }).join('') + '</div>';
+  }
+  if(tab === 'bag'){
+    t.textContent = '🎒 Plecak';
+    b.innerHTML = '<div style="display:flex;gap:4px;margin-bottom:8px;overflow-x:auto">' +
+      ['Zasoby','Przyśpiesz','Dochód','Ekwipunek','Inne'].map(function(k, i){
+        return '<button style="padding:5px 9px;border:none;border-radius:6px;font-weight:700;background:' + (i===0?'#2b8a9e;color:#fff':'#cbb898;color:#3b2e23') + '">' + k + '</button>';
+      }).join('') + '</div>' +
+      '<div class="grid">' +
+      '<div class="box">🌾 Zboże<br><b>' + fmtN(G.res.food) + '</b></div>' +
+      '<div class="box">🪵 Drewno<br><b>' + fmtN(G.res.wood) + '</b></div>' +
+      '<div class="box">🪨 Kamień<br><b>' + fmtN(G.res.stone) + '</b></div>' +
+      '<div class="box">⛓️ Żelazo<br><b>' + fmtN(G.res.iron) + '</b></div>' +
+      '<div class="box">⏩ 5 min.<br><b>x27</b></div>' +
+      '<div class="box">🔑 Złoty Klucz<br><b>x5</b></div></div>';
+  }
+  if(tab === 'shop'){
+    t.textContent = '⚖️ Sklep — Wędrowny Handlarz';
+    b.innerHTML = '<div style="background:#b83227;color:#fff;padding:6px;border-radius:6px;text-align:center;font-weight:700;margin-bottom:8px">🎪 Zniżki do -60% • Odnowienie za 07:07:36</div>' +
+      '<div class="grid">' +
+      '<div class="box"><span style="background:#c0392b;color:#fff;padding:1px 5px;border-radius:4px">-60%</span><br>🌾 10K<br><button class="btn" onclick="if(G.res.gems>=2){G.res.gems-=2;G.res.food+=10000;saveG();updHud();openTab(\'shop\');}">💎 2</button></div>' +
+      '<div class="box"><span style="background:#c0392b;color:#fff;padding:1px 5px;border-radius:4px">-60%</span><br>🪵 10K<br><button class="btn" onclick="if(G.res.gems>=2){G.res.gems-=2;G.res.wood+=10000;saveG();updHud();openTab(\'shop\');}">💎 2</button></div>' +
+      '<div class="box"><span style="background:#27ae60;color:#fff;padding:1px 5px;border-radius:4px">-40%</span><br>🪨 5K<br><button class="btn" onclick="if(G.res.gems>=5){G.res.gems-=5;G.res.stone+=5000;saveG();updHud();openTab(\'shop\');}">💎 5</button></div></div>';
+  }
+  if(tab === 'alliance'){
+    t.textContent = '🛡️ Sojusz [ICE]';
+    b.innerHTML = '<div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px">' +
+      '<div class="box">⚔️ <b>Wojna Sojuszu</b><br><span style="font-size:10px">Aktywne rajdy: 2</span></div>' +
+      '<div class="box">🎁 <b>Skrzynie Łupów</b><br><span style="font-size:10px">Do odebrania: 3</span></div>' +
+      '<div class="box">🚩 <b>Terytorium</b><br><span style="font-size:10px">Sztandary: 4/10</span></div>' +
+      '<div class="box">📘 <b>Technologia</b><br><span style="font-size:10px">Wpłaty dzienne</span></div></div>' +
+      '<button class="btn" style="background:#b83227" onclick="m.style.display=\'none\';simAttack(true,52)">🚨 Testuj Alarm Ataku Wroga (52s)</button>' +
+      '<button class="btn btn-g" onclick="simAttack(false)">✅ Wyłącz Alarm Ataku</button>';
   }
 
-  function renderLrExtraTab(container, tab) {
-    var title = tab === 'conquest' ? 'Podbój — Etap 142' : (tab === 'shop' ? 'Wędrowny Handlarz' : 'Sojusz [ice] Pustynne Wilki');
-    var bodyHtml = '';
-    if (tab === 'conquest') {
-      bodyHtml =
-        '<div class="lr-panel-card"><b>Dochód pasywny:</b> +12 400 Daktyli/godz. • +4 200 EXP/godz.<div class="lr-btn-teal" style="margin-top:8px;" id="lr-claim-afk">Odbierz skrzynię łupów</div></div>' +
-        '<div class="lr-panel-card"><b>Następna bitwa:</b> Strażnicy Wydm (Moc: 1,18M)<div class="lr-btn-teal" style="margin-top:8px;" id="lr-fight-stage">⚔️ Rozpocznij walkę</div></div>';
-    } else if (tab === 'shop') {
-      bodyHtml =
-        '<div class="lr-panel-card"><b>Skrzynia Zasobów 100K</b> (Zniżka -50%)<div class="lr-btn-teal" style="margin-top:8px;" id="lr-buy-1">Kup za 100 💎</div></div>' +
-        '<div class="lr-panel-card"><b>Przyspieszenie 1h (x3)</b> (Zniżka -40%)<div class="lr-btn-teal" style="margin-top:8px;" id="lr-buy-2">Kup za 180 💎</div></div>';
-    } else {
-      bodyHtml =
-        '<div class="lr-panel-card"><b>Sojusz [ice] Pustynne Wilki</b> • Poziom 8 • Członkowie: 68/80</div>' +
-        '<div class="lr-panel-card"><b>Pomoc sojusznicza:</b> 4 członków czeka na wsparcie budowy<div class="lr-btn-teal" style="margin-top:8px;" id="lr-ally-help">🤝 Pomóż wszystkim</div></div>';
-    }
-    container.innerHTML =
-      '<div class="lr-sand-screen">' +
-        '<div class="lr-header-bar"><div class="lr-header-title"><div class="lr-back-diamond" id="lr-ext-back"><span>‹</span></div><span>' + title + '</span></div></div>' +
-        '<div style="padding:10px;overflow-y:auto;flex:1;">' + bodyHtml + '</div>' +
-      '</div>';
-    document.getElementById('lr-ext-back').onclick = function() { switchView('city'); };
-    var cAfk = document.getElementById('lr-claim-afk');
-    if (cAfk) cAfk.onclick = function() { G.res.food += 25000; updateTopBar(); showLrModal('Odebrano łupy!', '<p>Dodano <b>+25 000 Daktyli</b> do magazynu.</p>'); };
-    var fStg = document.getElementById('lr-fight-stage');
-    if (fStg) fStg.onclick = function() { G.res.gems += 50; updateTopBar(); showLrModal('Zwycięstwo!', '<p>Pokonano Strażników Wydm! Nagroda: <b>+50 💎</b>.</p>'); };
-    var b1 = document.getElementById('lr-buy-1');
-    if (b1) b1.onclick = function() { if (G.res.gems >= 100) { G.res.gems -= 100; G.res.food += 100000; updateTopBar(); showLrModal('Zakup udany', '<p>Otrzymano <b>100 000 Daktyli</b>.</p>'); } };
-    var b2 = document.getElementById('lr-buy-2');
-    if (b2) b2.onclick = function() { if (G.res.gems >= 180) { G.res.gems -= 180; updateTopBar(); showLrModal('Zakup udany', '<p>Otrzymano <b>3x Przyspieszenie 1h</b>.</p>'); } };
-    var aHlp = document.getElementById('lr-ally-help');
-    if (aHlp) aHlp.onclick = function() { showLrModal('Pomoc wysłana', '<p>Skrócono czas budowy 4 sojusznikom!</p>'); };
+  if(tab === 'mail'){
+    t.textContent = '✉️ Poczta Królestwa';
+    b.innerHTML = '<div class="box" style="text-align:left;margin-bottom:8px">' +
+      '<b>[System] Założenie Osady na Pustyni</b>' +
+      '<p style="margin:4px 0;font-size:11px">Odbierz przydział startowy za wybudowanie Cytadeli.</p>' +
+      '<button class="btn btn-g" onclick="G.res.gems+=150;saveG();updHud();alert(\'Odebrano 150 Diamentów!\')">Odbierz 150 💎</button></div>';
   }
-  var wmState = {
-    camX: 427,
-    camY: 735,
-    zoom: 1.0,
-    minZoom: 0.45,
-    maxZoom: 2.1,
-    dragging: false,
-    lastX: 0,
-    lastY: 0,
-    pinchDist: 0,
-    marchOpen: true,
-    tileImg: null,
-    sheetImg: null,
-    entities: [],
-    marches: [
-      { id: 'm1', label: 'Powrót', type: 'return', color: '#45d63c', sx: 440, sy: 718, tx: 427, ty: 735, prog: 0.72, sec: 19 },
-      { id: 'm2', label: 'X:466 Y:706', type: 'attack', color: '#45d63c', sx: 427, sy: 735, tx: 466, ty: 706, prog: 0.55, sec: 10 },
-      { id: 'm3', label: 'X:418 Y:747', type: 'gather', color: '#3b9eff', sx: 412, sy: 722, tx: 418, ty: 747, prog: 0.38, sec: 34 }
-    ]
-  };
-
-  function initWorldEntities() {
-    if (wmState.entities.length) return;
-    wmState.entities = [
-      { type: 'city', x: 427, y: 735, lvl: 25, tag: '[ice]', name: 'Moje Miasto', isMe: true, row: 0, col: 0 },
-      { type: 'trap', x: 429, y: 716, lvl: 2, tag: '[ice]', name: 'Ołtarz Golema / Pułapka', status: 'W trakcie odnawiania 14:08:33', row: 2, col: 1 },
-      { type: 'banner', x: 414, y: 728, lvl: 1, tag: '[ice]', name: 'Sztandar Sojuszu', status: 'Nie zgromadzono', row: 0, col: 2 },
-      { type: 'city', x: 443, y: 724, lvl: 23, tag: '[ice]', name: 'King Haiwa', row: 0, col: 1 },
-      { type: 'city', x: 423, y: 746, lvl: 23, tag: '[ice]', name: 'Sofian', row: 0, col: 0 },
-      { type: 'city', x: 444, y: 747, lvl: 23, tag: '[ice]', name: 'lord1512528', row: 0, col: 1 },
-      { type: 'mine', x: 415, y: 715, lvl: 6, tag: '', name: 'Kopalnia Rudy Poz.6', row: 1, col: 1 },
-      { type: 'oasis', x: 446, y: 736, lvl: 6, tag: '', name: 'Oaza Daktyli Poz.6', row: 1, col: 0 },
-      { type: 'boss', x: 438, y: 753, lvl: 7, tag: '', name: 'Skorpion Pustynny Poz.7', row: 2, col: 0 },
-      { type: 'camp', x: 413, y: 745, lvl: 6, tag: '', name: 'Obóz Bandytów Poz.6', row: 1, col: 3 },
-      { type: 'caravan', x: 435, y: 710, lvl: 5, tag: '', name: 'Karawana Kupiecka', row: 2, col: 2 }
-    ];
+  if(tab === 'orders'){
+    t.textContent = '📜 Rozkaz Lorda';
+    b.innerHTML = '<div class="box" style="text-align:left">' +
+      '<b>Dekret Produkcji i Szybkiego Marszu</b>' +
+      '<p style="margin:4px 0;font-size:11px">Natychmiast zbiera 2-godzinną produkcję ze wszystkich kopalń w mieście.</p>' +
+      '<button class="btn" onclick="G.res.food+=2500;G.res.wood+=2500;saveG();updHud();alert(\'Zebrano 2 500 Zboża i Drewna!\')">⚡ Wydaj Rozkaz</button></div>';
   }
-  function renderLrWorld(container) {
-    if (!container) return;
-    initWorldEntities();
-
-    container.innerHTML =
-      '<div id="lr-world-root">' +
-        '<canvas id="lr-world-canvas"></canvas>' +
-        '<div class="lr-march-panel" id="lr-march-box">' +
-          '<div class="lr-march-hdr" id="lr-march-toggle"><span>▼ Przemarsz</span><span>3/6</span></div>' +
-          '<div id="lr-march-list"></div>' +
-        '</div>' +
-        '<div class="lr-map-right-tools">' +
-          '<div class="lr-map-circle-btn" id="lr-zoom-in">+</div>' +
-          '<div class="lr-map-circle-btn" id="lr-zoom-out">−</div>' +
-          '<div class="lr-map-circle-btn" id="lr-home-btn" title="Powrót do osady">🏰<small id="lr-home-dist">0km</small></div>' +
-        '</div>' +
-        '<div class="lr-map-bottom-hud">' +
-          '<div class="lr-map-circle-btn" id="lr-search-btn">🔍</div>' +
-          '<div class="lr-coord-pill" id="lr-coord-pill">' +
-            '<span>🔍 #51 <span id="lr-coord-txt">X:427 Y:735</span></span>' +
-            '<span style="color:#ffd43b;">★</span>' +
-          '</div>' +
-          '<div class="lr-map-circle-btn" id="lr-mail-btn">✉️</div>' +
-        '</div>' +
-      '</div>';
-
-    var canvas = document.getElementById('lr-world-canvas');
-    var ctx = canvas.getContext('2d');
-
-    if (!wmState.tileImg) {
-      var tImg = new Image();
-      tImg.src = './image_92c05d59.jpg';
-      tImg.onload = function() { wmState.tileImg = tImg; };
-    }
-    if (!wmState.sheetImg) {
-      extractCleanSheet('./image_c574c4b.jpg', 4, 4, function(cleanCanvas) {
-        wmState.sheetImg = cleanCanvas;
-      });
-    }
-
-    function updateMarchListDom() {
-      var listEl = document.getElementById('lr-march-list');
-      if (!listEl) return;
-      listEl.style.display = wmState.marchOpen ? 'block' : 'none';
-      var html = '';
-      for (var i = 0; i < wmState.marches.length; i++) {
-        var m = wmState.marches[i];
-        var ico = m.type === 'return' ? '↩️' : (m.type === 'attack' ? '⚔️' : '⛏️');
-        var mm = Math.floor(m.sec / 60);
-        var ss = m.sec % 60;
-        var tStr = '00:' + (mm < 10 ? '0' + mm : mm) + ':' + (ss < 10 ? '0' + ss : ss);
-        html +=
-          '<div class="lr-march-item">' +
-            '<span>' + ico + '</span>' +
-            '<div class="lr-march-bar-wrap">' +
-              '<div class="lr-march-txt">' + m.label + '</div>' +
-              '<div class="lr-march-prog"><div class="lr-march-prog-fill" style="width:' + Math.round(m.prog * 100) + '%"></div><div class="lr-march-time">' + tStr + '</div></div>' +
-            '</div>' +
-            '<div class="lr-march-speedup" data-mid="' + m.id + '">»</div>' +
-          '</div>';
-      }
-      listEl.innerHTML = html;
-      var spBtns = listEl.querySelectorAll('.lr-march-speedup');
-      for (var b = 0; b < spBtns.length; b++) {
-        spBtns[b].onclick = function() {
-          var mid = this.getAttribute('data-mid');
-          var mObj = wmState.marches.filter(function(x) { return x.id === mid; })[0];
-          if (mObj) {
-            mObj.prog = Math.min(1, mObj.prog + 0.25);
-            mObj.sec = Math.max(0, Math.floor(mObj.sec * 0.5));
-            updateMarchListDom();
-          }
-        };
-      }
-    }
-    updateMarchListDom();
-
-    document.getElementById('lr-march-toggle').onclick = function() {
-      wmState.marchOpen = !wmState.marchOpen;
-      updateMarchListDom();
-    };
-    document.getElementById('lr-zoom-in').onclick = function() {
-      wmState.zoom = Math.min(wmState.maxZoom, wmState.zoom + 0.22);
-    };
-    document.getElementById('lr-zoom-out').onclick = function() {
-      wmState.zoom = Math.max(wmState.minZoom, wmState.zoom - 0.22);
-    };
-    document.getElementById('lr-home-btn').onclick = function() {
-      wmState.camX = 427;
-      wmState.camY = 735;
-      wmState.zoom = 1.05;
-    };
-    document.getElementById('lr-coord-pill').onclick = function() {
-      showLrModal('Przejdź do współrzędnych (#51)',
-        '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
-          '<input id="lr-go-x" type="number" value="' + Math.round(wmState.camX) + '" style="width:50%;padding:8px;border-radius:6px;border:1px solid #8c6b43;">' +
-          '<input id="lr-go-y" type="number" value="' + Math.round(wmState.camY) + '" style="width:50%;padding:8px;border-radius:6px;border:1px solid #8c6b43;">' +
-        '</div>' +
-        '<div class="lr-btn-teal" style="width:100%;" id="lr-go-btn">Przenieś kamerę</div>');
-      document.getElementById('lr-go-btn').onclick = function() {
-        wmState.camX = parseFloat(document.getElementById('lr-go-x').value) || 427;
-        wmState.camY = parseFloat(document.getElementById('lr-go-y').value) || 735;
-        document.getElementById('lr-active-modal').remove();
-      };
-    };
-    document.getElementById('lr-search-btn').onclick = function() {
-      showLrModal('Szukaj na mapie królestwa',
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
-          '<div class="lr-btn-teal" id="lr-find-boss">🦂 Skorpion Poz.7</div>' +
-          '<div class="lr-btn-teal" id="lr-find-mine">⛏️ Kopalnia Poz.6</div>' +
-          '<div class="lr-btn-teal" id="lr-find-oasis">🌴 Oaza Poz.6</div>' +
-          '<div class="lr-btn-teal" id="lr-find-trap">🔥 Ołtarz Golema</div>' +
-        '</div>');
-      document.getElementById('lr-find-boss').onclick = function() { wmState.camX = 438; wmState.camY = 753; document.getElementById('lr-active-modal').remove(); };
-      document.getElementById('lr-find-mine').onclick = function() { wmState.camX = 415; wmState.camY = 715; document.getElementById('lr-active-modal').remove(); };
-      document.getElementById('lr-find-oasis').onclick = function() { wmState.camX = 446; wmState.camY = 736; document.getElementById('lr-active-modal').remove(); };
-      document.getElementById('lr-find-trap').onclick = function() { wmState.camX = 429; wmState.camY = 716; document.getElementById('lr-active-modal').remove(); };
-    };
-    document.getElementById('lr-mail-btn').onclick = function() {
-      showLrModal('Raporty bojowe i zwiad', '<p>✅ <b>Zwycięstwo!</b> Oddział pokonał Obóz Bandytów Poz.6 (X:413 Y:745) i zdobył 24 000 Daktyli.</p>');
-    };
-
-    var root = document.getElementById('lr-world-root');
-    var movedDist = 0;
-
-    root.addEventListener('touchstart', function(e) {
-      if (e.touches.length === 1) {
-        wmState.dragging = true;
-        movedDist = 0;
-        wmState.lastX = e.touches[0].clientX;
-        wmState.lastY = e.touches[0].clientY;
-      } else if (e.touches.length === 2) {
-        wmState.dragging = false;
-        var dx = e.touches[0].clientX - e.touches[1].clientX;
-        var dy = e.touches[0].clientY - e.touches[1].clientY;
-        wmState.pinchDist = Math.hypot(dx, dy);
-      }
-    }, { passive: false });
-
-    root.addEventListener('touchmove', function(e) {
-      e.preventDefault();
-      var scaleUnit = 26 * wmState.zoom;
-      if (e.touches.length === 1 && wmState.dragging) {
-        var dx = e.touches[0].clientX - wmState.lastX;
-        var dy = e.touches[0].clientY - wmState.lastY;
-        movedDist += Math.abs(dx) + Math.abs(dy);
-        wmState.camX -= dx / scaleUnit;
-        wmState.camY -= dy / scaleUnit;
-        wmState.lastX = e.touches[0].clientX;
-        wmState.lastY = e.touches[0].clientY;
-      } else if (e.touches.length === 2) {
-        var pdx = e.touches[0].clientX - e.touches[1].clientX;
-        var pdy = e.touches[0].clientY - e.touches[1].clientY;
-        var newDist = Math.hypot(pdx, pdy);
-        if (wmState.pinchDist > 0) {
-          var ratio = newDist / wmState.pinchDist;
-          wmState.zoom = Math.max(wmState.minZoom, Math.min(wmState.maxZoom, wmState.zoom * ratio));
-        }
-        wmState.pinchDist = newDist;
-      }
-    }, { passive: false });
-
-    root.addEventListener('touchend', function(e) {
-      if (wmState.dragging && movedDist < 10 && e.changedTouches.length === 1) {
-        handleWorldTap(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-      }
-      wmState.dragging = false;
-      wmState.pinchDist = 0;
-    });
-
-    function handleWorldTap(clientX, clientY) {
-      var rect = canvas.getBoundingClientRect();
-      var sx = clientX - rect.left;
-      var sy = clientY - rect.top;
-      var scaleUnit = 26 * wmState.zoom;
-      var wx = wmState.camX + (sx - rect.width / 2) / scaleUnit;
-      var wy = wmState.camY + (sy - rect.height / 2) / scaleUnit;
-
-      var hit = null;
-      for (var i = 0; i < wmState.entities.length; i++) {
-        var ent = wmState.entities[i];
-        if (Math.hypot(ent.x - wx, ent.y - wy) < 2.2) {
-          hit = ent;
-          break;
-        }
-      }
-      if (hit) {
-        var extraStatus = hit.status ? '<p style="color:#b8251a;font-weight:700;">' + hit.status + '</p>' : '';
-        var btnsHtml =
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">' +
-            '<div class="lr-btn-teal" id="lr-act-march">⚔️ Wyślij marsz</div>' +
-            '<div class="lr-btn-teal" id="lr-act-scout">🔭 Zwiad</div>' +
-          '</div>';
-        showLrModal(
-          (hit.tag ? hit.tag + ' ' : '') + hit.name,
-          '<p>Współrzędne: <b>#51 X:' + hit.x + ' Y:' + hit.y + '</b></p>' +
-          '<p>Poziom obiektu: <b>Poz. ' + hit.lvl + '</b></p>' +
-          extraStatus +
-          btnsHtml
-        );
-        document.getElementById('lr-act-march').onclick = function() {
-          wmState.marches.push({
-            id: 'm' + Date.now(),
-            label: 'X:' + hit.x + ' Y:' + hit.y,
-            type: 'attack',
-            color: '#45d63c',
-            sx: 427, sy: 735,
-            tx: hit.x, ty: hit.y,
-            prog: 0.05, sec: 28
-          });
-          updateMarchListDom();
-          document.getElementById('lr-active-modal').remove();
-        };
-        document.getElementById('lr-act-scout').onclick = function() {
-          document.getElementById('lr-active-modal').remove();
-        };
-      }
-    }
-
-    function drawFrame() {
-      if (!document.body.contains(canvas)) return;
-      var w = canvas.clientWidth || 360;
-      var h = canvas.clientHeight || 640;
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-
-      var scaleUnit = 26 * wmState.zoom;
-      ctx.clearRect(0, 0, w, h);
-
-      if (wmState.tileImg) {
-        var tileWorldSize = 24;
-        var tilePx = tileWorldSize * scaleUnit;
-        var startCol = Math.floor((wmState.camX - (w / 2) / scaleUnit) / tileWorldSize) - 1;
-        var endCol = Math.ceil((wmState.camX + (w / 2) / scaleUnit) / tileWorldSize) + 1;
-        var startRow = Math.floor((wmState.camY - (h / 2) / scaleUnit) / tileWorldSize) - 1;
-        var endRow = Math.ceil((wmState.camY + (h / 2) / scaleUnit) / tileWorldSize) + 1;
-
-        for (var r = startRow; r <= endRow; r++) {
-          for (var c = startCol; c <= endCol; c++) {
-            var drawX = w / 2 + (c * tileWorldSize - wmState.camX) * scaleUnit;
-            var drawY = h / 2 + (r * tileWorldSize - wmState.camY) * scaleUnit;
-            ctx.drawImage(wmState.tileImg, drawX, drawY, tilePx + 1, tilePx + 1);
-          }
-        }
-      } else {
-        ctx.fillStyle = '#d6b37c';
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      var terrLeft = w / 2 + (408 - wmState.camX) * scaleUnit;
-      var terrTop = h / 2 + (712 - wmState.camY) * scaleUnit;
-      var terrW = 42 * scaleUnit;
-      var terrH = 42 * scaleUnit;
-      ctx.fillStyle = 'rgba(110, 196, 62, 0.24)';
-      ctx.fillRect(terrLeft, terrTop, terrW, terrH);
-      ctx.save();
-      ctx.strokeStyle = '#7dff47';
-      ctx.lineWidth = Math.max(2, 3 * wmState.zoom);
-      ctx.setLineDash([10 * wmState.zoom, 6 * wmState.zoom]);
-      ctx.strokeRect(terrLeft, terrTop, terrW, terrH);
-      ctx.restore();
-
-      for (var mIdx = 0; mIdx < wmState.marches.length; mIdx++) {
-        var m = wmState.marches[mIdx];
-        var x1 = w / 2 + (m.sx - wmState.camX) * scaleUnit;
-        var y1 = h / 2 + (m.sy - wmState.camY) * scaleUnit;
-        var x2 = w / 2 + (m.tx - wmState.camX) * scaleUnit;
-        var y2 = h / 2 + (m.ty - wmState.camY) * scaleUnit;
-
-        ctx.save();
-        ctx.strokeStyle = m.color;
-        ctx.lineWidth = Math.max(2.5, 3.5 * wmState.zoom);
-        ctx.setLineDash([8 * wmState.zoom, 6 * wmState.zoom]);
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
-        ctx.restore();
-
-        var curX = x1 + (x2 - x1) * m.prog;
-        var curY = y1 + (y2 - y1) * m.prog;
-        ctx.fillStyle = '#1f1810';
-        ctx.beginPath();
-        ctx.arc(curX, curY, 11 * wmState.zoom, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = m.color;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.fillStyle = '#fff';
-        ctx.font = Math.round(12 * wmState.zoom) + 'px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('🐎', curX, curY);
-      }
-
-      for (var i = 0; i < wmState.entities.length; i++) {
-        var e = wmState.entities[i];
-        var ex = w / 2 + (e.x - wmState.camX) * scaleUnit;
-        var ey = h / 2 + (e.y - wmState.camY) * scaleUnit;
-        if (ex < -140 || ex > w + 140 || ey < -140 || ey > h + 140) continue;
-
-        var objSize = (e.type === 'city' || e.type === 'trap' ? 76 : 62) * wmState.zoom;
-
-        if (wmState.sheetImg) {
-          var cellW = wmState.sheetImg.width / 4;
-          var cellH = wmState.sheetImg.height / 4;
-          ctx.drawImage(
-            wmState.sheetImg,
-            e.col * cellW, e.row * cellH, cellW, cellH,
-            ex - objSize / 2, ey - objSize * 0.62, objSize, objSize
-          );
-        } else {
-          ctx.fillStyle = '#8c5a2b';
-          ctx.beginPath();
-          ctx.arc(ex, ey, objSize * 0.35, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        if (e.status && wmState.zoom >= 0.7) {
-          ctx.font = 'bold ' + Math.round(10 * wmState.zoom) + 'px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillStyle = e.status.indexOf('odnawiania') !== -1 ? '#ff4d42' : '#ffffff';
-          ctx.strokeStyle = '#000';
-          ctx.lineWidth = 2.5;
-          ctx.strokeText(e.status, ex, ey + objSize * 0.32);
-          ctx.fillText(e.status, ex, ey + objSize * 0.32);
-        }
-
-        var labelText = (e.tag ? e.tag : '') + e.name;
-        var fontSize = Math.max(9, Math.round(11 * wmState.zoom));
-        ctx.font = 'bold ' + fontSize + 'px sans-serif';
-        var txtW = ctx.measureText(labelText).width;
-        var badgeW = txtW + 26 * wmState.zoom;
-        var badgeH = 18 * wmState.zoom;
-        var bx = ex - badgeW / 2;
-        var by = ey + objSize * 0.38;
-
-        ctx.fillStyle = e.isMe ? 'rgba(22, 68, 115, 0.9)' : 'rgba(24, 20, 16, 0.85)';
-        ctx.beginPath();
-        if (ctx.roundRect) {
-          ctx.roundRect(bx, by, badgeW, badgeH, 5 * wmState.zoom);
-        } else {
-          ctx.rect(bx, by, badgeW, badgeH);
-        }
-        ctx.fill();
-        ctx.strokeStyle = e.isMe ? '#63b8ff' : '#9c7c4c';
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        var rShield = 9.5 * wmState.zoom;
-        ctx.fillStyle = '#5c4124';
-        ctx.beginPath();
-        ctx.arc(bx + 4 * wmState.zoom, by + badgeH / 2, rShield, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#f5c451';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        ctx.fillStyle = '#fff';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = 'bold ' + Math.max(8, Math.round(9.5 * wmState.zoom)) + 'px sans-serif';
-        ctx.fillText(String(e.lvl), bx + 4 * wmState.zoom, by + badgeH / 2);
-
-        ctx.fillStyle = e.isMe ? '#9be0ff' : '#fff7e2';
-        ctx.textAlign = 'left';
-        ctx.font = 'bold ' + fontSize + 'px sans-serif';
-        ctx.fillText(labelText, bx + 17 * wmState.zoom, by + badgeH / 2);
-      }
-
-      var coordEl = document.getElementById('lr-coord-txt');
-      if (coordEl) {
-        coordEl.textContent = 'X:' + Math.round(wmState.camX) + ' Y:' + Math.round(wmState.camY);
-      }
-      var distEl = document.getElementById('lr-home-dist');
-      if (distEl) {
-        var km = Math.round(Math.hypot(wmState.camX - 427, wmState.camY - 735));
-        distEl.textContent = km + 'km';
-      }
-
-      requestAnimationFrame(drawFrame);
-    }
-    requestAnimationFrame(drawFrame);
+}
+function recruitHero(){
+  if(G.res.gems < 200) return alert('Za mało Diamentów!');
+  G.res.gems -= 200;
+  var pool = [
+    {name:'Helga',rar:'SSR',cls:'Piechota',lv:1,stars:3,pwr:1950},
+    {name:'Saul',rar:'SSR',cls:'Łucznicy',lv:1,stars:3,pwr:1900},
+    {name:'Gordon',rar:'SR',cls:'Piechota',lv:1,stars:2,pwr:1150}
+  ];
+  var pick = pool[Math.floor(Math.random() * pool.length)];
+  G.heroes.push(pick);
+  saveG(); updHud(); openTab('heroes');
+}
+function lvlUpHero(idx){
+  if(G.res.food < 300) return alert('Za mało Zboża!');
+  G.res.food -= 300;
+  G.heroes[idx].lv++;
+  saveG(); updHud(); openTab('heroes');
+}
+function campSync(){
+  var maxLv = 1;
+  G.heroes.forEach(function(h){if(h.lv > maxLv) maxLv = h.lv;});
+  G.heroes.forEach(function(h){h.lv = maxLv;});
+  saveG(); updHud(); openTab('heroes');
+  alert('Obóz Szkoleniowy zrównał wszystkich bohaterów do poziomu ' + maxLv + '!');
+}
+setInterval(function(){
+  var now = Date.now();
+  G.afkFood += (1200 + G.stage * 320) / 3600;
+  if(G.buildQ && now >= G.buildQ.end){
+    G.bldgs[G.buildQ.id] = G.buildQ.lv;
+    G.buildQ = null;
+    saveG(); updHud(); renderCity();
   }
-
-  var currentTab = 'city';
-
-  function switchView(tab) {
-    currentTab = tab;
-    var container = document.getElementById('view-container');
-    if (!container) return;
-
-    var navBtns = document.querySelectorAll('.pf-nav-btn');
-    for (var i = 0; i < navBtns.length; i++) {
-      navBtns[i].classList.remove('active');
+  ['inf','cav','arc'].forEach(function(k){
+    if(G.trainQ[k] && now >= G.trainQ[k].end){
+      G.troops[k] += G.trainQ[k].cnt;
+      G.trainQ[k] = null;
+      saveG(); updHud();
     }
-
-    var wcBtn = document.getElementById('nav-world-city');
-    var wcIco = document.getElementById('nav-wc-ico');
-    var wcTxt = document.getElementById('nav-wc-txt');
-
-    if (tab === 'world') {
-      if (wcBtn) wcBtn.classList.add('active');
-      if (wcIco) wcIco.textContent = '🏰';
-      if (wcTxt) wcTxt.textContent = 'Miasto';
-      renderLrWorld(container);
-    } else if (tab === 'city') {
-      if (wcBtn) wcBtn.classList.add('active');
-      if (wcIco) wcIco.textContent = '🌍';
-      if (wcTxt) wcTxt.textContent = 'Świat';
-      renderLrCity(container);
-    } else {
-      if (wcIco) wcIco.textContent = '🌍';
-      if (wcTxt) wcTxt.textContent = 'Świat';
-      var activeBtn = document.querySelector('.pf-nav-btn[data-tab="' + tab + '"]');
-      if (activeBtn) activeBtn.classList.add('active');
-
-      if (tab === 'heroes') {
-        renderLrHeroes(container);
-      } else if (tab === 'bag') {
-        renderLrBag(container);
-      } else {
-        renderLrExtraTab(container, tab);
-      }
-    }
+  });
+  if(G.techQ && now >= G.techQ.end){
+    G.tech.battle++;
+    G.techQ = null;
+    saveG(); updHud();
   }
+  if(G.buildQ && document.getElementById('world-wrap').style.display !== 'block') renderCity();
+  updDrawer();
+  document.getElementById('d-mcnt').textContent = MARCHES.length + '/6';
+  document.getElementById('d-march').innerHTML = MARCHES.map(function(m){
+    return '<div class="drow"><b>' + m.t + '</b></div>';
+  }).join('');
+}, 1000);
 
-  var navBtns = document.querySelectorAll('.pf-nav-btn');
-  for (var n = 0; n < navBtns.length; n++) {
-    navBtns[n].onclick = function() {
-      var t = this.getAttribute('data-tab');
-      if (t === 'world') {
-        switchView(currentTab === 'city' ? 'world' : 'city');
-      } else {
-        switchView(t);
-      }
-    };
-  }
+stripBlack('./image_832d1005.jpg', function(u){ IMG.bldg = u; renderCity(); });
+stripBlack('./image_c574c4b.jpg', function(u){ wObjImg.src = u; });
 
-  updateTopBar();
-  switchView('city');
-})();
+var cw = document.getElementById('city-wrap');
+cw.scrollLeft = 220;
+cw.scrollTop = 60;
+updHud();
+renderCity();
+updDrawer();
+drawWorld();
 </script>
 </body>
 </html>
-  var galBtn = document.createElement('div');
-  galBtn.className = 'pf-res-pill';
-  galBtn.style.cursor = 'pointer';
-  galBtn.style.background = '#8c4a19';
-  galBtn.textContent = '🖼️ Pliki';
-  galBtn.onclick = function() {
-    var files = [
-      'image_24b389c6.jpg', 'image_3c11bea9.jpg', 'image_4ee6889e.jpg', 'image_540e2276.jpg',
-      'image_5e382db2.jpg', 'image_5f5707b4.jpg', 'image_6f2b8a4a.jpg', 'image_70a7940c.jpg',
-      'image_70de4132.jpg', 'image_832d1005.jpg', 'image_850becc4.jpg', 'image_90e1de76.jpg',
-      'image_92c05d59.jpg', 'image_c031bcf.jpg', 'image_c574c4b.jpg', 'image_cad9e0fc.jpg',
-      'image_cbb7cec6.jpg', 'image_cbcd9c06.jpg', 'image_dc2d9e2.jpg', 'image_f1f381fb.jpg'
-    ];
-    var h = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:65vh;overflow-y:auto;">';
-    for (var i = 0; i < files.length; i++) {
-      h += '<div style="background:#fff;padding:4px;border-radius:6px;text-align:center;border:1px solid #8c6b43;">' +
-           '<img src="./' + files[i] + '" style="width:100%;height:85px;object-fit:cover;border-radius:4px;">' +
-           '<div style="font-size:10px;font-weight:800;margin-top:2px;color:#000;">' + files[i] + '</div></div>';
-    }
-    h += '</div>';
-    showLrModal('Twoje pliki w repozytorium', h);
-  };
-  var tb = document.getElementById('pf-topbar');
-  if (tb) tb.appendChild(galBtn);
-})();
-</script>
-</body>
-</html>
-
-
-
 
 
