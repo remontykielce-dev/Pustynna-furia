@@ -1,1722 +1,1287 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-<meta name="referrer" content="no-referrer">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Pustynna Furia</title>
-<style>
-:root {
-  --bg-dark: #140e09;
-  --bg-panel: #241911;
-  --bg-card: #332418;
-  --gold-border: #c8963e;
-  --gold-bright: #ffd700;
-  --text-main: #f5e8d3;
-  --text-muted: #b89f80;
-  --green: #2ecc71;
-  --blue: #3498db;
-  --red: #e74c3c;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
-body { background: var(--bg-dark); color: var(--text-main); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-
-/* EKRAN STARTOWY (SPLASH SCREEN) */
-#splash-screen {
-  position: fixed; inset: 0; z-index: 100;
-  background: #0d0805 url('https://postimg.cc') center/cover no-repeat;
-  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-  padding: 36px 20px; text-align: center;
-}
-.splash-title {
-  margin-top: 12px; font-size: 32px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;
-  background: linear-gradient(180deg, #fff3b0 0%, #f1c40f 45%, #b86b11 100%);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 3px 6px rgba(0,0,0,0.95));
-}
-.splash-sub { font-size: 12px; color: #f5e8d3; letter-spacing: 3px; text-shadow: 0 2px 4px #000; margin-top: 4px; }
-.splash-bottom { width: 100%; max-width: 340px; background: rgba(18,12,8,0.85); border: 1px solid var(--gold-border); border-radius: 12px; padding: 12px; }
-
-/* IKONY ARKUSZY GRAFICZNYCH (CSS SPRITES) */
-.sp-ico { display: inline-block; background-repeat: no-repeat; vertical-align: middle; border-radius: 4px; }
-
-/* GÓRNY PASEK SUROWCÓW (20:20:4:1) I ZEGAR UTC */
-#top-bar {
-  background: linear-gradient(180deg, #1d140c 0%, #2b1d12 100%);
-  border-bottom: 2px solid var(--gold-border);
-  padding: 5px 7px; z-index: 30;
-}
-.top-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 4px; gap: 4px; }
-.pill { background: #3b2613; border: 1px solid var(--gold-border); padding: 2px 6px; border-radius: 10px; color: var(--gold-bright); font-weight: bold; white-space: nowrap; }
-.res-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
-.res-cell { background: rgba(0,0,0,0.55); border: 1px solid #4d3724; border-radius: 5px; padding: 2px 3px; display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 10px; }
-.res-cell b { color: #fff; font-size: 10px; }
-
-/* GŁÓWNY EKRAN */
-#main-stage { flex: 1; overflow-y: auto; position: relative; padding-bottom: 92px; }
-.view { display: none; padding: 8px; min-height: 100%; }
-.view.active { display: block; }
-#view-map { padding: 0; height: 100%; overflow: hidden; position: relative; }
-
-/* KARTY, PRZYCISKI, ZAKŁADKI */
-.card { background: rgba(45, 31, 20, 0.92); border: 1px solid #63452c; border-radius: 8px; padding: 9px; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.45); }
-.card-hdr { font-size: 13px; font-weight: bold; color: var(--gold-border); border-bottom: 1px solid #4d3623; padding-bottom: 4px; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; }
-.btn { background: linear-gradient(180deg, #d68d29 0%, #9c5b0e 100%); border: 1px solid #ffd27d; color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; text-align: center; }
-.btn:active { transform: scale(0.96); }
-.btn:disabled { background: #42362c; border-color: #635243; color: #8c7b6b; cursor: not-allowed; }
-.btn-green { background: linear-gradient(180deg, #27ae60, #1e8449); border-color: #58d68d; }
-.btn-blue { background: linear-gradient(180deg, #2980b9, #1f618d); border-color: #5dade2; }
-.btn-red { background: linear-gradient(180deg, #c0392b, #922b21); border-color: #ec7063; }
-
-.sub-tabs { display: flex; gap: 4px; margin-bottom: 8px; overflow-x: auto; }
-.sub-tab { flex: 1; background: var(--bg-panel); border: 1px solid #593e28; color: var(--text-muted); padding: 6px 4px; text-align: center; font-size: 11px; border-radius: 6px; white-space: nowrap; cursor: pointer; }
-.sub-tab.active { background: var(--gold-border); color: #140e09; font-weight: bold; }
-
-/* PASKI POSTĘPU */
-.pbar { background: #120c08; border: 1px solid #593e28; height: 14px; border-radius: 7px; overflow: hidden; position: relative; margin: 4px 0; }
-.pfill { height: 100%; background: linear-gradient(90deg, #d68d29, #f1c40f); transition: width 0.25s; }
-.ptxt { position: absolute; inset: 0; text-align: center; font-size: 9px; line-height: 13px; color: #fff; text-shadow: 1px 1px 1px #000; font-weight: bold; }
-
-/* PASEK PODGLĄDU CZATU NAD DOLNYM MENU (1:1 LORDRUSH) */
-#chat-bar {
-  position: fixed; bottom: 56px; left: 0; right: 0; height: 30px;
-  background: rgba(18, 12, 8, 0.94); border-top: 1px solid #5c4029;
-  display: flex; align-items: center; justify-content: space-between; padding: 0 8px;
-  font-size: 11px; z-index: 38; cursor: pointer;
-}
-#chat-bar-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; color: #e6d5bc; }
-
-/* DOLNA NAWIGACJA (7 ZAKŁADEK 1:1) */
-#bottom-nav {
-  position: fixed; bottom: 0; left: 0; right: 0; height: 56px;
-  background: linear-gradient(0deg, #120c08 0%, #291c12 100%);
-  border-top: 2px solid var(--gold-border);
-  display: grid; grid-template-columns: repeat(7, 1fr); z-index: 40;
-}
-.nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); font-size: 9px; cursor: pointer; }
-.nav-btn.active { color: var(--gold-bright); background: rgba(200,150,62,0.2); font-weight: bold; }
-.nav-btn span { font-size: 16px; margin-bottom: 1px; }
-
-/* MODAL */
-#modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 70; align-items: center; justify-content: center; padding: 10px; }
-#modal-win { background: var(--bg-panel); border: 2px solid var(--gold-border); border-radius: 10px; width: 100%; max-width: 450px; max-height: 86vh; overflow-y: auto; padding: 12px; }
-</style>
-</head>
-<body>
-
-<!-- EKRAN STARTOWY PUSTYNNA FURIA -->
-<div id="splash-screen">
-  <div>
-    <div class="splash-title">PUSTYNNA FURIA</div>
-    <div class="splash-sub">IMPERIUM PIASKÓW • SLG 1:1</div>
-  </div>
-  <div class="splash-bottom">
-    <div style="font-size:11px; color:var(--gold-bright); margin-bottom:5px;" id="splash-status">Wczytywanie królestwa 1600×1600...</div>
-    <div class="pbar"><div class="pfill" id="splash-bar" style="width:15%"></div><div class="ptxt" id="splash-pct">15%</div></div>
-    <button class="btn" id="splash-start-btn" style="width:100%; margin-top:8px; display:none; font-size:13px;" onclick="enterGame()">⚔️ WEJDŹ DO KRÓLESTWA</button>
-  </div>
-</div>
-
-<!-- GÓRNY PASEK -->
-<div id="top-bar">
-  <div class="top-row">
-    <div style="cursor:pointer;" onclick="openSettingsModal()">👑 <b id="lbl-lord">Emir Pustyni</b> • TC <b id="ui-tc">1</b> ⚙️</div>
-    <div class="pill">⚔️ <span id="ui-power">0</span></div>
-    <div class="pill" style="color:#58d68d;">⚡ <span id="ui-stam">120</span>/120</div>
-    <div style="font-size:10px; color:var(--text-muted);" id="ui-utc">UTC 00:00</div>
-  </div>
-  <div class="res-grid">
-    <div class="res-cell"><span id="ico-food"></span><b id="r-food">0</b></div>
-    <div class="res-cell"><span id="ico-wood"></span><b id="r-wood">0</b></div>
-    <div class="res-cell"><span id="ico-stone"></span><b id="r-stone">0</b></div>
-    <div class="res-cell"><span id="ico-iron"></span><b id="r-iron">0</b></div>
-    <div class="res-cell"><span id="ico-gems"></span><b id="r-gems">0</b></div>
-  </div>
-</div>
-
-<!-- GŁÓWNE WIDOKI -->
-<div id="main-stage">
-  <div id="view-city" class="view active"></div>
-  <div id="view-map" class="view"></div>
-  <div id="view-conquest" class="view"></div>
-  <div id="view-heroes" class="view"></div>
-  <div id="view-bag" class="view"></div>
-  <div id="view-alliance" class="view"></div>
-  <div id="view-intel" class="view"></div>
-</div>
-
-<!-- PASEK CZATU (Z TŁUMACZEM JĘZYKÓW) -->
-<div id="chat-bar" onclick="openChatModal()">
-  <div id="chat-bar-text">💬 <b>[Sojusz]</b> Witaj w Pustynnej Furii! Ołtarz Golema gotowy.</div>
-  <span style="color:var(--gold-border); font-size:10px; margin-left:6px;">🌐 Czat ▲</span>
-</div>
-
-<!-- MODAL -->
-<div id="modal-bg">
-  <div id="modal-win">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--gold-border); padding-bottom:6px; margin-bottom:8px;">
-      <b id="modal-title" style="color:var(--gold-border); font-size:14px;">Okno</b>
-      <button class="btn-red" style="border:none; width:24px; height:24px; border-radius:50%; color:#fff; font-weight:bold;" onclick="closeModal()">✕</button>
-    </div>
-    <div id="modal-body"></div>
-  </div>
-</div>
-
-<!-- DOLNE MENU -->
-<nav id="bottom-nav">
-  <div class="nav-btn active" onclick="switchView('city', this)"><span>🏰</span>Osada</div>
-  <div class="nav-btn" onclick="switchView('map', this)"><span>🗺️</span>Mapa</div>
-  <div class="nav-btn" onclick="switchView('conquest', this)"><span>⚔️</span>Podbój</div>
-  <div class="nav-btn" onclick="switchView('heroes', this)"><span>🦸</span>Bohater</div>
-  <div class="nav-btn" onclick="switchView('bag', this)"><span>🎒</span>Plecak</div>
-  <div class="nav-btn" onclick="switchView('alliance', this)"><span>🛡️</span>Sojusz</div>
-  <div class="nav-btn" onclick="switchView('intel', this)"><span>🔭</span>Strażnica</div>
-</nav>
-<script>
-/* ==========================================================================
-   PUSTYNNA FURIA — PEŁNA BAZA DANYCH 1:1 I REJESTR 21 GRAFIK
-   ========================================================================== */
-
-const IMG = {
-  iconApk:   'https://postimg.cc',
-  splash:    'https://postimg.cc',
-  resSheet:  'https://postimg.cc', // 3x2: daktyle, drewno, piaskowiec, ruda, klejnoty, stamina
-  worldMap:  'https://postimg.cc', // 1600x1600
-  cityBase:  'https://postimg.cc', // Baza osady
-  bldgSheet: 'https://postimg.cc', // 5x5: 25 budynków
-  mapObjs:   'https://postimg.cc', // 4x4: 16 obiektów mapy
-  marchCols: 'https://postimg.cc', // 2x2: 4 kolumny marszowe
-  units:     'https://postimg.cc', // 3x3: piechota, wielbłądy, łucznicy
-  heroesSSR: 'https://postimg.cc', // 2x2: 4 bohaterów SSR
-  heroesSR:  'https://postimg.cc', // 4x2: 8 bohaterów SR/R
-  conqPrev:  'https://postimg.cc',
-  conqArena: 'https://postimg.cc', // Czysta arena Podboju
-  banners:   'https://postimg.cc', // 1x2: Zwycięstwo / Porażka
-  bagItems:  'https://postimg.cc', // 4x4: 16 przedmiotów plecaka
-  recAcad:   'https://postimg.cc', // 3x3: Rekrutacja i Akademia
-  tavernBg:  'https://postimg.cc', // Sala rekrutacji
-  allyBg:    'https://postimg.cc', // Siedziba Sojuszu i Skarbiec
-  golemBg:   'https://postimg.cc', // Ołtarz Golema (BT)
-  intelBg:   'https://postimg.cc', // Strażnica Intel
-  intelObjs: 'https://postimg.cc'  // 2x2: 4 misje Intel
-};
-
-// Generator wycinający dowolny kafelek z arkusza siatki (cols x rows)
-function spriteStyle(url, col, row, cols, rows) {
-  const x = cols > 1 ? (col / (cols - 1)) * 100 : 0;
-  const y = rows > 1 ? (row / (rows - 1)) * 100 : 0;
-  return `background-image:url('${url}'); background-size:${cols * 100}% ${rows * 100}%; background-position:${x}% ${y}%;`;
-}
-
-function spriteHtml(url, col, row, cols, rows, size = 24, blend = true) {
-  const mix = blend ? 'mix-blend-mode:screen;' : '';
-  return `<span class="sp-ico" style="width:${size}px; height:${size}px; ${spriteStyle(url, col, row, cols, rows)} ${mix}"></span>`;
-}
-
-// 1. TABELA 30 POZIOMÓW RATUSZA (TOWN CENTER 1-30) — PROPORCJA 20:20:4:1
-const TC_TABLE = Array.from({length: 30}, (_, idx) => {
-  const lvl = idx + 1;
-  const secondPool = ['barracks','watchtower','infirmary','embassy','academy','command','storehouse','stable','range'];
-  const req2 = secondPool[(lvl - 2 + secondPool.length) % secondPool.length];
-  const base = Math.floor(600 * Math.pow(1.42, lvl - 1));
-  return {
-    lvl,
-    req: lvl === 1 ? [] : [{id: 'wall', lvl: lvl - 1}, {id: req2, lvl: Math.max(1, lvl - 1)}],
-    cost: { food: base * 20, wood: base * 20, stone: base * 4, iron: base },
-    time: Math.floor(8 * Math.pow(1.34, lvl - 1)),
-    marchCap: 8000 + lvl * 3500,
-    rallyCap: 40000 + lvl * 20000
-  };
-});
-
-// 2. 25 INTERAKTYWNYCH BUDYNKÓW OSADY 1:1 (POZYCJE Z ARKUSZA 9927.jpg 5x5)
-const BUILDINGS_DB = [
-  { id:'tc', name:'Cytadela (Ratusz)', type:'main', col:0, row:0, max:30, desc:'Serce Pustynnej Furii. Odblokowuje poziomy budynków, funkcje królestwa oraz Rozkazy Wodza.' },
-  { id:'wall', name:'Mur Pustynny', type:'def', col:1, row:0, max:30, desc:'Wytrzymałość obrony osady (HP Muru) i stanowiska dla 3 bohaterów garnizonu.' },
-  { id:'embassy', name:'Ambasada', type:'ally', col:2, row:0, max:30, desc:'Zwiększa limit Pomocy Sojuszu (skracającej budowę/badania) oraz pojemność posiłków garnizonu.' },
-  { id:'command', name:'Centrum Dowodzenia', type:'mil', col:3, row:0, max:30, desc:'Zwiększa pojemność pojedynczego marszu oraz pojemność prowadzonego Rajdu.' },
-  { id:'barracks', name:'Koszary Piechoty', type:'train', unit:'inf', col:4, row:0, max:30, desc:'Szkoli i awansuje ciężką Piechotę pustynną (T1–T10).' },
-
-  { id:'stable', name:'Zagroda Wielbłądów', type:'train', unit:'cav', col:0, row:1, max:30, desc:'Szkoli i awansuje szybką Kawalerię na wielbłądach (T1–T10).' },
-  { id:'range', name:'Strzelnica Łuczników', type:'train', unit:'arc', col:1, row:1, max:30, desc:'Szkoli i awansuje Łuczników pustynnych (T1–T10) o najwyższym ataku.' },
-  { id:'academy', name:'Akademia', type:'tech', col:2, row:1, max:30, desc:'3 drzewka badań: Rozwój, Ekonomia i Walka (odblokowuje kolejki marszu 1/6 → 6/6).' },
-  { id:'infirmary', name:'Ambulatorium', type:'heal', col:3, row:1, max:30, desc:'Leczy rannych żołnierzy z walk. Limit łóżek chroni przed trwałą utratą wojska.' },
-  { id:'storehouse', name:'Magazyn', type:'store', col:4, row:1, max:30, desc:'Chroni surowce przed grabieżą (20:20:4:1) i zapewnia darmową Ucztę Oazy (Stamina).' },
-
-  { id:'watchtower', name:'Strażnica Intel', type:'intel', col:0, row:2, max:20, desc:'Odnawia zadania i potwory co 8 godzin (Poz. 1–20), dając odłamki i Ogniste Strzały.' },
-  { id:'tavern', name:'Karawanseraj', type:'recruit', col:1, row:2, max:30, desc:'Sala Rekrutacji bohaterów za Srebrne i Złote Klucze oraz Koło Pustyni.' },
-  { id:'food1', name:'Oaza Daktyli I', type:'res', res:'food', col:2, row:2, max:30, desc:'Produkuje Daktyle (Żywność) na godzinę.' },
-  { id:'food2', name:'Oaza Daktyli II', type:'res', res:'food', col:3, row:2, max:30, desc:'Produkuje Daktyle (Żywność) na godzinę.' },
-  { id:'food3', name:'Oaza Daktyli III', type:'res', res:'food', col:4, row:2, max:30, desc:'Produkuje Daktyle (Żywność) na godzinę.' },
-
-  { id:'food4', name:'Oaza Daktyli IV', type:'res', res:'food', col:0, row:3, max:30, desc:'Produkuje Daktyle (Żywność) na godzinę.' },
-  { id:'wood1', name:'Gaj Palmowy I', type:'res', res:'wood', col:1, row:3, max:30, desc:'Produkuje Drewno Palmowe na godzinę.' },
-  { id:'wood2', name:'Gaj Palmowy II', type:'res', res:'wood', col:2, row:3, max:30, desc:'Produkuje Drewno Palmowe na godzinę.' },
-  { id:'wood3', name:'Gaj Palmowy III', type:'res', res:'wood', col:3, row:3, max:30, desc:'Produkuje Drewno Palmowe na godzinę.' },
-  { id:'stone1', name:'Kamieniołom I', type:'res', res:'stone', col:4, row:3, max:30, desc:'Wydobywa Piaskowiec (proporcja 1/5 względem żywności).' },
-
-  { id:'stone2', name:'Kamieniołom II', type:'res', res:'stone', col:0, row:4, max:30, desc:'Wydobywa Piaskowiec (proporcja 1/5 względem żywności).' },
-  { id:'stone3', name:'Kamieniołom III', type:'res', res:'stone', col:1, row:4, max:30, desc:'Wydobywa Piaskowiec (proporcja 1/5 względem żywności).' },
-  { id:'iron1', name:'Kopalnia Rudy I', type:'res', res:'iron', col:2, row:4, max:30, desc:'Wydobywa Rudę Pustynną (proporcja 1/20 względem żywności).' },
-  { id:'iron2', name:'Kopalnia Rudy II', type:'res', res:'iron', col:3, row:4, max:30, desc:'Wydobywa Rudę Pustynną (proporcja 1/20 względem żywności).' },
-  { id:'iron3', name:'Kopalnia Rudy III', type:'res', res:'iron', col:4, row:4, max:30, desc:'Wydobywa Rudę Pustynną (proporcja 1/20 względem żywności).' }
-];
-
-// 3. JEDNOSTKI T1 - T10 (PIECHOTA, KAWALERIA, ŁUCZNICY)
-const TIERS_DB = Array.from({length: 10}, (_, i) => {
-  const t = i + 1;
-  return {
-    tier: t,
-    reqLvl: t === 1 ? 1 : (t - 1) * 3,
-    power: t * 5 + Math.pow(t, 2),
-    atk: 12 * t,
-    def: 12 * t,
-    hp: 18 * t,
-    load: 15 + t * 6,
-    cost: { food: 40 * t, wood: 40 * t, stone: 8 * t, iron: 2 * t },
-    time: 2 * t
-  };
-});
-
-// 4. 12 BOHATERÓW PUSTYNNEJ FURII (PORTRETY Z ARKUSZY 9925.jpg i 9926.jpg)
-const HEROES_DB = [
-  { id:'h1', name:'Malik Niezłomny', rarity:'SSR', cls:'inf', sheet:'ssr', col:0, row:0, conq:'Ostrze Piasków (320% AoE)', exp:'+25% Ataku Rajdu', atk:450, def:410, hp:4200 },
-  { id:'h2', name:'Zahra Burzy', rarity:'SSR', cls:'cav', sheet:'ssr', col:1, row:0, conq:'Furia Wydm (295% + Ogłuszenie)', exp:'+25% Obrony Garnizonu', atk:430, def:380, hp:3800 },
-  { id:'h3', name:'Tariq Architekt', rarity:'SSR', cls:'arc', sheet:'ssr', col:0, row:1, conq:'Grad Strzał (340% Obrażeń)', exp:'+20% Szybkości Budowy', atk:480, def:310, hp:3300 },
-  { id:'h10', name:'Nadia Łowczyni', rarity:'SSR', cls:'arc', sheet:'ssr', col:1, row:1, conq:'Oko Sokoła (360% Krytyk)', exp:'+25% Obrażeń na Ołtarzu Golema', atk:500, def:300, hp:3200 },
-
-  { id:'h4', name:'Valkor Piasków', rarity:'SR', cls:'inf', sheet:'sr', col:0, row:0, conq:'Żelazny Mur (+45% Obrony)', exp:'+25% HP Piechoty', atk:310, def:390, hp:3900 },
-  { id:'h5', name:'Rasha Szybka', rarity:'SR', cls:'cav', sheet:'sr', col:1, row:0, conq:'Taniec Sztyletów (260%)', exp:'+25% Obrażeń Rajdu (Joiner)', atk:350, def:280, hp:2900 },
-  { id:'h6', name:'Kaelen Zwiadowca', rarity:'SR', cls:'arc', sheet:'sr', col:2, row:0, conq:'Bełt Pustyni (275%)', exp:'+30% Szybkości Marszu na Potwory', atk:360, def:260, hp:2700 },
-  { id:'h7', name:'Sora Uzdrowicielka', rarity:'SR', cls:'arc', sheet:'sr', col:3, row:0, conq:'Łza Oazy (Leczy 28% HP)', exp:'+35% Szybkości Leczenia', atk:290, def:290, hp:3000 },
-
-  { id:'h8', name:'Darius Wydm', rarity:'SR', cls:'inf', sheet:'sr', col:0, row:1, conq:'Wstrząs Ziemi (245% AoE)', exp:'+25% Zbierania Piaskowca', atk:320, def:330, hp:3400 },
-  { id:'h9', name:'Farid Kupiec', rarity:'SR', cls:'cav', sheet:'sr', col:1, row:1, conq:'Złoty Karawan (230%)', exp:'+25% Zbierania Daktyli', atk:300, def:290, hp:2950 },
-  { id:'h11', name:'Omar Górnik', rarity:'R', cls:'inf', sheet:'sr', col:2, row:1, conq:'Cios Kilofem (210%)', exp:'+25% Zbierania Rudy', atk:250, def:260, hp:2650 },
-  { id:'h12', name:'Layla Drwal', rarity:'R', cls:'arc', sheet:'sr', col:3, row:1, conq:'Strzała Palmy (215%)', exp:'+25% Zbierania Drewna', atk:260, def:230, hp:2400 }
-];
-
-function getHeroPortraitHtml(h, size = 54) {
-  const url = h.sheet === 'ssr' ? IMG.heroesSSR : IMG.heroesSR;
-  const cols = h.sheet === 'ssr' ? 2 : 4;
-  return `<div style="width:${size}px; height:${size}px; border-radius:8px; border:2px solid ${h.rarity==='SSR'?'#f1c40f':(h.rarity==='SR'?'#9b59b6':'#3498db')}; ${spriteStyle(url, h.col, h.row, cols, 2)} flex-shrink:0;"></div>`;
-}
-
-// 5. 11 PROGÓW NAGRÓD OŁTARZA GOLEMA / BEAR TRAP (BT)
-const BT_THRESHOLDS = [
-  { tier:1,  dmg:15000,     gems:100,  hammers:1,  arrows:2,  res:60000 },
-  { tier:2,  dmg:45000,     gems:150,  hammers:1,  arrows:3,  res:120000 },
-  { tier:3,  dmg:100000,    gems:200,  hammers:2,  arrows:4,  res:250000 },
-  { tier:4,  dmg:220000,    gems:300,  hammers:2,  arrows:5,  res:450000 },
-  { tier:5,  dmg:450000,    gems:400,  hammers:3,  arrows:6,  res:750000 },
-  { tier:6,  dmg:900000,    gems:550,  hammers:4,  arrows:8,  res:1200000 },
-  { tier:7,  dmg:1800000,   gems:700,  hammers:5,  arrows:10, res:2000000 },
-  { tier:8,  dmg:3500000,   gems:900,  hammers:6,  arrows:12, res:3200000 },
-  { tier:9,  dmg:6500000,   gems:1200, hammers:8,  arrows:15, res:5000000 },
-  { tier:10, dmg:12000000,  gems:1600, hammers:10, arrows:18, res:8000000 },
-  { tier:11, dmg:25000000,  gems:2500, hammers:15, arrows:25, res:15000000 }
-];
-/* === STAN GRY I ZAPIS LOCALSTORAGE === */
-const SAVE_KEY = 'pustynna_furia_1to1_v1';
-
-function createDefaultState() {
-  const bldgs = {};
-  BUILDINGS_DB.forEach(b => { bldgs[b.id] = 1; });
-
-  const heroes = {};
-  HEROES_DB.forEach((h, i) => {
-    heroes[h.id] = { unlocked: i >= 4, lvl: i >= 4 ? 1 : 0, stars: 1, shards: i < 4 ? 4 : 0 };
-  });
-
-  const troops = { inf: {}, cav: {}, arc: {} };
-  for (let t = 1; t <= 10; t++) {
-    troops.inf[t] = t === 1 ? 1500 : 0;
-    troops.cav[t] = t === 1 ? 1200 : 0;
-    troops.arc[t] = t === 1 ? 1200 : 0;
+<style id="pf-lordrush-v2-css">
+  .lr-sand-screen {
+    background: linear-gradient(180deg, #dfd3bc 0%, #ede4d3 18%, #e6dac4 100%) !important;
+    color: #2c1e12 !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+  .lr-header-bar {
+    background: linear-gradient(180deg, #5c4632 0%, #433121 100%);
+    color: #fff6e0;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #8c6b43;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    flex-shrink: 0;
+  }
+  .lr-header-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    text-shadow: 0 1px 2px #000;
+  }
+  .lr-back-diamond {
+    width: 24px;
+    height: 24px;
+    background: linear-gradient(135deg, #f3d078, #b88428);
+    border: 1.5px solid #fff3c4;
+    transform: rotate(45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  }
+  .lr-back-diamond span {
+    transform: rotate(-45deg);
+    color: #3a230a;
+    font-weight: 900;
+    font-size: 13px;
+  }
+  .lr-sort-select {
+    background: rgba(25, 17, 10, 0.65);
+    color: #fff5dc;
+    border: 1px solid #9c7a4c;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .lr-hero-grid-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 8px 14px 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .lr-hero-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .lr-hero-card {
+    position: relative;
+    aspect-ratio: 3 / 4.15;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.35);
+    cursor: pointer;
+    user-select: none;
+    background: #2b2118;
+    border: 2px solid #d49b27;
+  }
+  .lr-hero-card.rarity-SSR {
+    border-color: #f5b935;
+    background: linear-gradient(180deg, #f3a825 0%, #c97214 55%, #5c3309 100%);
+  }
+  .lr-hero-card.rarity-SR {
+    border-color: #b469eb;
+    background: linear-gradient(180deg, #9d50d9 0%, #652b9c 55%, #311252 100%);
+  }
+  .lr-hero-card.rarity-R {
+    border-color: #4ea1e8;
+    background: linear-gradient(180deg, #3c8bd4 0%, #235891 55%, #122c4d 100%);
+  }
+  .lr-hero-card.locked {
+    filter: grayscale(0.85) brightness(0.75);
+  }
+  .lr-hero-portrait {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+  }
+  .lr-hero-class-badge {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    background: rgba(24, 34, 48, 0.88);
+    border: 1px solid #8fb8de;
+    color: #e4f2ff;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+  .lr-hero-bottom-grad {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 16px 4px 4px 4px;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.82) 65%, rgba(0,0,0,0.95) 100%);
+    z-index: 2;
+  }
+  .lr-hero-lvl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+  }
+  .lr-hero-lvl {
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    text-shadow: 0 1px 2px #000, 0 0 4px #000;
+  }
+  .lr-hero-up-arrow {
+    color: #54e846;
+    font-size: 12px;
+    font-weight: 900;
+    text-shadow: 0 1px 2px #000;
+  }
+  .lr-hero-stars {
+    display: flex;
+    justify-content: center;
+    gap: 1px;
+    margin-top: 2px;
+    font-size: 10px;
+    line-height: 1;
+  }
+  .lr-star-on { color: #ffd43b; text-shadow: 0 1px 1px #000; }
+  .lr-star-off { color: #5c5366; text-shadow: 0 1px 1px #000; }
+  .lr-hero-shard-bar {
+    background: rgba(0,0,0,0.75);
+    border-radius: 4px;
+    padding: 2px 4px;
+    text-align: center;
+    color: #ffd97d;
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .lr-hero-footer-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 8px 10px 10px 10px;
+    background: #d7c9b0;
+    border-top: 1px solid #b5a384;
+    flex-shrink: 0;
+  }
+  .lr-btn-teal {
+    position: relative;
+    background: linear-gradient(180deg, #3da4b8 0%, #247487 100%);
+    border: 1.5px solid #82d9eb;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 10px 6px;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+    box-shadow: 0 3px 0 #164c59;
+    cursor: pointer;
+  }
+  .lr-red-dot {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #ff3b30;
+    border: 1.5px solid #fff;
   }
 
-  return {
-    lang: 'pl',
-    res: { food: 150000, wood: 150000, stone: 30000, iron: 7500, gems: 1800 },
-    stamina: 120, maxStamina: 120,
-    bldgs,
-    buildQueue: null,
-    trainQueue: { inf: null, cav: null, arc: null },
-    research: { growth: 1, economy: 1, battle: 1, marchSlots: 1 },
-    techQueue: null,
-    wallHp: 1200,
-    garrison: ['h4', 'h5', 'h7'],
-    troops,
-    wounded: 0,
-    heroes,
-    conquest: { diff: 'Zwykły', stage: 1, afkPool: 1200 },
-    bag: {
-      res: [
-        { id: 'bf10', name: 'Kosz Daktyli (10K)', type: 'food', val: 10000, count: 15, col: 0, row: 0 },
-        { id: 'bw10', name: 'Drewno Palmowe (10K)', type: 'wood', val: 10000, count: 15, col: 1, row: 0 },
-        { id: 'bs2',  name: 'Bloki Piaskowca (2K)', type: 'stone', val: 2000, count: 15, col: 2, row: 0 },
-        { id: 'bi5',  name: 'Sztaby Rudy (500)', type: 'iron', val: 500, count: 15, col: 3, row: 0 }
-      ],
-      speedups: [
-        { id: 'sp5',  name: 'Klepsydra 5 min', sec: 300, count: 25, col: 0, row: 1 },
-        { id: 'sp15', name: 'Klepsydra Królewska 15m', sec: 900, count: 12, col: 1, row: 1 },
-        { id: 'spm',  name: 'Przyspieszenie Marszu 50%', pct: 0.5, count: 10, col: 2, row: 1 }
-      ],
-      gear: [
-        { id: 'ham', name: 'Młot Kuźni (Ekwipunek)', count: 8, col: 0, row: 2 },
-        { id: 'box', name: 'Skrzynia Ekwipunku', count: 3, col: 1, row: 2 }
-      ],
-      shards: [
-        { id: 'sh_ssr', name: 'Złoty Odłamek SSR', count: 5, col: 2, row: 2 },
-        { id: 'sh_sr',  name: 'Fioletowy Odłamek SR', count: 12, col: 3, row: 2 }
-      ],
-      other: [
-        { id: 'ksilv',  name: 'Srebrny Klucz Karawany', count: 10, col: 0, row: 3 },
-        { id: 'kgold',  name: 'Złoty Klucz Pustyni', count: 3, col: 1, row: 3 },
-        { id: 'arrows', name: 'Ogniste Strzały (Ołtarz BT)', count: 30, col: 2, row: 3 },
-        { id: 'tp',     name: 'Zwój Teleportu', count: 2, col: 3, row: 3 }
-      ]
-    },
-    intel: { lvl: 1, exp: 0, nextRefresh: Date.now() + 8 * 3600 * 1000, missions: [] },
-    alliance: {
-      name: '[SUN] Strażnicy Wydm', hqX: 410, hqY: 390, buildPct: 100,
-      vault: { food: 3000000, wood: 3000000, stone: 600000, iron: 150000 },
-      bt: { lvl: 1, arrows: 20, reqArrows: 50, activeUntil: 0, totalDmg: 0, claimed: [] }
-    },
-    world: { myX: 416, myY: 394, camX: 416, camY: 394, marches: [] },
-    chat: [
-      { ch: 'ally', user: 'Zahra [R4]', lang: 'EN', orig: 'Rally on Golem Altar starts soon! Donate arrows.', pl: 'Rajd na Ołtarz Golema wkrótce! Wpłacajcie strzały.', trans: false },
-      { ch: 'world', user: 'Kaelen (798,802)', lang: 'DE', orig: 'Who is taking the Royal Pavilion at 800,800?', pl: 'Kto przejmuje Pawilon Królewski na 800,800?', trans: false }
+  .lr-bag-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: #6c5945;
+    padding: 4px 4px 0 4px;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .lr-bag-tab {
+    background: #8a745c;
+    color: #f3e7d3;
+    border-radius: 6px 6px 0 0;
+    padding: 7px 2px;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lr-bag-tab.active {
+    background: #e9decb;
+    color: #3a2818;
+    box-shadow: 0 -2px 4px rgba(0,0,0,0.2);
+  }
+  .lr-bag-grid-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .lr-bag-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .lr-bag-slot {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 9px;
+    border: 2px solid #75b858;
+    background: radial-gradient(circle at 50% 45%, #a8df89 0%, #5a9e42 100%);
+    box-shadow: inset 0 0 8px rgba(255,255,255,0.35), 0 2px 5px rgba(0,0,0,0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .lr-bag-slot.q-blue {
+    border-color: #5ca8eb;
+    background: radial-gradient(circle at 50% 45%, #8ec7f7 0%, #3d7cb8 100%);
+  }
+  .lr-bag-slot.q-purple {
+    border-color: #b86ef0;
+    background: radial-gradient(circle at 50% 45%, #d39ef7 0%, #763ca8 100%);
+  }
+  .lr-bag-slot.q-gold {
+    border-color: #f5bd41;
+    background: radial-gradient(circle at 50% 45%, #fae08c 0%, #c4831b 100%);
+  }
+  .lr-bag-val-tag {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    background: rgba(35, 28, 20, 0.78);
+    color: #fff6dc;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+    line-height: 1.2;
+  }
+  .lr-bag-icon {
+    font-size: 34px;
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45));
+  }
+  .lr-bag-qty {
+    position: absolute;
+    bottom: 2px;
+    right: 5px;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 900;
+    text-shadow: -1px -1px 0 #1f1710, 1px -1px 0 #1f1710, -1px 1px 0 #1f1710, 1px 1px 0 #1f1710, 0 2px 3px #000;
+  }
+
+  #lr-world-root {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #c8a46e;
+    touch-action: none;
+    user-select: none;
+  }
+  #lr-world-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .lr-march-panel {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 146px;
+    background: rgba(24, 22, 19, 0.84);
+    border: 1px solid rgba(212, 175, 106, 0.55);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 11px;
+    z-index: 15;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+  }
+  .lr-march-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 8px;
+    background: rgba(45, 38, 30, 0.92);
+    font-weight: 800;
+    color: #f7e4b5;
+    cursor: pointer;
+  }
+  .lr-march-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 6px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .lr-march-bar-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+  .lr-march-txt {
+    font-size: 10px;
+    font-weight: 700;
+    color: #f5f5f5;
+    white-space: nowrap;
+  }
+  .lr-march-prog {
+    margin-top: 2px;
+    height: 11px;
+    background: #2b2b2b;
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+  }
+  .lr-march-prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3da832, #6be354);
+  }
+  .lr-march-time {
+    position: absolute;
+    inset: 0;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 11px;
+    color: #fff;
+    text-shadow: 0 1px 1px #000;
+  }
+  .lr-march-speedup {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #43b5d9, #1f7a9c);
+    border: 1px solid #9be4ff;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .lr-map-right-tools {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 15;
+  }
+  .lr-map-circle-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #4e4235, #241d16);
+    border: 2px solid #d4af6a;
+    color: #ffeab8;
+    font-size: 16px;
+    font-weight: 900;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+    cursor: pointer;
+  }
+  .lr-map-circle-btn small {
+    font-size: 9px;
+    line-height: 1;
+    color: #ffd466;
+  }
+  .lr-map-bottom-hud {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    z-index: 15;
+    pointer-events: none;
+  }
+  .lr-map-bottom-hud > * {
+    pointer-events: auto;
+  }
+  .lr-coord-pill {
+    flex: 1;
+    max-width: 215px;
+    height: 34px;
+    background: rgba(24, 21, 18, 0.88);
+    border: 1.5px solid #a88754;
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    color: #fff6df;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+    cursor: pointer;
+  }
+  @keyframes lrAttackPulse {
+    0%, 100% { box-shadow: inset 0 0 0 0 rgba(255, 30, 30, 0); }
+    50% { box-shadow: inset 0 0 26px 8px rgba(255, 25, 25, 0.85); }
+  }
+  .lr-under-attack-frame {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    animation: lrAttackPulse 1.2s infinite;
+  }
+  .lr-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .lr-modal-box {
+    width: 100%;
+    max-width: 340px;
+    background: linear-gradient(180deg, #f2e8d5 0%, #dfd1b8 100%);
+    border: 2.5px solid #9e7844;
+    border-radius: 12px;
+    color: #2b1d10;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.65);
+  }
+  .lr-modal-hdr {
+    background: linear-gradient(180deg, #5e4731, #42301f);
+    color: #fff4d6;
+    padding: 10px 14px;
+    font-weight: 800;
+    font-size: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .lr-modal-body {
+    padding: 14px;
+    font-size: 13px;
+  }
+</style>
+<script>
+(function() {
+  'use strict';
+
+  var LR_HEROES = [
+    { id: 'h1', name: 'Malik Niezłomny', rarity: 'SSR', cls: 'shield', clsName: 'Piechota', lvl: 80, stars: 5, power: 48200, unlocked: true, shards: 10, req: 10, avatar: '🦁', bonus: '+25% Ataku Rajdu' },
+    { id: 'h2', name: 'Zahra Burzy', rarity: 'SSR', cls: 'bow', clsName: 'Łucznicy', lvl: 80, stars: 5, power: 46900, unlocked: true, shards: 10, req: 10, avatar: '👸', bonus: '+25% Obrony Garnizonu' },
+    { id: 'h3', name: 'Tariq Architekt', rarity: 'SSR', cls: 'cav', clsName: 'Kawaleria', lvl: 80, stars: 5, power: 45100, unlocked: true, shards: 10, req: 10, avatar: '👳', bonus: '+20% Szybkości Budowy' },
+    { id: 'h4', name: 'Nadia Łowczyni', rarity: 'SSR', cls: 'shield', clsName: 'Piechota', lvl: 80, stars: 4, power: 41800, unlocked: true, shards: 10, req: 10, avatar: '🧝‍♀️', bonus: '+25% Obrażeń Ołtarza' },
+    { id: 'h5', name: 'Valkor Piasków', rarity: 'SR', cls: 'shield', clsName: 'Piechota', lvl: 65, stars: 4, power: 31200, unlocked: true, shards: 10, req: 10, avatar: '🧔', bonus: '+25% HP Piechoty' },
+    { id: 'h6', name: 'Rasha Szybka', rarity: 'SR', cls: 'bow', clsName: 'Łucznicy', lvl: 60, stars: 4, power: 29400, unlocked: true, shards: 10, req: 10, avatar: '🧕', bonus: '+25% Obrażeń Rajdu' },
+    { id: 'h7', name: 'Kaelen Zwiadowca', rarity: 'SR', cls: 'cav', clsName: 'Kawaleria', lvl: 55, stars: 3, power: 25800, unlocked: true, shards: 10, req: 10, avatar: '🥷', bonus: '+20% Prędkości Marszu' },
+    { id: 'h8', name: 'Amira Alchemik', rarity: 'SR', cls: 'bow', clsName: 'Łucznicy', lvl: 50, stars: 3, power: 23900, unlocked: true, shards: 10, req: 10, avatar: '🧙‍♀️', bonus: '+20% Badań Akademii' },
+    { id: 'h9', name: 'Bram Młot', rarity: 'R', cls: 'shield', clsName: 'Piechota', lvl: 40, stars: 3, power: 16500, unlocked: true, shards: 10, req: 10, avatar: '⚒️', bonus: '+15% Wydobycia Kamienia' },
+    { id: 'h10', name: 'Soraia Piasku', rarity: 'R', cls: 'cav', clsName: 'Kawaleria', lvl: 38, stars: 3, power: 15200, unlocked: true, shards: 10, req: 10, avatar: '🗡️', bonus: '+15% Zbioru Daktyli' },
+    { id: 'h11', name: 'Omar Kuchmistrz', rarity: 'R', cls: 'bow', clsName: 'Łucznicy', lvl: 35, stars: 2, power: 14100, unlocked: true, shards: 10, req: 10, avatar: '👨‍🍳', bonus: '+15% Pojemności Oddziału' },
+    { id: 'h12', name: 'Suliman Weteran', rarity: 'SSR', cls: 'cav', clsName: 'Kawaleria', lvl: 1, stars: 1, power: 9500, unlocked: false, shards: 4, req: 10, avatar: '👑', bonus: '+30% Ataku Kawalerii' }
+  ];
+
+  var LR_BAG_ITEMS = [
+    { id: 'b1', cat: 'Zasoby', name: 'Klejnoty Królestwa', tag: '100', qty: 14, icon: '💎', q: 'q-purple', res: 'gems', val: 100 },
+    { id: 'b2', cat: 'Zasoby', name: 'Sztaby Złota', tag: '1', qty: 12, icon: '🪙', q: 'q-gold', res: 'gold', val: 1 },
+    { id: 'b3', cat: 'Zasoby', name: 'Eliksir EXP Bohatera', tag: '1 K', qty: 4107, icon: '🧪', q: 'q-green', res: 'exp', val: 1000 },
+    { id: 'b4', cat: 'Zasoby', name: 'Eliksir EXP Bohatera', tag: '5 K', qty: 1227, icon: '⚗️', q: 'q-blue', res: 'exp', val: 5000 },
+    { id: 'b5', cat: 'Zasoby', name: 'Skrzynia Zasobów', tag: '10 K', qty: 2325, icon: '🧰', q: 'q-green', res: 'food', val: 10000 },
+    { id: 'b6', cat: 'Zasoby', name: 'Skrzynia Sojuszu', tag: '50 K', qty: 350, icon: '📦', q: 'q-purple', res: 'wood', val: 50000 },
+    { id: 'b7', cat: 'Zasoby', name: 'Kosz Daktyli', tag: '10 K', qty: 14, icon: '🧺', q: 'q-green', res: 'food', val: 10000 },
+    { id: 'b8', cat: 'Zasoby', name: 'Wóz Daktyli', tag: '100 K', qty: 23, icon: '🥖', q: 'q-blue', res: 'food', val: 100000 },
+    { id: 'b9', cat: 'Zasoby', name: 'Drewno Palmowe', tag: '10 K', qty: 15, icon: '🪵', q: 'q-green', res: 'wood', val: 10000 },
+    { id: 'b10', cat: 'Zasoby', name: 'Kłody Palmowe', tag: '100 K', qty: 18, icon: '🌲', q: 'q-blue', res: 'wood', val: 100000 },
+    { id: 'b11', cat: 'Zasoby', name: 'Bloki Piaskowca', tag: '2 K', qty: 15, icon: '🧱', q: 'q-green', res: 'stone', val: 2000 },
+    { id: 'b12', cat: 'Zasoby', name: 'Sztaby Rudy', tag: '500', qty: 15, icon: '⛏️', q: 'q-blue', res: 'iron', val: 500 },
+    { id: 'b13', cat: 'Przyśpiesz', name: 'Przyspieszenie Budowy', tag: '5 m', qty: 84, icon: '⏳', q: 'q-green', res: 'sp', val: 5 },
+    { id: 'b14', cat: 'Przyśpiesz', name: 'Przyspieszenie Ogólne', tag: '15 m', qty: 42, icon: '⚡', q: 'q-blue', res: 'sp', val: 15 },
+    { id: 'b15', cat: 'Przyśpiesz', name: 'Przyspieszenie Szkolenia', tag: '1 h', qty: 19, icon: '⏩', q: 'q-purple', res: 'sp', val: 60 },
+    { id: 'b16', cat: 'Dochód', name: 'Bonus Produkcji Daktyli', tag: '24 h', qty: 6, icon: '🌾', q: 'q-blue', res: 'buff', val: 24 },
+    { id: 'b17', cat: 'Dochód', name: 'Tarcza Pokoju Królestwa', tag: '8 h', qty: 4, icon: '🛡️', q: 'q-purple', res: 'buff', val: 8 },
+    { id: 'b18', cat: 'Ekwipunek', name: 'Skrzynia Mitycznej Zbroi', tag: 'SSR', qty: 2, icon: '🦺', q: 'q-gold', res: 'eq', val: 1 },
+    { id: 'b19', cat: 'Inne', name: 'Teleportacja Zaawansowana', tag: '1', qty: 3, icon: '🧭', q: 'q-purple', res: 'tp', val: 1 },
+    { id: 'b20', cat: 'Inne', name: 'Róg Wezwania Rajdu', tag: '1', qty: 7, icon: '📯', q: 'q-blue', res: 'horn', val: 1 }
+  ];
+
+  var lrBagTab = 'Zasoby';
+  var lrHeroSort = 'power';
+
+  function showLrModal(title, htmlContent) {
+    var old = document.getElementById('lr-active-modal');
+    if (old) old.remove();
+    var wrap = document.createElement('div');
+    wrap.id = 'lr-active-modal';
+    wrap.className = 'lr-modal-backdrop';
+    wrap.innerHTML =
+      '<div class="lr-modal-box">' +
+        '<div class="lr-modal-hdr"><span>' + title + '</span><span id="lr-modal-x" style="cursor:pointer;padding:0 4px;">✕</span></div>' +
+        '<div class="lr-modal-body">' + htmlContent + '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    wrap.onclick = function(e) {
+      if (e.target === wrap || e.target.id === 'lr-modal-x') wrap.remove();
+    };
+  }
+  function renderLrHeroes(container) {
+    if (!container) return;
+    var list = LR_HEROES.slice();
+    list.sort(function(a, b) {
+      if (a.unlocked !== b.unlocked) return a.unlocked ? -1 : 1;
+      if (lrHeroSort === 'lvl') return b.lvl - a.lvl;
+      if (lrHeroSort === 'stars') return b.stars - a.stars;
+      return b.power - a.power;
+    });
+
+    var cardsHtml = '';
+    for (var i = 0; i < list.length; i++) {
+      var h = list[i];
+      var clsIcon = h.cls === 'shield' ? '🛡️' : (h.cls === 'bow' ? '🏹' : '⚔️');
+      var starsHtml = '';
+      for (var s = 1; s <= 5; s++) {
+        starsHtml += '<span class="' + (s <= h.stars ? 'lr-star-on' : 'lr-star-off') + '">★</span>';
+      }
+      var bottomInfo = h.unlocked
+        ? '<div class="lr-hero-lvl-row"><span class="lr-hero-lvl">Poz. ' + h.lvl + '</span><span class="lr-hero-up-arrow">⬆</span></div><div class="lr-hero-stars">' + starsHtml + '</div>'
+        : '<div class="lr-hero-shard-bar">🧩 ' + h.shards + '/' + h.req + '</div>';
+
+      cardsHtml +=
+        '<div class="lr-hero-card rarity-' + h.rarity + (h.unlocked ? '' : ' locked') + '" data-hid="' + h.id + '">' +
+          '<div class="lr-hero-class-badge">' + clsIcon + '</div>' +
+          '<div class="lr-hero-portrait">' + h.avatar + '</div>' +
+          '<div class="lr-hero-bottom-grad">' + bottomInfo + '</div>' +
+        '</div>';
+    }
+
+    container.innerHTML =
+      '<div class="lr-sand-screen">' +
+        '<div class="lr-header-bar">' +
+          '<div class="lr-header-title">' +
+            '<div class="lr-back-diamond" id="lr-hero-back"><span>‹</span></div>' +
+            '<span>Bohaterowie</span>' +
+          '</div>' +
+          '<select class="lr-sort-select" id="lr-hero-sort-sel">' +
+            '<option value="power"' + (lrHeroSort === 'power' ? ' selected' : '') + '>Siła ▼</option>' +
+            '<option value="lvl"' + (lrHeroSort === 'lvl' ? ' selected' : '') + '>Poziom ▼</option>' +
+            '<option value="stars"' + (lrHeroSort === 'stars' ? ' selected' : '') + '>Gwiazdki ▼</option>' +
+          '</select>' +
+        '</div>' +
+        '<div class="lr-hero-grid-wrap"><div class="lr-hero-grid">' + cardsHtml + '</div></div>' +
+        '<div class="lr-hero-footer-btns">' +
+          '<div class="lr-btn-teal" id="lr-btn-camp">Obóz szkoleniowy</div>' +
+          '<div class="lr-btn-teal" id="lr-btn-recruit">Rekrutuj bohatera<span class="lr-red-dot"></span></div>' +
+        '</div>' +
+      '</div>';
+
+    var sel = document.getElementById('lr-hero-sort-sel');
+    if (sel) sel.onchange = function() { lrHeroSort = this.value; renderLrHeroes(container); };
+
+    var back = document.getElementById('lr-hero-back');
+    if (back) back.onclick = function() { if (typeof switchView === 'function') switchView('city'); };
+
+    var cards = container.querySelectorAll('.lr-hero-card');
+    for (var c = 0; c < cards.length; c++) {
+      cards[c].onclick = function() {
+        var hid = this.getAttribute('data-hid');
+        var hero = LR_HEROES.filter(function(x) { return x.id === hid; })[0];
+        if (!hero) return;
+        if (!hero.unlocked) {
+          showLrModal(hero.name + ' [' + hero.rarity + ']',
+            '<p>Klasa: <b>' + hero.clsName + '</b></p>' +
+            '<p>Umiejętność: <b>' + hero.bonus + '</b></p>' +
+            '<p>Odłamki: <b>' + hero.shards + ' / ' + hero.req + '</b></p>' +
+            '<button class="lr-btn-teal" style="width:100%;margin-top:8px;" id="lr-unlock-now">Odblokuj bohatera</button>');
+          var uBtn = document.getElementById('lr-unlock-now');
+          if (uBtn) uBtn.onclick = function() {
+            hero.unlocked = true;
+            hero.shards = hero.req;
+            document.getElementById('lr-active-modal').remove();
+            renderLrHeroes(container);
+          };
+        } else {
+          showLrModal(hero.name + ' • Poz. ' + hero.lvl,
+            '<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">' +
+              '<div style="font-size:44px;">' + hero.avatar + '</div>' +
+              '<div><div>Rzadkość: <b>' + hero.rarity + '</b> (' + hero.clsName + ')</div>' +
+              '<div>Moc bojowa: <b>' + hero.power.toLocaleString('pl-PL') + '</b></div>' +
+              '<div>Bonus: <b>' + hero.bonus + '</b></div></div>' +
+            '</div>' +
+            '<button class="lr-btn-teal" style="width:100%;" id="lr-lvlup-hero">⬆ Ulepsz poziom (+1 Poz.)</button>');
+          var lBtn = document.getElementById('lr-lvlup-hero');
+          if (lBtn) lBtn.onclick = function() {
+            hero.lvl += 1;
+            hero.power += 650;
+            document.getElementById('lr-active-modal').remove();
+            renderLrHeroes(container);
+          };
+        }
+      };
+    }
+
+    var campBtn = document.getElementById('lr-btn-camp');
+    if (campBtn) campBtn.onclick = function() {
+      showLrModal('Obóz szkoleniowy', '<p>Wszyscy bohaterowie w Obozie automatycznie dziedziczą poziom <b>Poz. 80</b> Twoich 4 najsilniejszych dowódców.</p>');
+    };
+    var recBtn = document.getElementById('lr-btn-recruit');
+    if (recBtn) recBtn.onclick = function() {
+      showLrModal('Sala Rekrutacji', '<p>Masz darmowe zaawansowane wezwanie bohatera!</p><button class="lr-btn-teal" style="width:100%;margin-top:8px;" id="lr-do-pull">🎲 Rekrutuj (1x Darmowe)</button>');
+      var pBtn = document.getElementById('lr-do-pull');
+      if (pBtn) pBtn.onclick = function() {
+        var lockedH = LR_HEROES.filter(function(x) { return !x.unlocked; })[0] || LR_HEROES[0];
+        lockedH.shards = Math.min(lockedH.req, lockedH.shards + 3);
+        if (lockedH.shards >= lockedH.req) lockedH.unlocked = true;
+        document.getElementById('lr-active-modal').remove();
+        renderLrHeroes(container);
+      };
+    };
+  }
+
+  function renderLrBag(container) {
+    if (!container) return;
+    var tabs = ['Zasoby', 'Przyśpiesz', 'Dochód', 'Ekwipunek', 'Inne'];
+    var tabsHtml = '';
+    for (var t = 0; t < tabs.length; t++) {
+      tabsHtml += '<div class="lr-bag-tab' + (tabs[t] === lrBagTab ? ' active' : '') + '" data-btab="' + tabs[t] + '">' + tabs[t] + '</div>';
+    }
+
+    var items = LR_BAG_ITEMS.filter(function(it) { return it.cat === lrBagTab && it.qty > 0; });
+    var slotsHtml = '';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      slotsHtml +=
+        '<div class="lr-bag-slot ' + it.q + '" data-bid="' + it.id + '">' +
+          '<div class="lr-bag-val-tag">' + it.tag + '</div>' +
+          '<div class="lr-bag-icon">' + it.icon + '</div>' +
+          '<div class="lr-bag-qty">' + it.qty.toLocaleString('pl-PL') + '</div>' +
+        '</div>';
+    }
+    if (!slotsHtml) {
+      slotsHtml = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:#6e5941;font-weight:700;">Brak przedmiotów w tej zakładce</div>';
+    }
+
+    container.innerHTML =
+      '<div class="lr-sand-screen">' +
+        '<div class="lr-header-bar">' +
+          '<div class="lr-header-title">' +
+            '<div class="lr-back-diamond" id="lr-bag-back"><span>‹</span></div>' +
+            '<span>Plecak</span>' +
+          '</div>' +
+          '<div class="lr-sort-select">📊 Zasoby</div>' +
+        '</div>' +
+        '<div class="lr-bag-tabs">' + tabsHtml + '</div>' +
+        '<div class="lr-bag-grid-wrap"><div class="lr-bag-grid">' + slotsHtml + '</div></div>' +
+      '</div>';
+
+    var back = document.getElementById('lr-bag-back');
+    if (back) back.onclick = function() { if (typeof switchView === 'function') switchView('city'); };
+
+    var tabEls = container.querySelectorAll('.lr-bag-tab');
+    for (var k = 0; k < tabEls.length; k++) {
+      tabEls[k].onclick = function() {
+        lrBagTab = this.getAttribute('data-btab');
+        renderLrBag(container);
+      };
+    }
+
+    var slotEls = container.querySelectorAll('.lr-bag-slot');
+    for (var s = 0; s < slotEls.length; s++) {
+      slotEls[s].onclick = function() {
+        var bid = this.getAttribute('data-bid');
+        var item = LR_BAG_ITEMS.filter(function(x) { return x.id === bid; })[0];
+        if (!item) return;
+        showLrModal(item.name + ' (' + item.tag + ')',
+          '<div style="text-align:center;font-size:46px;margin:4px 0;">' + item.icon + '</div>' +
+          '<p style="text-align:center;">Posiadana ilość: <b>' + item.qty.toLocaleString('pl-PL') + '</b></p>' +
+          '<input type="range" id="lr-use-range" min="1" max="' + item.qty + '" value="' + Math.min(5, item.qty) + '" style="width:100%;margin:8px 0;">' +
+          '<div style="text-align:center;font-weight:800;margin-bottom:10px;">Ilość do użycia: <span id="lr-use-cnt">' + Math.min(5, item.qty) + '</span></div>' +
+          '<button class="lr-btn-teal" style="width:100%;" id="lr-confirm-use">Użyj</button>');
+        var rng = document.getElementById('lr-use-range');
+        var cnt = document.getElementById('lr-use-cnt');
+        if (rng && cnt) rng.oninput = function() { cnt.textContent = this.value; };
+        var uBtn = document.getElementById('lr-confirm-use');
+        if (uBtn) uBtn.onclick = function() {
+          var n = parseInt(rng.value, 10) || 1;
+          item.qty = Math.max(0, item.qty - n);
+          if (typeof G !== 'undefined' && G.res && item.res && G.res[item.res] !== undefined) {
+            G.res[item.res] += n * item.val;
+            if (typeof updateTopBar === 'function') updateTopBar();
+          }
+          document.getElementById('lr-active-modal').remove();
+          renderLrBag(container);
+        };
+      };
+    }
+  }
+  var wmState = {
+    camX: 427,
+    camY: 735,
+    zoom: 1.0,
+    minZoom: 0.45,
+    maxZoom: 2.1,
+    dragging: false,
+    lastX: 0,
+    lastY: 0,
+    pinchDist: 0,
+    marchOpen: true,
+    tileImg: null,
+    sheetImg: null,
+    entities: [],
+    marches: [
+      { id: 'm1', label: 'Powrót', type: 'return', color: '#45d63c', sx: 440, sy: 718, tx: 427, ty: 735, prog: 0.72, sec: 19 },
+      { id: 'm2', label: 'X:466 Y:706', type: 'attack', color: '#45d63c', sx: 427, sy: 735, tx: 466, ty: 706, prog: 0.55, sec: 10 },
+      { id: 'm3', label: 'X:418 Y:747', type: 'gather', color: '#3b9eff', sx: 412, sy: 722, tx: 418, ty: 747, prog: 0.38, sec: 34 }
     ]
   };
-}
 
-let G = loadGame();
-function loadGame() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) return Object.assign(createDefaultState(), JSON.parse(raw));
-  } catch (e) {}
-  return createDefaultState();
-}
-function saveGame(msg = false) {
-  localStorage.setItem(SAVE_KEY, JSON.stringify(G));
-  if (msg) alert('✅ Stan gry Pustynna Furia zapisany!');
-}/* === EKRAN STARTOWY, IKONY GÓRNEGO PASKA I PĘTLA CZASU === */
-(function initSplashAndIcons() {
-  document.getElementById('ico-food').innerHTML  = spriteHtml(IMG.resSheet, 0, 0, 3, 2, 16);
-  document.getElementById('ico-wood').innerHTML  = spriteHtml(IMG.resSheet, 1, 0, 3, 2, 16);
-  document.getElementById('ico-stone').innerHTML = spriteHtml(IMG.resSheet, 2, 0, 3, 2, 16);
-  document.getElementById('ico-iron').innerHTML  = spriteHtml(IMG.resSheet, 0, 1, 3, 2, 16);
-  document.getElementById('ico-gems').innerHTML  = spriteHtml(IMG.resSheet, 1, 1, 3, 2, 16);
-
-  let p = 15;
-  const iv = setInterval(() => {
-    p = Math.min(100, p + 25);
-    document.getElementById('splash-bar').style.width = p + '%';
-    document.getElementById('splash-pct').textContent = p + '%';
-    if (p >= 100) {
-      clearInterval(iv);
-      document.getElementById('splash-status').textContent = 'Królestwo gotowe!';
-      document.getElementById('splash-start-btn').style.display = 'block';
-    }
-  }, 220);
-})();
-
-function enterGame() {
-  document.getElementById('splash-screen').style.display = 'none';
-  if (!G.intel.missions || G.intel.missions.length === 0) refreshIntelMissions();
-  renderCity();
-  updateTopBar();
-}
-
-function fmtNum(n) {
-  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
-  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
-  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
-  return Math.floor(n).toString();
-}
-
-function fmtTime(sec) {
-  sec = Math.max(0, Math.floor(sec));
-  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
-  return (h > 0 ? h + 'h ' : '') + String(m).padStart(2, '0') + 'm ' + String(s).padStart(2, '0') + 's';
-}
-
-function calcPower() {
-  let p = 0;
-  Object.values(G.bldgs).forEach(l => { p += l * 450; });
-  ['inf','cav','arc'].forEach(c => { for (let t = 1; t <= 10; t++) p += (G.troops[c][t] || 0) * TIERS_DB[t - 1].power; });
-  Object.values(G.heroes).forEach(h => { if (h.unlocked) p += h.lvl * 320 + h.stars * 1500; });
-  return Math.floor(p + (G.research.growth + G.research.economy + G.research.battle) * 1200);
-}
-
-function getHourlyProd(res) {
-  let base = 0;
-  BUILDINGS_DB.filter(b => b.type === 'res' && b.res === res).forEach(b => {
-    const mult = res === 'stone' ? 0.2 : (res === 'iron' ? 0.05 : 1);
-    base += Math.floor(1200 * Math.pow(1.22, (G.bldgs[b.id] || 1) - 1) * mult);
-  });
-  return Math.floor(base * (1 + (G.research.economy - 1) * 0.1));
-}
-
-// Dokładny czas marszu w sekundach zależny od dystansu na 1600x1600 i Czerwonej Strefy (800,800)
-function calcMarchSec(x1, y1, x2, y2, type) {
-  const dist = Math.hypot(x2 - x1, y2 - y1);
-  const inRedZone = Math.abs(x2 - 800) <= 35 && Math.abs(y2 - 800) <= 35;
-  let speed = inRedZone ? 0.185 : 0.36;
-  if (type === 'monster' || type === 'intel') speed *= 1.35;
-  speed *= (1 + (G.research.battle - 1) * 0.08);
-  return Math.max(4, Math.round(3.2 + dist / speed));
-}
-
-function refreshIntelMissions() {
-  const types = [
-    { title: 'Obóz Bandytów Wydm', rar: 'Złota', col: 0, row: 0, stam: 15, arr: 5, sh: 3 },
-    { title: 'Ocaleni przy Oazie', rar: 'Fioletowa', col: 1, row: 0, stam: 12, arr: 3, sh: 2 },
-    { title: 'Zaginiona Karawana', rar: 'Niebieska', col: 0, row: 1, stam: 10, arr: 2, sh: 1 },
-    { title: 'Skarb Starożytnych Ruin', rar: 'Zielona', col: 1, row: 1, stam: 8, arr: 1, sh: 1 }
-  ];
-  G.intel.missions = Array.from({length: 5}, (_, i) => {
-    const t = types[i % 4];
-    return {
-      id: 'im_' + i + '_' + Date.now(), ...t, done: false,
-      x: Math.max(10, Math.min(1585, G.world.myX + Math.floor(Math.random() * 50) - 25)),
-      y: Math.max(10, Math.min(1585, G.world.myY + Math.floor(Math.random() * 50) - 25))
-    };
-  });
-}
-/* === GŁÓWNA PĘTLA CZASU GRY (1 SEKUNDA) === */
-setInterval(() => {
-  const now = Date.now();
-  const d = new Date();
-  document.getElementById('ui-utc').textContent =
-    'UTC ' + String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
-
-  ['food','wood','stone','iron'].forEach(r => { G.res[r] += getHourlyProd(r) / 3600; });
-  G.conquest.afkPool += G.conquest.stage * 4;
-
-  if (G.stamina < G.maxStamina && Math.floor(now / 1000) % 10 === 0) G.stamina++;
-
-  if (G.buildQueue && now >= G.buildQueue.endTime) {
-    G.bldgs[G.buildQueue.id] = G.buildQueue.targetLvl;
-    G.buildQueue = null;
-    if (document.getElementById('view-city').classList.contains('active')) renderCity();
+  function initWorldEntities() {
+    if (wmState.entities.length) return;
+    wmState.entities = [
+      { type: 'city', x: 427, y: 735, lvl: 25, tag: '[ice]', name: 'Moje Miasto', isMe: true, row: 0, col: 0 },
+      { type: 'trap', x: 429, y: 716, lvl: 2, tag: '[ice]', name: 'Ołtarz Golema / Pułapka', status: 'W trakcie odnawiania 14:08:33', row: 2, col: 1 },
+      { type: 'banner', x: 414, y: 728, lvl: 1, tag: '[ice]', name: 'Sztandar Sojuszu', status: 'Nie zgromadzono', row: 0, col: 2 },
+      { type: 'city', x: 443, y: 724, lvl: 23, tag: '[ice]', name: 'King Haiwa', row: 0, col: 1 },
+      { type: 'city', x: 423, y: 746, lvl: 23, tag: '[ice]', name: 'Sofian', row: 0, col: 0 },
+      { type: 'city', x: 444, y: 747, lvl: 23, tag: '[ice]', name: 'lord1512528', row: 0, col: 1 },
+      { type: 'mine', x: 415, y: 715, lvl: 6, tag: '', name: 'Kopalnia Rudy Poz.6', row: 1, col: 1 },
+      { type: 'oasis', x: 446, y: 736, lvl: 6, tag: '', name: 'Oaza Daktyli Poz.6', row: 1, col: 0 },
+      { type: 'boss', x: 438, y: 753, lvl: 7, tag: '', name: 'Skorpion Pustynny Poz.7', row: 2, col: 0 },
+      { type: 'camp', x: 413, y: 745, lvl: 6, tag: '', name: 'Obóz Bandytów Poz.6', row: 1, col: 3 },
+      { type: 'caravan', x: 435, y: 710, lvl: 5, tag: '', name: 'Karawana Kupiecka', row: 2, col: 2 }
+    ];
   }
 
-  ['inf','cav','arc'].forEach(c => {
-    const q = G.trainQueue[c];
-    if (q && now >= q.endTime) {
-      G.troops[c][q.tier] = (G.troops[c][q.tier] || 0) + q.count;
-      G.trainQueue[c] = null;
-    }
-  });
-
-  if (G.techQueue && now >= G.techQueue.endTime) {
-    G.research[G.techQueue.branch]++;
-    if (G.techQueue.branch === 'battle') G.research.marchSlots = Math.min(6, 1 + Math.floor(G.research.battle / 2));
-    G.techQueue = null;
-  }
-
-  if (now >= G.intel.nextRefresh) {
-    G.intel.nextRefresh = now + 8 * 3600 * 1000;
-    refreshIntelMissions();
-  }
-
-  for (let i = G.world.marches.length - 1; i >= 0; i--) {
-    const m = G.world.marches[i];
-    if (now >= m.endTime) {
-      if (!m.returning) {
-        if (m.type === 'gather') G.res[m.resType] += m.loot;
-        if (m.type === 'monster') { G.res.food += 16000; G.res.wood += 16000; G.res.stone += 3200; G.res.iron += 800; G.wounded += Math.floor(m.troops * 0.03); }
-        if (m.type === 'bt') G.alliance.bt.totalDmg += m.troops * 48;
-        if (m.type === 'intel') {
-          const arrItem = G.bag.other.find(x => x.id === 'arrows');
-          if (arrItem) arrItem.count += m.arrows || 2;
-          G.intel.exp += 25;
-          if (G.intel.exp >= G.intel.lvl * 100 && G.intel.lvl < 20) { G.intel.exp = 0; G.intel.lvl++; }
+  function loadCleanSpriteSheet(src, cb) {
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function() {
+      var c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      var ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      var idata = ctx.getImageData(0, 0, c.width, c.height);
+      var d = idata.data;
+      for (var i = 0; i < d.length; i += 4) {
+        if (d[i] < 24 && d[i + 1] < 24 && d[i + 2] < 24) {
+          d[i + 3] = 0;
         }
-        const dur = m.endTime - m.startTime;
-        m.returning = true; m.color = '#ffffff'; m.startTime = now; m.endTime = now + dur;
+      }
+      ctx.putImageData(idata, 0, 0);
+      cb(c);
+    };
+    img.src = src;
+  }
+
+  function renderLrWorld(container) {
+    if (!container) return;
+    initWorldEntities();
+
+    container.innerHTML =
+      '<div id="lr-world-root">' +
+        '<canvas id="lr-world-canvas"></canvas>' +
+        '<div class="lr-march-panel" id="lr-march-box">' +
+          '<div class="lr-march-hdr" id="lr-march-toggle"><span>▼ Przemarsz</span><span>3/6</span></div>' +
+          '<div id="lr-march-list"></div>' +
+        '</div>' +
+        '<div class="lr-map-right-tools">' +
+          '<div class="lr-map-circle-btn" id="lr-zoom-in">+</div>' +
+          '<div class="lr-map-circle-btn" id="lr-zoom-out">−</div>' +
+          '<div class="lr-map-circle-btn" id="lr-home-btn" title="Powrót do osady">🏰<small id="lr-home-dist">0km</small></div>' +
+        '</div>' +
+        '<div class="lr-map-bottom-hud">' +
+          '<div class="lr-map-circle-btn" id="lr-search-btn">🔍</div>' +
+          '<div class="lr-coord-pill" id="lr-coord-pill">' +
+            '<span>🔍 #51 <span id="lr-coord-txt">X:427 Y:735</span></span>' +
+            '<span style="color:#ffd43b;">★</span>' +
+          '</div>' +
+          '<div class="lr-map-circle-btn" id="lr-mail-btn">✉️</div>' +
+        '</div>' +
+      '</div>';
+
+    var canvas = document.getElementById('lr-world-canvas');
+    var ctx = canvas.getContext('2d');
+
+    if (!wmState.tileImg) {
+      var tImg = new Image();
+      tImg.src = './image_92c05d59.jpg';
+      tImg.onload = function() { wmState.tileImg = tImg; };
+    }
+    if (!wmState.sheetImg) {
+      loadCleanSpriteSheet('./image_c574c4b.jpg', function(cleanCanvas) {
+        wmState.sheetImg = cleanCanvas;
+      });
+    }
+
+    function updateMarchListDom() {
+      var listEl = document.getElementById('lr-march-list');
+      if (!listEl) return;
+      listEl.style.display = wmState.marchOpen ? 'block' : 'none';
+      var html = '';
+      for (var i = 0; i < wmState.marches.length; i++) {
+        var m = wmState.marches[i];
+        var ico = m.type === 'return' ? '↩️' : (m.type === 'attack' ? '⚔️' : '⛏️');
+        var mm = Math.floor(m.sec / 60);
+        var ss = m.sec % 60;
+        var tStr = '00:' + (mm < 10 ? '0' + mm : mm) + ':' + (ss < 10 ? '0' + ss : ss);
+        html +=
+          '<div class="lr-march-item">' +
+            '<span>' + ico + '</span>' +
+            '<div class="lr-march-bar-wrap">' +
+              '<div class="lr-march-txt">' + m.label + '</div>' +
+              '<div class="lr-march-prog"><div class="lr-march-prog-fill" style="width:' + Math.round(m.prog * 100) + '%"></div><div class="lr-march-time">' + tStr + '</div></div>' +
+            '</div>' +
+            '<div class="lr-march-speedup" data-mid="' + m.id + '">»</div>' +
+          '</div>';
+      }
+      listEl.innerHTML = html;
+      var spBtns = listEl.querySelectorAll('.lr-march-speedup');
+      for (var b = 0; b < spBtns.length; b++) {
+        spBtns[b].onclick = function() {
+          var mid = this.getAttribute('data-mid');
+          var mObj = wmState.marches.filter(function(x) { return x.id === mid; })[0];
+          if (mObj) {
+            mObj.prog = Math.min(1, mObj.prog + 0.25);
+            mObj.sec = Math.max(0, Math.floor(mObj.sec * 0.5));
+            updateMarchListDom();
+          }
+        };
+      }
+    }
+    updateMarchListDom();
+
+    document.getElementById('lr-march-toggle').onclick = function() {
+      wmState.marchOpen = !wmState.marchOpen;
+      updateMarchListDom();
+    };
+    document.getElementById('lr-zoom-in').onclick = function() {
+      wmState.zoom = Math.min(wmState.maxZoom, wmState.zoom + 0.22);
+    };
+    document.getElementById('lr-zoom-out').onclick = function() {
+      wmState.zoom = Math.max(wmState.minZoom, wmState.zoom - 0.22);
+    };
+    document.getElementById('lr-home-btn').onclick = function() {
+      wmState.camX = 427;
+      wmState.camY = 735;
+      wmState.zoom = 1.05;
+    };
+    document.getElementById('lr-coord-pill').onclick = function() {
+      showLrModal('Przejdź do współrzędnych (#51)',
+        '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
+          '<input id="lr-go-x" type="number" value="' + Math.round(wmState.camX) + '" style="width:50%;padding:8px;border-radius:6px;border:1px solid #8c6b43;">' +
+          '<input id="lr-go-y" type="number" value="' + Math.round(wmState.camY) + '" style="width:50%;padding:8px;border-radius:6px;border:1px solid #8c6b43;">' +
+        '</div>' +
+        '<button class="lr-btn-teal" style="width:100%;" id="lr-go-btn">Przenieś kamerę</button>');
+      document.getElementById('lr-go-btn').onclick = function() {
+        wmState.camX = parseFloat(document.getElementById('lr-go-x').value) || 427;
+        wmState.camY = parseFloat(document.getElementById('lr-go-y').value) || 735;
+        document.getElementById('lr-active-modal').remove();
+      };
+    };
+    document.getElementById('lr-search-btn').onclick = function() {
+      showLrModal('Szukaj na mapie królestwa',
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+          '<button class="lr-btn-teal" id="lr-find-boss">🦂 Skorpion Poz.7</button>' +
+          '<button class="lr-btn-teal" id="lr-find-mine">⛏️ Kopalnia Poz.6</button>' +
+          '<button class="lr-btn-teal" id="lr-find-oasis">🌴 Oaza Poz.6</button>' +
+          '<button class="lr-btn-teal" id="lr-find-trap">🔥 Ołtarz Golema</button>' +
+        '</div>');
+      document.getElementById('lr-find-boss').onclick = function() { wmState.camX = 438; wmState.camY = 753; document.getElementById('lr-active-modal').remove(); };
+      document.getElementById('lr-find-mine').onclick = function() { wmState.camX = 415; wmState.camY = 715; document.getElementById('lr-active-modal').remove(); };
+      document.getElementById('lr-find-oasis').onclick = function() { wmState.camX = 446; wmState.camY = 736; document.getElementById('lr-active-modal').remove(); };
+      document.getElementById('lr-find-trap').onclick = function() { wmState.camX = 429; wmState.camY = 716; document.getElementById('lr-active-modal').remove(); };
+    };
+    document.getElementById('lr-mail-btn').onclick = function() {
+      showLrModal('Raporty bojowe i zwiad', '<p>✅ <b>Zwycięstwo!</b> Oddział pokonał Obóz Bandytów Poz.6 (X:413 Y:745) i zdobył 24 000 Daktyli.</p>');
+    };
+
+    var root = document.getElementById('lr-world-root');
+    var movedDist = 0;
+
+    root.addEventListener('touchstart', function(e) {
+      if (e.touches.length === 1) {
+        wmState.dragging = true;
+        movedDist = 0;
+        wmState.lastX = e.touches[0].clientX;
+        wmState.lastY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        wmState.dragging = false;
+        var dx = e.touches[0].clientX - e.touches[1].clientX;
+        var dy = e.touches[0].clientY - e.touches[1].clientY;
+        wmState.pinchDist = Math.hypot(dx, dy);
+      }
+    }, { passive: false });
+
+    root.addEventListener('touchmove', function(e) {
+      e.preventDefault();
+      var scaleUnit = 26 * wmState.zoom;
+      if (e.touches.length === 1 && wmState.dragging) {
+        var dx = e.touches[0].clientX - wmState.lastX;
+        var dy = e.touches[0].clientY - wmState.lastY;
+        movedDist += Math.abs(dx) + Math.abs(dy);
+        wmState.camX -= dx / scaleUnit;
+        wmState.camY -= dy / scaleUnit;
+        wmState.lastX = e.touches[0].clientX;
+        wmState.lastY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        var pdx = e.touches[0].clientX - e.touches[1].clientX;
+        var pdy = e.touches[0].clientY - e.touches[1].clientY;
+        var newDist = Math.hypot(pdx, pdy);
+        if (wmState.pinchDist > 0) {
+          var ratio = newDist / wmState.pinchDist;
+          wmState.zoom = Math.max(wmState.minZoom, Math.min(wmState.maxZoom, wmState.zoom * ratio));
+        }
+        wmState.pinchDist = newDist;
+      }
+    }, { passive: false });
+
+    root.addEventListener('touchend', function(e) {
+      if (wmState.dragging && movedDist < 10 && e.changedTouches.length === 1) {
+        handleWorldTap(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+      }
+      wmState.dragging = false;
+      wmState.pinchDist = 0;
+    });
+
+    root.addEventListener('mousedown', function(e) {
+      wmState.dragging = true;
+      movedDist = 0;
+      wmState.lastX = e.clientX;
+      wmState.lastY = e.clientY;
+    });
+    window.addEventListener('mousemove', function(e) {
+      if (!wmState.dragging) return;
+      var scaleUnit = 26 * wmState.zoom;
+      var dx = e.clientX - wmState.lastX;
+      var dy = e.clientY - wmState.lastY;
+      movedDist += Math.abs(dx) + Math.abs(dy);
+      wmState.camX -= dx / scaleUnit;
+      wmState.camY -= dy / scaleUnit;
+      wmState.lastX = e.clientX;
+      wmState.lastY = e.clientY;
+    });
+    window.addEventListener('mouseup', function(e) {
+      if (wmState.dragging && movedDist < 8) {
+        handleWorldTap(e.clientX, e.clientY);
+      }
+      wmState.dragging = false;
+    });
+    root.addEventListener('wheel', function(e) {
+      e.preventDefault();
+      var delta = e.deltaY < 0 ? 1.12 : 0.89;
+      wmState.zoom = Math.max(wmState.minZoom, Math.min(wmState.maxZoom, wmState.zoom * delta));
+    }, { passive: false });
+
+    function handleWorldTap(clientX, clientY) {
+      var rect = canvas.getBoundingClientRect();
+      var sx = clientX - rect.left;
+      var sy = clientY - rect.top;
+      var scaleUnit = 26 * wmState.zoom;
+      var wx = wmState.camX + (sx - rect.width / 2) / scaleUnit;
+      var wy = wmState.camY + (sy - rect.height / 2) / scaleUnit;
+
+      var hit = null;
+      for (var i = 0; i < wmState.entities.length; i++) {
+        var ent = wmState.entities[i];
+        if (Math.hypot(ent.x - wx, ent.y - wy) < 2.2) {
+          hit = ent;
+          break;
+        }
+      }
+      if (hit) {
+        showLrModal((hit.tag ? hit.tag + ' ' : '') + hit.name,
+          '<p>Współrzędne: <b>#51 X:' + hit.x + ' Y:' + hit.y + '</b></p>' +
+          '<p>Poziom obiektu: <b>Poz. ' + hit.lvl + '</b></p>' +
+      if (hit) {
+        var extraStatus = hit.status ? '<p style="color:#b8251a;font-weight:700;">' + hit.status + '</p>' : '';
+        var btnsHtml =
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">' +
+            '<div class="lr-btn-teal" id="lr-act-march">⚔️ Wyślij marsz</div>' +
+            '<div class="lr-btn-teal" id="lr-act-scout">🔭 Zwiad</div>' +
+          '</div>';
+        showLrModal(
+          (hit.tag ? hit.tag + ' ' : '') + hit.name,
+          '<p>Współrzędne: <b>#51 X:' + hit.x + ' Y:' + hit.y + '</b></p>' +
+          '<p>Poziom obiektu: <b>Poz. ' + hit.lvl + '</b></p>' +
+          extraStatus +
+          btnsHtml
+        );
+        document.getElementById('lr-act-march').onclick = function() {
+          wmState.marches.push({
+            id: 'm' + Date.now(),
+            label: 'X:' + hit.x + ' Y:' + hit.y,
+            type: 'attack',
+            color: '#45d63c',
+            sx: 427,
+            sy: 735,
+            tx: hit.x,
+            ty: hit.y,
+            prog: 0.05,
+            sec: 28
+          });
+          updateMarchListDom();
+          document.getElementById('lr-active-modal').remove();
+        };
+        document.getElementById('lr-act-scout').onclick = function() {
+          document.getElementById('lr-active-modal').remove();
+        };
+      }
+    }
+    function drawFrame() {
+      if (!document.body.contains(canvas)) return;
+      var w = canvas.clientWidth || 360;
+      var h = canvas.clientHeight || 640;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+
+      var scaleUnit = 26 * wmState.zoom;
+      ctx.clearRect(0, 0, w, h);
+
+      if (wmState.tileImg) {
+        var tileWorldSize = 24;
+        var tilePx = tileWorldSize * scaleUnit;
+        var startCol = Math.floor((wmState.camX - (w / 2) / scaleUnit) / tileWorldSize) - 1;
+        var endCol = Math.ceil((wmState.camX + (w / 2) / scaleUnit) / tileWorldSize) + 1;
+        var startRow = Math.floor((wmState.camY - (h / 2) / scaleUnit) / tileWorldSize) - 1;
+        var endRow = Math.ceil((wmState.camY + (h / 2) / scaleUnit) / tileWorldSize) + 1;
+
+        for (var r = startRow; r <= endRow; r++) {
+          for (var c = startCol; c <= endCol; c++) {
+            var drawX = w / 2 + (c * tileWorldSize - wmState.camX) * scaleUnit;
+            var drawY = h / 2 + (r * tileWorldSize - wmState.camY) * scaleUnit;
+            ctx.drawImage(wmState.tileImg, drawX, drawY, tilePx + 1, tilePx + 1);
+          }
+        }
       } else {
-        G.world.marches.splice(i, 1);
+        ctx.fillStyle = '#d6b37c';
+        ctx.fillRect(0, 0, w, h);
       }
-    }
-  }
 
-  updateTopBar();
-  if (Math.floor(now / 1000) % 15 === 0) saveGame(false);
-}, 1000);
+      var terrLeft = w / 2 + (408 - wmState.camX) * scaleUnit;
+      var terrTop = h / 2 + (712 - wmState.camY) * scaleUnit;
+      var terrW = 42 * scaleUnit;
+      var terrH = 42 * scaleUnit;
+      ctx.fillStyle = 'rgba(110, 196, 62, 0.24)';
+      ctx.fillRect(terrLeft, terrTop, terrW, terrH);
+      ctx.save();
+      ctx.strokeStyle = '#7dff47';
+      ctx.lineWidth = Math.max(2, 3 * wmState.zoom);
+      ctx.setLineDash([10 * wmState.zoom, 6 * wmState.zoom]);
+      ctx.strokeRect(terrLeft, terrTop, terrW, terrH);
+      ctx.restore();
 
-function updateTopBar() {
-  document.getElementById('ui-tc').textContent = G.bldgs.tc;
-  document.getElementById('ui-power').textContent = fmtNum(calcPower());
-  document.getElementById('ui-stam').textContent = G.stamina;
-  document.getElementById('r-food').textContent = fmtNum(G.res.food);
-  document.getElementById('r-wood').textContent = fmtNum(G.res.wood);
-  document.getElementById('r-stone').textContent = fmtNum(G.res.stone);
-  document.getElementById('r-iron').textContent = fmtNum(G.res.iron);
-  document.getElementById('r-gems').textContent = fmtNum(G.res.gems);
-}
-/* === NAWIGACJA, MODAL I WIDOK OSADY (25 BUDYNKÓW 1:1) === */
-function switchView(id, btn) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('view-' + id).classList.add('active');
-  if (btn) btn.classList.add('active');
+      for (var mIdx = 0; mIdx < wmState.marches.length; mIdx++) {
+        var m = wmState.marches[mIdx];
+        var x1 = w / 2 + (m.sx - wmState.camX) * scaleUnit;
+        var y1 = h / 2 + (m.sy - wmState.camY) * scaleUnit;
+        var x2 = w / 2 + (m.tx - wmState.camX) * scaleUnit;
+        var y2 = h / 2 + (m.ty - wmState.camY) * scaleUnit;
 
-  if (id === 'city') renderCity();
-  if (id === 'map') renderMap();
-  if (id === 'conquest') renderConquest();
-  if (id === 'heroes') renderHeroes('camp');
-  if (id === 'bag') renderBag('res');
-  if (id === 'alliance') renderAlliance('main');
-  if (id === 'intel') renderIntel();
-}
+        ctx.save();
+        ctx.strokeStyle = m.color;
+        ctx.lineWidth = Math.max(2.5, 3.5 * wmState.zoom);
+        ctx.setLineDash([8 * wmState.zoom, 6 * wmState.zoom]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.restore();
 
-function openModal(title, html) {
-  document.getElementById('modal-title').textContent = title;
-  document.getElementById('modal-body').innerHTML = html;
-  document.getElementById('modal-bg').style.display = 'flex';
-}
-
-function closeModal() {
-  document.getElementById('modal-bg').style.display = 'none';
-}
-
-function renderCity() {
-  const el = document.getElementById('view-city');
-  el.style.background = `linear-gradient(rgba(20,14,9,0.45), rgba(20,14,9,0.68)), url('${IMG.cityBase}') center/cover fixed`;
-
-  let qHtml = '';
-  if (G.buildQueue) {
-    const b = BUILDINGS_DB.find(x => x.id === G.buildQueue.id);
-    const left = Math.max(0, (G.buildQueue.endTime - Date.now()) / 1000);
-    const pct = Math.min(100, 100 - (left / G.buildQueue.totalTime) * 100);
-    qHtml = `<div class="card" style="border-color:var(--green);">
-      <div class="card-hdr"><span>🔨 Budowa: ${b.name} (Poz.${G.buildQueue.targetLvl})</span><span>${fmtTime(left)}</span></div>
-      <div class="pbar"><div class="pfill" style="width:${pct}%"></div><div class="ptxt">Pomoc Sojuszu: ${G.buildQueue.helps}/${G.buildQueue.maxHelps}</div></div>
-      <div style="display:flex; gap:5px; margin-top:5px;">
-        <button class="btn btn-blue" style="flex:1" onclick="helpBuild()">🤝 Pomoc Sojuszu</button>
-        <button class="btn btn-green" style="flex:1" onclick="speedBuild(300)">⏩ -5 min</button>
-      </div>
-    </div>`;
-  }
-
-  const cards = BUILDINGS_DB.map(b => {
-    const lvl = G.bldgs[b.id] || 1;
-    const isUp = G.buildQueue && G.buildQueue.id === b.id;
-    const span = b.id === 'tc' ? 'grid-column:span 3; border:2px solid var(--gold-border);' : '';
-    let sub = `Poz. ${lvl}/${b.max}`;
-    if (b.type === 'res') {
-      const m = b.res === 'stone' ? 0.2 : (b.res === 'iron' ? 0.05 : 1);
-      sub = `+${fmtNum(Math.floor(1200 * Math.pow(1.22, lvl - 1) * m))}/h`;
-    } else if (b.type === 'train' && G.trainQueue[b.unit]) {
-      sub = '⚔️ Szkolenie...';
-    }
-    return `<div onclick="openBldgModal('${b.id}')" style="${span} background:rgba(34,23,15,0.88); border:1px solid ${isUp?'#2ecc71':'#6b4b30'}; border-radius:8px; padding:6px 4px; text-align:center; position:relative; cursor:pointer;">
-      <span style="position:absolute; top:3px; right:4px; background:#140e09; border:1px solid var(--gold-border); color:var(--gold-bright); font-size:9px; padding:1px 4px; border-radius:4px;">Poz.${lvl}</span>
-      <div style="margin:2px auto;">${spriteHtml(IMG.bldgSheet, b.col, b.row, 5, 5, b.id==='tc'?44:34, true)}</div>
-      <div style="font-size:10px; font-weight:bold; line-height:1.1;">${b.name}</div>
-      <div style="font-size:9px; color:var(--text-muted); margin-top:2px;">${sub}</div>
-    </div>`;
-  }).join('');
-
-  el.innerHTML = qHtml + `<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">${cards}</div>`;
-}
-
-/* === INTERAKTYWNE OKNA BUDYNKÓW (1/2: GŁÓWNE I ADMINISTRACYJNE) === */
-function getBldgCost(id, target) {
-  if (id === 'tc') return TC_TABLE[target - 1].cost;
-  const base = Math.floor(420 * Math.pow(1.38, target - 1));
-  return { food: base * 20, wood: base * 20, stone: base * 4, iron: base };
-}
-
-function openBldgModal(id) {
-  const b = BUILDINGS_DB.find(x => x.id === id);
-  const lvl = G.bldgs[id] || 1;
-  const next = lvl + 1;
-  const cost = getBldgCost(id, next);
-  const afford = G.res.food >= cost.food && G.res.wood >= cost.wood && G.res.stone >= cost.stone && G.res.iron >= cost.iron;
-  let reqOk = true, reqHtml = '';
-
-  if (id === 'tc' && next <= 30) {
-    reqHtml = TC_TABLE[next - 1].req.map(r => {
-      const rb = BUILDINGS_DB.find(x => x.id === r.id);
-      const ok = (G.bldgs[r.id] || 1) >= r.lvl;
-      if (!ok) reqOk = false;
-      return `<div style="font-size:11px; color:${ok?'var(--green)':'var(--red)'};">${ok?'✅':'❌'} Wymagane: ${rb.name} Poz.${r.lvl}</div>`;
-    }).join('');
-  } else if (id !== 'tc' && next > G.bldgs.tc) {
-    reqOk = false;
-    reqHtml = `<div style="font-size:11px; color:var(--red);">❌ Wymagane: Cytadela (Ratusz) Poz.${next}</div>`;
-  }
-
-  let extra = '';
-  if (b.type === 'train') {
-    extra = buildTrainPanel(b, lvl);
-  } else if (id === 'tc') {
-    const td = TC_TABLE[lvl - 1];
-    extra = `<div class="card" style="background:#1c130c; font-size:11px;">
-      🚩 Pojemność Marszu: <b>${fmtNum(td.marchCap)}</b> | Rajdu: <b>${fmtNum(td.rallyCap)}</b>
-      <button class="btn" style="width:100%; margin-top:6px;" onclick="['food','wood','stone','iron'].forEach(r=>G.res[r]+=getHourlyProd(r)*2);closeModal();alert('⚡ Rozkaz Wodza: +2h surowców!');">⚡ Rozkaz Wodza (+2h produkcji)</button>
-    </div>`;
-  } else if (id === 'embassy') {
-    extra = `<div class="card" style="background:#1c130c; font-size:11px;">🤝 Pomoc Sojuszu: <b>${5+lvl}</b> kliknięć | Limit posiłków: <b>${fmtNum(lvl*15000)}</b></div>`;
-  } else if (id === 'command') {
-    extra = `<div class="card" style="background:#1c130c; font-size:11px;">🚩 Bonus Marszu: <b>+${fmtNum(lvl*2500)}</b> | Bonus Rajdu: <b>+${fmtNum(lvl*12000)}</b></div>`;
-  } else if (id === 'academy') {
-    extra = `<div class="card-hdr">📜 Badania Akademii (3 drzewka)</div>` +
-      [['growth','Rozwój (Budowa)',0,1],['economy','Ekonomia (Zbiory)',2,1],['battle',`Walka (Marsze ${G.research.marchSlots}/6)`,1,2]].map(([k,n,c,r]) =>
-        `<div style="display:flex; justify-content:space-between; align-items:center; background:#1c130c; padding:5px; border-radius:5px; margin-bottom:4px; font-size:11px;">
-          <span>${spriteHtml(IMG.recAcad,c,r,3,3,20)} ${n} <b>Poz.${G.research[k]}</b></span>
-          <button class="btn btn-blue" onclick="startTech('${k}')">Badaj</button>
-        </div>`).join('');
-  } else if (id === 'infirmary') {
-    extra = `<div class="card" style="background:#1c130c; font-size:11px;">🏥 Łóżka: <b>${fmtNum(lvl*5000)}</b> | Ranni: <b style="color:var(--red);">${G.wounded}</b>
-      <button class="btn btn-green" style="width:100%; margin-top:5px;" onclick="G.wounded=0;closeModal();alert('💚 Ranni wyleczeni!');">💚 Wylecz rannych</button></div>`;
-  } else if (id === 'storehouse') {
-    const p = lvl * 300000;
-    extra = `<div class="card" style="background:#1c130c; font-size:11px;">🏺 Ochrona (20:20:4:1): <b>${fmtNum(p)}</b> Daktyle/Drewno | <b>${fmtNum(p/5)}</b> Piaskowiec | <b>${fmtNum(p/20)}</b> Ruda
-      <button class="btn" style="width:100%; margin-top:5px;" onclick="G.stamina=Math.min(120,G.stamina+30);closeModal();alert('🍖 Uczta Oazy: +30 Staminy!');">🍖 Odbierz Ucztę (+30 Staminy)</button></div>`;
-  } else if (id === 'watchtower') {
-    extra = `<button class="btn" style="width:100%;" onclick="closeModal();switchView('intel',document.querySelectorAll('.nav-btn')[6])">🔭 Otwórz Tablicę Misji Intel (Poz.${G.intel.lvl}/20)</button>`;
-  } else if (id === 'tavern') {
-    extra = `<button class="btn" style="width:100%;" onclick="closeModal();switchView('heroes',document.querySelectorAll('.nav-btn')[3]);renderHeroes('recruit')">🏮 Otwórz Salę Rekrutacji Bohaterów</button>`;
-  }
-
-  openModal(`${b.name} (Poz. ${lvl}/${b.max})`, `
-    <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
-      ${spriteHtml(IMG.bldgSheet, b.col, b.row, 5, 5, 48, true)}
-      <p style="font-size:11px; color:var(--text-muted);">${b.desc}</p>
-    </div>
-    ${lvl < b.max ? `<div class="card" style="background:#1c130c;">
-      <div style="font-size:11px; font-weight:bold; color:var(--gold-bright);">Ulepszenie do Poz. ${next}:</div>
-      <div style="font-size:11px; margin:4px 0;">🌴${fmtNum(cost.food)} | 🪵${fmtNum(cost.wood)} | 🧱${fmtNum(cost.stone)} | ⛏️${fmtNum(cost.iron)}</div>
-      ${reqHtml}
-      <button class="btn" style="width:100%; margin-top:5px;" ${(!afford || !reqOk || G.buildQueue)?'disabled':''} onclick="startBuild('${id}')">${G.buildQueue?'Kolejka zajęta':'🔨 Ulepsz Budynek'}</button>
-    </div>` : ''}
-    ${extra}
-  `);
-}
-/* === SZKOLENIE T1-T10 ORAZ AKCJE BUDOWY I BADAŃ === */
-function buildTrainPanel(b, lvl) {
-  const rowMap = { inf: 0, cav: 1, arc: 2 };
-  const uRow = rowMap[b.unit];
-  const q = G.trainQueue[b.unit];
-  const rows = TIERS_DB.map(t => {
-    const ok = lvl >= t.reqLvl;
-    const owned = G.troops[b.unit][t.tier] || 0;
-    const uCol = t.tier <= 3 ? 0 : (t.tier <= 7 ? 1 : 2);
-    return `<div style="display:flex; justify-content:space-between; align-items:center; background:#1c130c; padding:5px; border-radius:6px; margin-bottom:4px; font-size:11px;">
-      <div style="display:flex; align-items:center; gap:6px;">
-        ${spriteHtml(IMG.units, uCol, uRow, 3, 3, 28, true)}
-        <div><b>Tier ${t.tier}</b> (Masz: ${fmtNum(owned)})<br><span style="font-size:9px; color:var(--text-muted);">Moc:${t.power} | Ład:${t.load} | Koszt:${t.cost.food}/${t.cost.wood}/${t.cost.stone}/${t.cost.iron}</span></div>
-      </div>
-      ${ok ? `<button class="btn btn-green" onclick="trainUnit('${b.unit}',${t.tier},100)">+100</button>` : `<span style="color:var(--red); font-size:10px;">Poz.${t.reqLvl}</span>`}
-    </div>`;
-  }).join('');
-
-  return `<div class="card-hdr" style="margin-top:6px;">⚔️ Jednostki T1–T10</div>
-    ${q ? `<div style="color:var(--gold-bright); font-size:11px; margin-bottom:4px;">Szkolenie ${q.count}× T${q.tier} (${fmtTime((q.endTime-Date.now())/1000)})</div>` : ''}
-    <div style="max-height:185px; overflow-y:auto;">${rows}</div>`;
-}
-
-function startBuild(id) {
-  const next = (G.bldgs[id] || 1) + 1;
-  const c = getBldgCost(id, next);
-  if (G.res.food < c.food || G.res.wood < c.wood || G.res.stone < c.stone || G.res.iron < c.iron) return;
-  G.res.food -= c.food; G.res.wood -= c.wood; G.res.stone -= c.stone; G.res.iron -= c.iron;
-  const base = id === 'tc' ? TC_TABLE[next - 1].time : Math.floor(7 * Math.pow(1.28, next - 1));
-  const dur = Math.max(3, Math.floor(base / (1 + (G.research.growth - 1) * 0.1)));
-  G.buildQueue = { id, targetLvl: next, totalTime: dur, endTime: Date.now() + dur * 1000, helps: 0, maxHelps: 5 + G.bldgs.embassy };
-  closeModal(); renderCity();
-}
-
-function helpBuild() {
-  if (!G.buildQueue || G.buildQueue.helps >= G.buildQueue.maxHelps) return;
-  G.buildQueue.helps++;
-  G.buildQueue.endTime -= Math.max(4000, G.buildQueue.totalTime * 150);
-  renderCity();
-}
-
-function speedBuild(sec) {
-  if (!G.buildQueue) return;
-  G.buildQueue.endTime -= sec * 1000;
-  renderCity();
-}
-
-function trainUnit(unit, tier, count) {
-  if (G.trainQueue[unit]) return alert('Kolejka szkolenia zajęta!');
-  const t = TIERS_DB[tier - 1];
-  if (G.res.food < t.cost.food*count || G.res.wood < t.cost.wood*count || G.res.stone < t.cost.stone*count || G.res.iron < t.cost.iron*count) return alert('Za mało surowców!');
-  G.res.food -= t.cost.food*count; G.res.wood -= t.cost.wood*count; G.res.stone -= t.cost.stone*count; G.res.iron -= t.cost.iron*count;
-  const dur = Math.max(3, Math.floor((t.time * count) / 25));
-  G.trainQueue[unit] = { tier, count, endTime: Date.now() + dur * 1000 };
-  closeModal(); renderCity();
-}
-
-function startTech(branch) {
-  if (G.techQueue) return alert('Akademia już prowadzi badanie!');
-  const lvl = G.research[branch], base = Math.floor(500 * Math.pow(1.38, lvl - 1));
-  if (G.res.food < base*20 || G.res.wood < base*20 || G.res.stone < base*4 || G.res.iron < base) return alert('Za mało surowców!');
-  G.res.food -= base*20; G.res.wood -= base*20; G.res.stone -= base*4; G.res.iron -= base;
-  G.techQueue = { branch, endTime: Date.now() + (8 + lvl * 4) * 1000 };
-  closeModal(); alert('📜 Rozpoczęto badanie: ' + branch.toUpperCase());
-}
-/* === TRYB PODBOJU (CONQUEST 5V5 Z AKTYWNĄ WALKĄ 1:1) === */
-let conqTimer = null;
-
-function renderConquest() {
-  const el = document.getElementById('view-conquest');
-  const st = G.conquest.stage;
-  const team = HEROES_DB.slice(0, 5);
-
-  const diffs = ['Zwykły', 'Epicki', 'Złoty'].map(d =>
-    `<div class="sub-tab ${G.conquest.diff===d?'active':''}" onclick="G.conquest.diff='${d}';renderConquest()">${d}</div>`
-  ).join('');
-
-  el.innerHTML = `
-    <div class="sub-tabs">${diffs}</div>
-    <div class="card" style="background:linear-gradient(rgba(15,10,6,0.55),rgba(15,10,6,0.85)), url('${IMG.conqArena}') center/cover; border:2px solid var(--gold-border);">
-      <div class="card-hdr"><span>⚔️ Rozdział ${st}: Wydmy Śmierci (${G.conquest.diff})</span><span>Poz. Wrogów: ${st*5}</span></div>
-      <div id="conq-battle-box" style="min-height:175px; display:flex; flex-direction:column; justify-content:space-between; padding:6px;">
-        <div style="display:flex; justify-content:space-around; align-items:center; margin:8px 0;">
-          <div style="text-align:center;">
-            <div style="font-size:11px; color:var(--green); font-weight:bold;">TWOJA DRUŻYNA (5)</div>
-            <div style="display:flex; gap:3px; margin-top:4px;">${team.map(h => getHeroPortraitHtml(h, 34)).join('')}</div>
-          </div>
-          <b style="color:var(--gold-bright); font-size:18px;">VS</b>
-          <div style="text-align:center;">
-            <div style="font-size:11px; color:var(--red); font-weight:bold;">PUSTYNNI NAJEŹDŹCY</div>
-            <div style="font-size:26px; margin-top:4px;">👹🦂🗡️</div>
-          </div>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.65); padding:6px; border-radius:6px; font-size:11px;">
-          <span>📦 Skrzynia AFK: <b>${fmtNum(G.conquest.afkPool)}</b></span>
-          <button class="btn btn-blue" onclick="G.res.food+=G.conquest.afkPool;G.res.wood+=G.conquest.afkPool;G.conquest.afkPool=0;renderConquest();alert('📦 Odebrano nagrody AFK!')">Odbierz</button>
-        </div>
-        <button class="btn" style="width:100%; margin-top:8px; font-size:13px;" onclick="startConquestFight()">⚔️ ROZPOCZNIJ BITWĘ 5V5</button>
-      </div>
-    </div>`;
-}
-
-function startConquestFight() {
-  if (conqTimer) clearInterval(conqTimer);
-  let myHp = 100, enHp = 100, cd = 0;
-  const box = document.getElementById('conq-battle-box');
-
-  conqTimer = setInterval(() => {
-    const dmgToEn = 14 + Math.floor(Math.random() * 14);
-    const dmgToMe = 8 + Math.floor(Math.random() * 11);
-    enHp = Math.max(0, enHp - dmgToEn);
-    myHp = Math.max(0, myHp - dmgToMe);
-    if (cd > 0) cd--;
-
-    box.innerHTML = `
-      <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:bold;">
-        <span style="color:var(--green);">Twoi Bohaterowie: ${myHp}%</span>
-        <span style="color:var(--red);">Wrogowie: ${enHp}%</span>
-      </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-        <div class="pbar"><div class="pfill" style="width:${myHp}%; background:#2ecc71;"></div></div>
-        <div class="pbar"><div class="pfill" style="width:${enHp}%; background:#e74c3c;"></div></div>
-      </div>
-      <div style="text-align:center; padding:12px 0; font-weight:bold; color:var(--gold-bright); text-shadow:1px 1px 2px #000;">
-        💥 KRYTYK! -${dmgToEn * 1850} | 🛡️ Wróg: -${dmgToMe * 1200}
-      </div>
-      <div style="display:flex; gap:6px;">
-        <button class="btn" style="flex:1;" ${cd>0?'disabled':''} onclick="window._skillBurst=true">🔥 Tarcza Piasku ${cd>0?'('+cd+'s)':'(GOTOWE!)'}</button>
-        <button class="btn btn-red" onclick="clearInterval(conqTimer);renderConquest()">Odwrót</button>
-      </div>`;
-
-    if (window._skillBurst) { enHp = Math.max(0, enHp - 28); cd = 3; window._skillBurst = false; }
-
-    if (enHp <= 0 || myHp <= 0) {
-      clearInterval(conqTimer);
-      const win = enHp <= 0;
-      const bRow = win ? 0 : 1;
-      if (win) { G.conquest.stage++; G.res.gems += 120; G.res.food += 25000; G.res.wood += 25000; }
-      box.innerHTML = `
-        <div style="text-align:center;">
-          <div style="width:100%; height:72px; ${spriteStyle(IMG.banners, 0, bRow, 1, 2)} background-size:contain; background-repeat:no-repeat; background-position:center; mix-blend-mode:screen;"></div>
-          <div style="font-size:14px; font-weight:bold; color:${win?'var(--gold-bright)':'var(--red)'};">${win ? 'ZWYCIĘSTWO! +120 Klejnotów i +25K surowców' : 'PORAŻKA! Ulepsz bohaterów w Obozie'}</div>
-          <button class="btn" style="margin-top:6px;" onclick="renderConquest()">Kontynuuj</button>
-        </div>`;
-    }
-  }, 650);
-}
-/* === 12 BOHATERÓW (OBÓZ + SALA REKRUTACJI) ORAZ 5-ZAKŁADKOWY PLECAK === */
-function renderHeroes(tab = 'camp') {
-  const el = document.getElementById('view-heroes');
-  const nav = `<div class="sub-tabs">
-    <div class="sub-tab ${tab==='camp'?'active':''}" onclick="renderHeroes('camp')">⛺ Obóz (12 Bohaterów)</div>
-    <div class="sub-tab ${tab==='recruit'?'active':''}" onclick="renderHeroes('recruit')">🏮 Sala Rekrutacji</div>
-  </div>`;
-
-  if (tab === 'recruit') {
-    const kSilv = G.bag.other.find(x => x.id === 'ksilv').count;
-    const kGold = G.bag.other.find(x => x.id === 'kgold').count;
-    el.innerHTML = nav + `<div style="background:linear-gradient(rgba(15,10,6,0.5),rgba(15,10,6,0.88)), url('${IMG.tavernBg}') center/cover; border:2px solid var(--gold-border); border-radius:10px; padding:10px;">
-      <div class="card" style="background:rgba(24,16,10,0.9);">
-        <div class="card-hdr"><span>${spriteHtml(IMG.recAcad,0,0,3,3,24)} Zaawansowana Rekrutacja</span><span>Klucze: ${kSilv}</span></div>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-blue" style="flex:1" onclick="doRecruit('silv',1)">Otwórz 1× (1 Klucz)</button>
-          <button class="btn" style="flex:1" onclick="doRecruit('silv',10)">Otwórz 10× (10 Kluczy)</button>
-        </div>
-      </div>
-      <div class="card" style="background:rgba(24,16,10,0.9);">
-        <div class="card-hdr"><span>${spriteHtml(IMG.recAcad,1,0,3,3,24)} Epicka Rekrutacja SSR</span><span>Klucze: ${kGold}</span></div>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-blue" style="flex:1" onclick="doRecruit('gold',1)">Otwórz 1× (1 Złoty)</button>
-          <button class="btn" style="flex:1" onclick="doRecruit('gold',10)">Otwórz 10× (10 Złotych)</button>
-        </div>
-      </div>
-      <div class="card" style="background:rgba(24,16,10,0.9);">
-        <div class="card-hdr"><span>${spriteHtml(IMG.recAcad,2,0,3,3,24)} Koło Pustyni (SSR)</span><span>💎 ${fmtNum(G.res.gems)}</span></div>
-        <button class="btn" style="width:100%" onclick="doRecruit('wheel',1)">Zakręć Kołem (300 Klejnotów)</button>
-      </div>
-    </div>`;
-    return;
-  }
-
-  const list = HEROES_DB.map(h => {
-    const st = G.heroes[h.id];
-    const clsName = { inf:'Piechota', cav:'Kawaleria', arc:'Łucznicy' }[h.cls];
-    return `<div class="card" style="display:flex; gap:8px; align-items:center; opacity:${st.unlocked?1:0.72};">
-      ${getHeroPortraitHtml(h, 56)}
-      <div style="flex:1; font-size:11px;">
-        <div style="display:flex; justify-content:space-between;">
-          <b>${h.name} <span style="color:var(--gold-bright);">[${h.rarity}]</span></b>
-          <span>${st.unlocked ? 'Poz.'+st.lvl+' ⭐'+st.stars : 'Odłamki: '+st.shards+'/10'}</span>
-        </div>
-        <div style="color:var(--text-muted); font-size:10px;">Klasa: ${clsName} | ${h.exp}</div>
-        <div style="margin-top:4px; display:flex; gap:4px;">
-          ${st.unlocked
-            ? `<button class="btn btn-green" onclick="lvlUpHero('${h.id}')">⬆️ Poz.+1 (${st.lvl*2000} Daktyli)</button>
-               <button class="btn" onclick="openHeroDetail('${h.id}')">Podgląd</button>`
-            : `<button class="btn btn-blue" ${st.shards<10?'disabled':''} onclick="st.unlocked=true;st.lvl=1;st.shards-=10;renderHeroes('camp')">Odblokuj (10 odł.)</button>`}
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-
-  el.innerHTML = nav + list;
-}
-
-function doRecruit(type, count) {
-  if (type === 'wheel') {
-    if (G.res.gems < 300) return alert('Za mało Klejnotów!');
-    G.res.gems -= 300;
-  } else {
-    const keyObj = G.bag.other.find(x => x.id === (type === 'silv' ? 'ksilv' : 'kgold'));
-    if (keyObj.count < count) return alert('Za mało kluczy w Plecaku!');
-    keyObj.count -= count;
-  }
-  const pool = type === 'silv' ? HEROES_DB.slice(4) : HEROES_DB.slice(0, 6);
-  const pick = pool[Math.floor(Math.random() * pool.length)];
-  const gain = type === 'wheel' ? 5 : (count === 10 ? 10 : 2);
-  G.heroes[pick.id].shards += gain;
-  renderHeroes('recruit');
-  alert(`🎁 Otwarto skrzynię! Zdobyto +${gain} odłamków bohatera: ${pick.name} (${pick.rarity})!`);
-}
-
-function lvlUpHero(id) {
-  const st = G.heroes[id], cost = st.lvl * 2000;
-  if (G.res.food < cost) return alert('Za mało Daktyli!');
-  G.res.food -= cost; st.lvl++; renderHeroes('camp');
-}
-
-function openHeroDetail(id) {
-  const h = HEROES_DB.find(x => x.id === id), st = G.heroes[id];
-  openModal(`${h.name} (${h.rarity})`, `
-    <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
-      ${getHeroPortraitHtml(h, 74)}
-      <div style="font-size:11px;">Poziom: <b>${st.lvl}</b> | Gwiazdki: <b>${st.stars}⭐</b><br>Atak: <b>${h.atk + st.lvl*18}</b> | Obrona: <b>${h.def + st.lvl*15}</b> | HP: <b>${h.hp + st.lvl*140}</b></div>
-    </div>
-    <div class="card" style="background:#1c130c; font-size:11px;">⚔️ <b>Umiejętność Podboju:</b> ${h.conq}<br>🚩 <b>Umiejętność Ekspedycji:</b> ${h.exp}</div>
-  `);
-}
-
-function renderBag(tab = 'res') {
-  const el = document.getElementById('view-bag');
-  const tabs = [['res','Surowce'],['speedups','Przysp.'],['gear','Ekwipunek'],['shards','Odłamki'],['other','Inne']];
-  const nav = `<div class="sub-tabs">${tabs.map(([k,n]) => `<div class="sub-tab ${tab===k?'active':''}" onclick="renderBag('${k}')">${n}</div>`).join('')}</div>`;
-  const items = G.bag[tab] || [];
-  const html = items.map(it => `<div class="card" style="display:flex; justify-content:space-between; align-items:center; font-size:11px;">
-    <div style="display:flex; align-items:center; gap:8px;">
-      ${spriteHtml(IMG.bagItems, it.col, it.row, 4, 4, 34, true)}
-      <div><b>${it.name}</b><br><span style="color:var(--text-muted);">Ilość: ${it.count}</span></div>
-    </div>
-    ${it.type ? `<button class="btn btn-green" ${it.count<=0?'disabled':''} onclick="useBagItem('${tab}','${it.id}')">Użyj</button>` : ''}
-  </div>`).join('');
-  el.innerHTML = nav + html;
-}
-
-function useBagItem(tab, id) {
-  const it = G.bag[tab].find(x => x.id === id);
-  if (!it || it.count <= 0) return;
-  it.count--; G.res[it.type] += it.val; renderBag(tab);
-}
-/* === SOJUSZ 1:1 (SKARBIEC, WSPÓLNA BUDOWA, OŁTARZ GOLEMA/BT) ORAZ STRAŻNICA INTEL === */
-function renderAlliance(tab = 'main') {
-  const el = document.getElementById('view-alliance');
-  el.style.background = `linear-gradient(rgba(18,12,8,0.6),rgba(18,12,8,0.88)), url('${IMG.allyBg}') center/cover fixed`;
-
-  const nav = `<div class="sub-tabs">
-    <div class="sub-tab ${tab==='main'?'active':''}" onclick="renderAlliance('main')">🛡️ Siedziba i Skarbiec</div>
-    <div class="sub-tab ${tab==='golem'?'active':''}" onclick="renderAlliance('golem')">🔥 Ołtarz Golema (BT)</div>
-  </div>`;
-
-  if (tab === 'golem') {
-    const bt = G.alliance.bt;
-    const arrCount = G.bag.other.find(x => x.id === 'arrows').count;
-    const active = Date.now() < bt.activeUntil;
-    const tiersHtml = BT_THRESHOLDS.map(t => {
-      const reached = bt.totalDmg >= t.dmg;
-      const claimed = bt.claimed.includes(t.tier);
-      return `<div style="display:flex; justify-content:space-between; align-items:center; background:#1c130c; padding:5px; border-radius:5px; margin-bottom:4px; font-size:10px;">
-        <span><b>Próg ${t.tier}/11</b> (${fmtNum(t.dmg)} obr.) → 💎${t.gems} | 🔨${t.hammers}</span>
-        ${claimed ? '<span style="color:var(--green);">✅ Odebrano</span>' :
-          `<button class="btn btn-green" ${!reached?'disabled':''} onclick="claimBtTier(${t.tier})">Odbierz</button>`}
-      </div>`;
-    }).join('');
-
-    el.innerHTML = nav + `<div class="card" style="background:linear-gradient(rgba(15,10,6,0.45),rgba(15,10,6,0.9)), url('${IMG.golemBg}') center/cover; border:2px solid var(--gold-border);">
-      <div class="card-hdr"><span>🔥 Ołtarz Golema (Poz. ${bt.lvl}/5 | +${bt.lvl*5}% Ataku)</span><span>${active ? fmtTime((bt.activeUntil-Date.now())/1000) : 'Gotowy'}</span></div>
-      <div style="font-size:11px; margin-bottom:6px;">Ogniste Strzały: <b>${bt.arrows}/${bt.reqArrows}</b> (W plecaku: <b>${arrCount}</b>) | Zadane obrażenia: <b style="color:var(--gold-bright);">${fmtNum(bt.totalDmg)}</b></div>
-      <div style="display:flex; gap:5px; margin-bottom:8px;">
-        <button class="btn btn-blue" style="flex:1" onclick="donateArrows()">🏹 Wpłać Strzały (+5)</button>
-        <button class="btn btn-red" style="flex:1" onclick="launchGolemEvent()">⚔️ ${active?'Wyślij Rajd BT!':'Obudź Golema (30m)'}</button>
-      </div>
-      <div class="card-hdr">🏆 11 Progów Nagród Ołtarza</div>
-      <div style="max-height:190px; overflow-y:auto;">${tiersHtml}</div>
-    </div>`;
-    return;
-  }
-
-  const a = G.alliance;
-  el.innerHTML = nav + `
-    <div class="card">
-      <div class="card-hdr"><span>${a.name}</span><span>Terytorium: Kwadratowe (HQ ${a.hqX},${a.hqY})</span></div>
-      <div style="font-size:11px; margin-bottom:5px;">🏗️ Wspólna budowa Sztandaru/Twierdzy: <b>${a.buildPct}%</b></div>
-      <div class="pbar"><div class="pfill" style="width:${a.buildPct}%"></div><div class="ptxt">${a.buildPct}% / 100%</div></div>
-      <button class="btn btn-green" style="width:100%; margin-top:5px;" onclick="G.alliance.buildPct=G.alliance.buildPct>=100?10:Math.min(100,G.alliance.buildPct+15);renderAlliance('main')">🔨 Buduj wspólnie (+15%)</button>
-    </div>
-    <div class="card">
-      <div class="card-hdr"><span>💰 Skarbiec Sojuszu (20:20:4:1)</span><button class="btn" onclick="donateVault()">Wpłać Surowce</button></div>
-      <div style="font-size:11px;">🌴 ${fmtNum(a.vault.food)} | 🪵 ${fmtNum(a.vault.wood)} | 🧱 ${fmtNum(a.vault.stone)} | ⛏️ ${fmtNum(a.vault.iron)}</div>
-    </div>`;
-}
-
-function donateArrows() {
-  const it = G.bag.other.find(x => x.id === 'arrows');
-  if (!it || it.count < 5) return alert('Brakuje Ognistych Strzał (zdobędziesz je w Strażnicy Intel)!');
-  it.count -= 5; G.alliance.bt.arrows += 5;
-  if (G.alliance.bt.arrows >= G.alliance.bt.reqArrows && G.alliance.bt.lvl < 5) {
-    G.alliance.bt.lvl++; G.alliance.bt.arrows = 0; G.alliance.bt.reqArrows += 25;
-  }
-  renderAlliance('golem');
-}
-
-function launchGolemEvent() {
-  if (Date.now() >= G.alliance.bt.activeUntil) G.alliance.bt.activeUntil = Date.now() + 30 * 60 * 1000;
-  dispatchMarch('bt', '#e74c3c', G.alliance.hqX + 4, G.alliance.hqY + 4, 'Ołtarz Golema (BT)', 4500);
-  renderAlliance('golem');
-  alert('🔥 Wysłano animowany Rajd Sojuszu na Ołtarz Golema! Sprawdź na Mapie Świata.');
-}
-
-function claimBtTier(tier) {
-  const t = BT_THRESHOLDS.find(x => x.tier === tier);
-  if (!t || G.alliance.bt.claimed.includes(tier)) return;
-  G.alliance.bt.claimed.push(tier);
-  G.res.gems += t.gems; G.res.food += t.res; G.res.wood += t.res;
-  G.bag.gear.find(x => x.id === 'ham').count += t.hammers;
-  renderAlliance('golem');
-}
-
-function donateVault() {
-  if (G.res.food < 10000 || G.res.wood < 10000) return alert('Za mało surowców!');
-  G.res.food -= 10000; G.res.wood -= 10000; G.res.stone -= 2000; G.res.iron -= 500;
-  G.alliance.vault.food += 10000; G.alliance.vault.wood += 10000; G.alliance.vault.stone += 2000; G.alliance.vault.iron += 500;
-  renderAlliance('main');
-}
-
-function renderIntel() {
-  const el = document.getElementById('view-intel');
-  el.style.background = `linear-gradient(rgba(15,10,6,0.55),rgba(15,10,6,0.9)), url('${IMG.intelBg}') center/cover fixed`;
-  const left = Math.max(0, (G.intel.nextRefresh - Date.now()) / 1000);
-
-  const list = G.intel.missions.map(m => `<div class="card" style="display:flex; justify-content:space-between; align-items:center; font-size:11px;">
-    <div style="display:flex; gap:8px; align-items:center;">
-      ${spriteHtml(IMG.intelObjs, m.col, m.row, 2, 2, 38, true)}
-      <div><b>${m.title}</b> <span style="color:var(--gold-bright);">[${m.rar}]</span><br>
-      <span style="color:var(--text-muted); font-size:10px;">(${m.x}, ${m.y}) | ⚡${m.stam} Stam | Nagroda: +${m.arrows}🏹, +${m.sh} Odł.</span></div>
-    </div>
-    ${m.done ? '<span style="color:var(--green);">✅</span>' :
-      `<button class="btn" onclick="startIntelMission('${m.id}')">Wyślij</button>`}
-  </div>`).join('');
-
-  el.innerHTML = `<div class="card">
-    <div class="card-hdr"><span>🔭 Strażnica Intel Poz. ${G.intel.lvl}/20</span><span>Odnowienie (8h): ${fmtTime(left)}</span></div>
-    <div style="font-size:11px; color:var(--text-muted);">Wykonuj zadania na mapie świata, aby podnosić poziom Strażnicy i zdobywać Ogniste Strzały na Ołtarz Golema.</div>
-  </div>` + list;
-}
-
-function startIntelMission(id) {
-  const m = G.intel.missions.find(x => x.id === id);
-  if (!m || m.done) return;
-  if (G.stamina < m.stam) return alert('Za mało Staminy! Odbierz Ucztę w Magazynie.');
-  G.stamina -= m.stam; m.done = true;
-  dispatchMarch('intel', '#2ecc71', m.x, m.y, m.title, 1800, { arrows: m.arr });
-  renderIntel();
-  alert(`🔭 Oddział wyruszył na misję: ${m.title} (${m.x}, ${m.y})!`);
-}
-/* === INTERAKTYWNA MAPA ŚWIATA 1600x1600, PRZEMARSZ 1/6 I CZAT Z TŁUMACZEM === */
-let mapAnimId = null;
-
-function getMapObjects() {
-  const mx = G.world.myX, my = G.world.myY, hx = G.alliance.hqX, hy = G.alliance.hqY;
-  return [
-    { id: 'my', name: 'Moje Miasto (Emir)', type: 'city', x: mx, y: my, size: 2, col: 0, row: 0 },
-    { id: 'pav', name: 'Pawilon Królewski (Centrum)', type: 'pavilion', x: 800, y: 800, size: 6, col: 1, row: 0 },
-    { id: 'bt', name: 'Ołtarz Golema / BT (Sojusz)', type: 'bt', x: hx + 4, y: hy + 4, size: 6, col: 2, row: 0 },
-    { id: 'hq', name: 'Siedziba Sojuszu [SUN]', type: 'hq', x: hx, y: hy, size: 4, col: 3, row: 0 },
-    { id: 'amine', name: 'Wielka Kopalnia Sojuszu', type: 'gather', resType: 'iron', loot: 15000, x: hx - 5, y: hy + 3, size: 3, col: 0, row: 1 },
-    { id: 'sanc', name: 'Sanktuarium Piasków (+10% Atk)', type: 'sanc', x: mx + 14, y: my - 10, size: 3, col: 2, row: 1 },
-    { id: 'f1', name: 'Oaza Daktyli Poz.6', type: 'gather', resType: 'food', loot: 60000, x: mx + 6, y: my + 5, size: 1, col: 0, row: 2 },
-    { id: 'w1', name: 'Gaj Palmowy Poz.6', type: 'gather', resType: 'wood', loot: 60000, x: mx - 7, y: my + 4, size: 1, col: 1, row: 2 },
-    { id: 's1', name: 'Kamieniołom Poz.6', type: 'gather', resType: 'stone', loot: 12000, x: mx + 5, y: my - 6, size: 1, col: 2, row: 2 },
-    { id: 'i1', name: 'Kopalnia Rudy Poz.6', type: 'gather', resType: 'iron', loot: 3000, x: mx - 6, y: my - 5, size: 1, col: 3, row: 2 },
-    { id: 'm1', name: 'Skorpion Pustynny Poz.18', type: 'monster', x: mx + 9, y: my + 2, size: 1, col: 0, row: 3 },
-    { id: 'm2', name: 'Pustynny Tytan (Rajd)', type: 'monster', x: mx - 4, y: my + 11, size: 2, col: 2, row: 3 }
-  ];
-}
-
-function dispatchMarch(type, color, toX, toY, targetName, troops, extra = {}) {
-  if (G.world.marches.length >= G.research.marchSlots) {
-    return alert(`Osiągnięto limit kolejek marszu (${G.world.marches.length}/${G.research.marchSlots})! Zbadaj Walkę w Akademii.`);
-  }
-  const sec = calcMarchSec(G.world.myX, G.world.myY, toX, toY, type);
-  G.world.marches.push({
-    id: 'mr_' + Date.now(), type, color,
-    fromX: G.world.myX, fromY: G.world.myY, toX, toY,
-    startTime: Date.now(), endTime: Date.now() + sec * 1000,
-    targetName, troops, returning: false, ...extra
-  });
-}
-
-function speedMarch(id) {
-  const m = G.world.marches.find(x => x.id === id);
-  if (!m) return;
-  const sp = G.bag.speedups.find(x => x.id === 'spm');
-  if (!sp || sp.count <= 0) return alert('Brak Przyspieszeń Marszu w Plecaku!');
-  sp.count--;
-  const rem = m.endTime - Date.now();
-  m.endTime = Date.now() + Math.floor(rem * 0.5);
-  renderMap();
-}
-
-function renderMap() {
-  const el = document.getElementById('view-map');
-  const distHome = Math.round(Math.hypot(G.world.camX - G.world.myX, G.world.camY - G.world.myY));
-
-  const marchesHtml = G.world.marches.map(m => {
-    const left = Math.max(0, (m.endTime - Date.now()) / 1000);
-    return `<div style="border-bottom:1px solid #4a3422; padding:4px 0;">
-      <div style="display:flex; justify-content:space-between;"><b style="color:${m.color};">● ${m.targetName}</b><span>${fmtTime(left)}</span></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:2px;">
-        <span>${m.returning ? 'Powrót do miasta' : 'W drodze'}</span>
-        <button class="btn" style="padding:1px 6px; font-size:9px;" onclick="speedMarch('${m.id}')">⏩ -50%</button>
-      </div>
-    </div>`;
-  }).join('') || '<div style="color:var(--text-muted);">Brak aktywnych marszów</div>';
-
-  el.innerHTML = `<div style="width:100%; height:100%; position:relative; background:url('${IMG.worldMap}') repeat; background-size:420px 420px;">
-    <canvas id="world-cv" style="width:100%; height:100%; display:block;"></canvas>
-    <div style="position:absolute; top:8px; left:8px; right:8px; display:flex; justify-content:space-between; gap:4px; pointer-events:none;">
-      <div style="pointer-events:auto; background:rgba(18,12,8,0.9); border:1px solid var(--gold-border); padding:4px 8px; border-radius:8px; font-size:11px;">
-        📍 (${G.world.camX}, ${G.world.camY}) / 1600×1600
-      </div>
-      <div style="pointer-events:auto; display:flex; gap:4px;">
-        <button class="btn" style="padding:4px 7px;" onclick="G.world.camX=800;G.world.camY=800;renderMap()">👑 Pawilon</button>
-        <button class="btn btn-blue" style="padding:4px 7px;" onclick="G.world.camX=G.alliance.hqX+4;G.world.camY=G.alliance.hqY+4;renderMap()">🔥 Ołtarz</button>
-      </div>
-    </div>
-    <div style="position:absolute; bottom:8px; left:8px; width:215px; max-height:165px; overflow-y:auto; background:rgba(18,12,8,0.92); border:1px solid var(--gold-border); border-radius:8px; padding:6px; font-size:10px;">
-      <div style="color:var(--gold-bright); font-weight:bold; border-bottom:1px solid #593e28; padding-bottom:2px; margin-bottom:3px;">🚩 Przemarsz ${G.world.marches.length}/${G.research.marchSlots}</div>
-      ${marchesHtml}
-    </div>
-    <div onclick="G.world.camX=G.world.myX;G.world.camY=G.world.myY;renderMap()" style="position:absolute; bottom:8px; right:8px; width:64px; height:64px; border-radius:50%; background:radial-gradient(#3b2714,#140e09); border:2px solid var(--gold-border); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:10px; color:var(--gold-bright); cursor:pointer; box-shadow:0 3px 10px #000;">
-      <b>🧭 ${distHome}km</b><span style="font-size:9px;">Moje miasto</span>
-    </div>
-  </div>`;
-
-  setupWorldCanvas();
-}
-
-function setupWorldCanvas() {
-  const cv = document.getElementById('world-cv');
-  if (!cv) return;
-  const ctx = cv.getContext('2d');
-  const objsImg = new Image(); objsImg.src = IMG.mapObjs;
-  const colsImg = new Image(); colsImg.src = IMG.marchCols;
-  const TILE = 22;
-
-  let drag = false, sx = 0, sy = 0;
-  cv.onpointerdown = e => { drag = true; sx = e.clientX; sy = e.clientY; };
-  cv.onpointermove = e => {
-    if (!drag) return;
-    const dx = Math.round((e.clientX - sx) / TILE), dy = Math.round((e.clientY - sy) / TILE);
-    if (dx !== 0 || dy !== 0) {
-      G.world.camX = Math.max(0, Math.min(1599, G.world.camX - dx));
-      G.world.camY = Math.max(0, Math.min(1599, G.world.camY - dy));
-      sx = e.clientX; sy = e.clientY;
-    }
-  };
-  cv.onpointerup = e => {
-    if (drag && Math.abs(e.clientX - sx) < 5 && Math.abs(e.clientY - sy) < 5) {
-      const rect = cv.getBoundingClientRect();
-      const gx = Math.round(G.world.camX + (e.clientX - rect.left - rect.width / 2) / TILE);
-      const gy = Math.round(G.world.camY + (e.clientY - rect.top - rect.height / 2) / TILE);
-      const hit = getMapObjects().find(o => Math.abs(o.x - gx) <= Math.ceil(o.size / 2) && Math.abs(o.y - gy) <= Math.ceil(o.size / 2));
-      if (hit) openMapObjectModal(hit);
-    }
-    drag = false;
-  };
-
-  if (mapAnimId) cancelAnimationFrame(mapAnimId);
-  function draw() {
-    if (!document.getElementById('view-map').classList.contains('active')) return;
-    cv.width = cv.clientWidth; cv.height = cv.clientHeight;
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    const cx = cv.width / 2, cy = cv.height / 2;
-
-    // Kwadratowe terytorium Sojuszu (7x7 wokół HQ)
-    const hqPx = cx + (G.alliance.hqX - G.world.camX) * TILE;
-    const hqPy = cy + (G.alliance.hqY - G.world.camY) * TILE;
-    ctx.fillStyle = 'rgba(52, 152, 219, 0.18)';
-    ctx.strokeStyle = '#3498db'; ctx.lineWidth = 2;
-    ctx.fillRect(hqPx - 7 * TILE, hqPy - 7 * TILE, 14 * TILE, 14 * TILE);
-    ctx.strokeRect(hqPx - 7 * TILE, hqPy - 7 * TILE, 14 * TILE, 14 * TILE);
-
-    // Obiekty na mapie 1600x1600
-    getMapObjects().forEach(o => {
-      const px = cx + (o.x - G.world.camX) * TILE;
-      const py = cy + (o.y - G.world.camY) * TILE;
-      const sz = Math.max(28, o.size * 16);
-      if (objsImg.complete) {
-        const sw = objsImg.width / 4, sh = objsImg.height / 4;
-        ctx.drawImage(objsImg, o.col * sw, o.row * sh, sw, sh, px - sz / 2, py - sz / 2, sz, sz);
+        var curX = x1 + (x2 - x1) * m.prog;
+        var curY = y1 + (y2 - y1) * m.prog;
+        ctx.fillStyle = '#1f1810';
+        ctx.beginPath();
+        ctx.arc(curX, curY, 11 * wmState.zoom, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = m.color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = Math.round(12 * wmState.zoom) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🐎', curX, curY);
       }
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(o.name, px, py + sz / 2 + 10);
-    });
 
-    // 4 kolory linii marszu + animowane kolumny wojska (także na Ołtarz Golema/BT)
-    const demoBlue = { fromX: G.alliance.hqX, fromY: G.alliance.hqY, toX: G.alliance.hqX + 4, toY: G.alliance.hqY + 4, color: '#3498db', startTime: Date.now() - 4000, endTime: Date.now() + 8000, type: 'bt' };
-    [...G.world.marches, demoBlue].forEach(m => {
-      const x1 = cx + ((m.returning ? m.toX : m.fromX) - G.world.camX) * TILE;
-      const y1 = cy + ((m.returning ? m.toY : m.fromY) - G.world.camY) * TILE;
-      const x2 = cx + ((m.returning ? m.fromX : m.toX) - G.world.camX) * TILE;
-      const y2 = cy + ((m.returning ? m.fromY : m.toY) - G.world.camY) * TILE;
-      ctx.strokeStyle = m.color; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+      for (var i = 0; i < wmState.entities.length; i++) {
+        var e = wmState.entities[i];
+        var ex = w / 2 + (e.x - wmState.camX) * scaleUnit;
+        var ey = h / 2 + (e.y - wmState.camY) * scaleUnit;
+        if (ex < -140 || ex > w + 140 || ey < -140 || ey > h + 140) continue;
 
-      const prog = Math.min(1, Math.max(0, (Date.now() - m.startTime) / (m.endTime - m.startTime)));
-      const mx = x1 + (x2 - x1) * prog, my = y1 + (y2 - y1) * prog;
-      if (colsImg.complete) {
-        const cw = colsImg.width / 2, ch = colsImg.height / 2;
-        const cCol = m.type === 'gather' ? 1 : 0;
-        ctx.drawImage(colsImg, cCol * cw, 0, cw, ch, mx - 14, my - 14, 28, 28);
-      }
-    });
+        var objSize = (e.type === 'city' || e.type === 'trap' ? 76 : 62) * wmState.zoom;
 
-    mapAnimId = requestAnimationFrame(draw);
-  }
-  draw();
-}
-
-function openMapObjectModal(o) {
-  const dist = Math.round(Math.hypot(o.x - G.world.myX, o.y - G.world.myY));
-  const sec = calcMarchSec(G.world.myX, G.world.myY, o.x, o.y, o.type);
-  let act = '';
-  if (o.type === 'gather') act = `<button class="btn btn-green" style="width:100%" onclick="dispatchMarch('gather','#2ecc71',${o.x},${o.y},'${o.name}',2000,{resType:'${o.resType}',loot:${o.loot}});closeModal();renderMap()">🐪 Wyślij Karawanę (${fmtTime(sec)})</button>`;
-  if (o.type === 'monster') act = `<button class="btn btn-red" style="width:100%" onclick="dispatchMarch('monster','#2ecc71',${o.x},${o.y},'${o.name}',3000);closeModal();renderMap()">⚔️ Atakuj (${fmtTime(sec)})</button>`;
-  if (o.type === 'bt') act = `<button class="btn btn-red" style="width:100%" onclick="launchGolemEvent();closeModal();renderMap()">🔥 Rajd na Ołtarz Golema (${fmtTime(sec)})</button>`;
-  if (o.type === 'pavilion' || o.type === 'sanc') act = `<button class="btn" style="width:100%" onclick="dispatchMarch('monster','#e74c3c',${o.x},${o.y},'${o.name}',5000);closeModal();renderMap()">🚩 Szturm Sojuszu (${fmtTime(sec)})</button>`;
-
-  openModal(`${o.name} (${o.x}, ${o.y})`, `
-    <div style="font-size:11px; margin-bottom:8px;">Dystans: <b>${dist} km</b> | Czas marszu: <b>${fmtTime(sec)}</b></div>
-    ${act || '<div style="font-size:11px; color:var(--text-muted);">Twoja ufortyfikowana osada na pustyni.</div>'}
-  `);
-}
-function openChatModal() {
-  const msgs = G.chat.map((c, idx) => `<div class="card" style="padding:6px; font-size:11px;">
-    <div style="display:flex; justify-content:space-between; color:var(--gold-bright);">
-      <b>[${c.ch==='ally'?'Sojusz':'Królestwo'}] ${c.user}</b>
-      <button class="btn" style="padding:1px 5px; font-size:9px;" onclick="G.chat[${idx}].trans=!G.chat[${idx}].trans;openChatModal()">🌐 ${c.trans?'Oryginał':'Przetłumacz ('+c.lang+')'}</button>
-    </div>
-    <div style="margin-top:3px;">${c.trans ? c.pl : c.orig}</div>
-  </div>`).join('');
-
-  openModal('💬 Czat Królestwa i Sojuszu', `<div style="max-height:200px; overflow-y:auto;">${msgs}</div>
-    <div style="display:flex; gap:5px; margin-top:6px;">
-      <input id="chat-in" type="text" placeholder="Napisz wiadomość..." style="flex:1; padding:6px; border-radius:6px; border:1px solid var(--gold-border); background:#140e09; color:#fff;">
-      <button class="btn" onclick="sendChatMsg()">Wyślij</button>
-    </div>`);
-}
-
-function sendChatMsg() {
-  const inp = document.getElementById('chat-in');
-  if (!inp || !inp.value.trim()) return;
-  G.chat.push({ ch: 'ally', user: 'Emir Pustyni (Ty)', lang: 'PL', orig: inp.value, pl: inp.value, trans: false });
-  document.getElementById('chat-bar-text').innerHTML = `💬 <b>[Sojusz] Emir Pustyni:</b> ${inp.value}`;
-  openChatModal();
-}
-
-function openSettingsModal() {
-  openModal('⚙️ Ustawienia — Pustynna Furia', `
-    <div style="font-size:11px; margin-bottom:8px;">Język interfejsu i tłumacza:</div>
-    <div style="display:flex; gap:4px; margin-bottom:10px;">
-      ${['Polski','English','Deutsch','Español'].map(l => `<button class="btn" style="flex:1; font-size:10px;" onclick="alert('Zmieniono język na: ${l}')">${l}</button>`).join('')}
-    </div>
-    <button class="btn btn-green" style="width:100%; margin-bottom:6px;" onclick="saveGame(true)">💾 Zapisz Postęp Gry</button>
-    <button class="btn btn-red" style="width:100%;" onclick="if(confirm('Zresetować grę?')){localStorage.removeItem('${SAVE_KEY}');location.reload();}">🗑️ Resetuj Grę</button>
-  `);
-}
-</script>
-  <script>
-
-(function(){
-  const P = 'https://' + 'i.postimg.cc/';
-  Object.assign(IMG, {
-    iconApk:   P + 'dDM3CKPW/9937.jpg',
-    splash:    P + 'FHydj1Kg/9936.jpg',
-    resSheet:  P + 'cCW41BR3/9940.jpg',
-    worldMap:  P + 'NGDHnK8V/9923.jpg',
-    cityBase:  P + 'gJdxSpxn/9924.jpg',
-    bldgSheet: P + 'Qt9jJnbD/9927.jpg',
-    mapObjs:   P + '2S0mRf9b/9928.jpg',
-    marchCols: P + 'FRWJ7qKF/9935.jpg',
-    units:     P + 'TY9vg66s/9929.jpg',
-    heroesSSR: P + 'sDtDHz8x/9925.jpg',
-    heroesSR:  P + '4NKx1yWp/9926.jpg',
-    conqPrev:  P + 'hvQRVzKr/9527.jpg',
-    conqArena: P + 'y8b5y6r9/9930.jpg',
-    banners:   P + '6pXLsk2S/9938.jpg',
-    bagItems:  P + 'FFVBnVBm/9931.jpg',
-    recAcad:   P + 'ZnbVhXMT/9932.jpg',
-    tavernBg:  P + 'rFzNCGXT/9933.jpg',
-    allyBg:    P + 'qR3zv7WF/9939.jpg',
-    golemBg:   P + '4y0tFMC6/9934.jpg',
-    intelBg:   P + 'nhWF9J40/9941.jpg',
-    intelObjs: P + 'X7H3tbzY/9942.jpg'
-  });
-  document.getElementById('ico-food').innerHTML  = spriteHtml(IMG.resSheet,0,0,3,2,16,false);
-  document.getElementById('ico-wood').innerHTML  = spriteHtml(IMG.resSheet,1,0,3,2,16,false);
-  document.getElementById('ico-stone').innerHTML = spriteHtml(IMG.resSheet,2,0,3,2,16,false);
-  document.getElementById('ico-iron').innerHTML  = spriteHtml(IMG.resSheet,0,1,3,2,16,false);
-  document.getElementById('ico-gems').innerHTML  = spriteHtml(IMG.resSheet,1,1,3,2,16,false);
-  renderCity();
-})();
-</script>
-<script>
-(function(){
-  const P = 'https://' + 'i.postimg.cc/';
-  Object.assign(IMG, {
-    iconApk:   P + 'dDM3CKPW/9937.jpg',
-    splash:    P + 'FHydj1Kg/9936.jpg',
-    resSheet:  P + 'cCW41BR3/9940.jpg',
-    worldMap:  P + 'NGDHnK8V/9923.jpg',
-    cityBase:  P + 'gJdxSpxn/9924.jpg',
-    bldgSheet: P + 'Qt9jJnbD/9927.jpg',
-    mapObjs:   P + '2S0mRf9b/9928.jpg',
-    marchCols: P + 'FRWJ7qKF/9935.jpg',
-    units:     P + 'TY9vg66s/9929.jpg',
-    heroesSSR: P + 'sDtDHz8x/9925.jpg',
-    heroesSR:  P + '4NKx1yWp/9926.jpg',
-    conqPrev:  P + 'hvQRVzKr/9527.jpg',
-    conqArena: P + 'y8b5y6r9/9930.jpg',
-    banners:   P + '6pXLsk2S/9938.jpg',
-    bagItems:  P + 'FFVBnVBm/9931.jpg',
-    recAcad:   P + 'ZnbVhXMT/9932.jpg',
-    tavernBg:  P + 'rFzNCGXT/9933.jpg',
-    allyBg:    P + 'qR3zv7WF/9939.jpg',
-    golemBg:   P + '4y0tFMC6/9934.jpg',
-    intelBg:   P + 'nhWF9J40/9941.jpg',
-    intelObjs: P + 'X7H3tbzY/9942.jpg'
-  });
-  document.getElementById('ico-food').innerHTML  = spriteHtml(IMG.resSheet,0,0,3,2,16,false);
-  document.getElementById('ico-wood').innerHTML  = spriteHtml(IMG.resSheet,1,0,3,2,16,false);
-  document.getElementById('ico-stone').innerHTML = spriteHtml(IMG.resSheet,2,0,3,2,16,false);
-  document.getElementById('ico-iron').innerHTML  = spriteHtml(IMG.resSheet,0,1,3,2,16,false);
-  document.getElementById('ico-gems').innerHTML  = spriteHtml(IMG.resSheet,1,1,3,2,16,false);
-  renderCity();
-})();
-</script>
-<style>
-.sp-ico { mix-blend-mode: screen !important; filter: contrast(1.32) brightness(1.15) !important; background-color: transparent !important; border: none !important; }
-#view-city { padding: 0 !important; position: relative !important; height: calc(100vh - 142px) !important; overflow: auto !important; }
-.city-canvas { position: relative; width: 760px; height: 680px; background: url('https://postimg.cc') center/cover no-repeat; margin: 0 auto; }
-.city-plot { position: absolute; transform: translate(-50%, -50%); text-align: center; cursor: pointer; z-index: 5; transition: transform 0.12s; }
-.city-plot:active { transform: translate(-50%, -50%) scale(0.92); }
-.plot-tag { background: rgba(18,12,8,0.88); border: 1px solid #c8963e; color: #ffd700; font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; white-space: nowrap; margin-top: -4px; box-shadow: 0 2px 4px #000; }
-.plot-act { background: #27ae60; color: #fff; font-size: 9px; padding: 1px 5px; border-radius: 8px; }
-</style>
-<script>
-const CITY_COORDS = {
-  tc:[380,145,74], wall:[380,545,68], embassy:[255,215,50], command:[505,215,50],
-  barracks:[210,320,52], stable:[550,320,52], range:[230,435,52], academy:[515,435,52],
-  infirmary:[325,380,48], storehouse:[440,380,48], watchtower:[155,220,48], tavern:[605,220,48],
-  food1:[95,380,42], food2:[95,465,42], food3:[155,535,42], food4:[235,585,42],
-  wood1:[665,380,42], wood2:[665,465,42], wood3:[605,535,42],
-  stone1:[525,585,42], stone2:[455,620,42], stone3:[305,620,42],
-  iron1:[130,305,40], iron2:[630,305,40], iron3:[380,275,44]
-};
-
-renderCity = function() {
-  const el = document.getElementById('view-city');
-  let qHtml = '';
-  if (G.buildQueue) {
-    const b = BUILDINGS_DB.find(x => x.id === G.buildQueue.id);
-    const left = Math.max(0, (G.buildQueue.endTime - Date.now()) / 1000);
-    qHtml = `<div style="position:sticky; top:6px; left:6px; right:6px; z-index:20; margin:6px; background:rgba(18,12,8,0.92); border:1px solid #2ecc71; border-radius:8px; padding:6px 8px; display:flex; justify-content:space-between; align-items:center; font-size:11px;">
-      <span>🔨 <b>${b.name}</b> → Poz.${G.buildQueue.targetLvl} (${fmtTime(left)})</span>
-      <div style="display:flex; gap:4px;">
-        <button class="btn btn-blue" style="padding:3px 7px;" onclick="helpBuild()">🤝 Pomoc</button>
-        <button class="btn btn-green" style="padding:3px 7px;" onclick="speedBuild(300)">⏩ -5m</button>
-      </div>
-    </div>`;
-  }
-
-  const plots = BUILDINGS_DB.map(b => {
-    const [x, y, sz] = CITY_COORDS[b.id] ||;
-    const lvl = G.bldgs[b.id] || 1;
-    const isUp = G.buildQueue && G.buildQueue.id === b.id;
-    const isTr = b.type === 'train' && G.trainQueue[b.unit];
-    return `<div class="city-plot" style="left:${x}px; top:${y}px;" onclick="openBldgModal('${b.id}')">
-      ${isUp ? '<div class="plot-act">🔨 Budowa</div>' : (isTr ? '<div class="plot-act">⚔️ Szkolenie</div>' : '')}
-      ${spriteHtml(IMG.bldgSheet, b.col, b.row, 5, 5, sz, true)}
-      <div class="plot-tag">${b.name.split(' ')[0]} <span style="color:#fff;">Poz.${lvl}</span></div>
-    </div>`;
-  }).join('');
-
-  el.innerHTML = qHtml + `<div class="city-canvas" style="background-image:url('${IMG.cityBase}')">${plots}</div>`;
-  if (!el.dataset.centered) { el.scrollLeft = 190; el.dataset.centered = '1'; }
-};
-renderCity();
-</script>
-</body>
-</html>
-<script>
-(function(){
-  const st = document.createElement('style');
-  st.textContent = `#view-map { height: calc(100vh - 142px) !important; min-height: 440px !important; }`;
-  document.head.appendChild(st);
-
-  setupWorldCanvas = function() {
-    const cv = document.getElementById('world-cv');
-    if (!cv) return;
-    const ctx = cv.getContext('2d');
-    const objsImg = new Image(); objsImg.src = IMG.mapObjs;
-    const colsImg = new Image(); colsImg.src = IMG.marchCols;
-    const TILE = 24;
-
-    let drag = false, sx = 0, sy = 0, moved = false;
-    cv.onpointerdown = e => { drag = true; moved = false; sx = e.clientX; sy = e.clientY; };
-    cv.onpointermove = e => {
-      if (!drag) return;
-      const dx = Math.round((e.clientX - sx) / TILE), dy = Math.round((e.clientY - sy) / TILE);
-      if (dx !== 0 || dy !== 0) {
-        moved = true;
-        G.world.camX = Math.max(0, Math.min(1599, G.world.camX - dx));
-        G.world.camY = Math.max(0, Math.min(1599, G.world.camY - dy));
-        sx = e.clientX; sy = e.clientY;
-      }
-    };
-    cv.onpointerup = e => {
-      if (drag && !moved) {
-        const rect = cv.getBoundingClientRect();
-        const gx = Math.round(G.world.camX + (e.clientX - rect.left - rect.width / 2) / TILE);
-        const gy = Math.round(G.world.camY + (e.clientY - rect.top - rect.height / 2) / TILE);
-        const hit = getMapObjects().find(o => Math.abs(o.x - gx) <= Math.ceil(o.size / 2) && Math.abs(o.y - gy) <= Math.ceil(o.size / 2));
-        if (hit) openMapObjectModal(hit);
-      }
-      drag = false;
-    };
-
-    if (mapAnimId) cancelAnimationFrame(mapAnimId);
-    function draw() {
-      if (!document.getElementById('view-map').classList.contains('active')) return;
-      cv.width = cv.clientWidth; cv.height = cv.clientHeight;
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      const cx = cv.width / 2, cy = cv.height / 2;
-
-      const hqPx = cx + (G.alliance.hqX - G.world.camX) * TILE;
-      const hqPy = cy + (G.alliance.hqY - G.world.camY) * TILE;
-      ctx.fillStyle = 'rgba(52, 152, 219, 0.22)';
-      ctx.strokeStyle = '#3498db'; ctx.lineWidth = 2;
-      ctx.fillRect(hqPx - 7 * TILE, hqPy - 7 * TILE, 14 * TILE, 14 * TILE);
-      ctx.strokeRect(hqPx - 7 * TILE, hqPy - 7 * TILE, 14 * TILE, 14 * TILE);
-
-      getMapObjects().forEach(o => {
-        const px = cx + (o.x - G.world.camX) * TILE;
-        const py = cy + (o.y - G.world.camY) * TILE;
-        const sz = Math.max(36, o.size * 20);
-        if (objsImg.complete) {
-          const sw = objsImg.width / 4, sh = objsImg.height / 4;
-          ctx.save();
-          ctx.globalCompositeOperation = 'screen';
-          ctx.drawImage(objsImg, o.col * sw, o.row * sh, sw, sh, px - sz / 2, py - sz / 2, sz, sz);
-          ctx.restore();
+        if (wmState.sheetImg) {
+          var cellW = wmState.sheetImg.width / 4;
+          var cellH = wmState.sheetImg.height / 4;
+          ctx.drawImage(
+            wmState.sheetImg,
+            e.col * cellW, e.row * cellH, cellW, cellH,
+            ex - objSize / 2, ey - objSize * 0.62, objSize, objSize
+          );
+        } else {
+          ctx.fillStyle = '#8c5a2b';
+          ctx.beginPath();
+          ctx.arc(ex, ey, objSize * 0.35, 0, Math.PI * 2);
+          ctx.fill();
         }
-        ctx.fillStyle = 'rgba(18,12,8,0.85)';
-        ctx.fillRect(px - 46, py + sz / 2, 92, 14);
-        ctx.fillStyle = '#ffd700'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(o.name.split(' (')[0], px, py + sz / 2 + 10);
-      });
 
-      const demoBlue = { fromX: G.alliance.hqX, fromY: G.alliance.hqY, toX: G.alliance.hqX + 4, toY: G.alliance.hqY + 4, color: '#3498db', startTime: Date.now() - 4000, endTime: Date.now() + 8000, type: 'bt' };
-      [...G.world.marches, demoBlue].forEach(m => {
-        const x1 = cx + ((m.returning ? m.toX : m.fromX) - G.world.camX) * TILE;
-        const y1 = cy + ((m.returning ? m.toY : m.fromY) - G.world.camY) * TILE;
-        const x2 = cx + ((m.returning ? m.fromX : m.toX) - G.world.camX) * TILE;
-        const y2 = cy + ((m.returning ? m.fromY : m.toY) - G.world.camY) * TILE;
-        ctx.strokeStyle = m.color; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
-
-        const prog = Math.min(1, Math.max(0, (Date.now() - m.startTime) / (m.endTime - m.startTime)));
-        const mx = x1 + (x2 - x1) * prog, my = y1 + (y2 - y1) * prog;
-        if (colsImg.complete) {
-          const cw = colsImg.width / 2, ch = colsImg.height / 2;
-          const cCol = m.type === 'gather' ? 1 : 0;
-          ctx.save();
-          ctx.globalCompositeOperation = 'screen';
-          ctx.drawImage(colsImg, cCol * cw, 0, cw, ch, mx - 18, my - 18, 36, 36);
-          ctx.restore();
+        if (e.status && wmState.zoom >= 0.7) {
+          ctx.font = 'bold ' + Math.round(10 * wmState.zoom) + 'px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = e.status.indexOf('odnawiania') !== -1 ? '#ff4d42' : '#ffffff';
+          ctx.strokeStyle = '#000';
+          ctx.lineWidth = 2.5;
+          ctx.strokeText(e.status, ex, ey + objSize * 0.32);
+          ctx.fillText(e.status, ex, ey + objSize * 0.32);
         }
-      });
 
-      mapAnimId = requestAnimationFrame(draw);
-    }
-    draw();
-  };
-})();
-</script>
-<script>
-(function(){
-  if (!G.zeroInit) {
-    G.builtPlots = [];
-    Object.keys(G.bldgs).forEach(k => { G.bldgs[k] = 0; });
-    G.zeroInit = true;
-    saveGame(false);
-  }
+        var labelText = (e.tag ? e.tag : '') + e.name;
+        var fontSize = Math.max(9, Math.round(11 * wmState.zoom));
+        ctx.font = 'bold ' + fontSize + 'px sans-serif';
+        var txtW = ctx.measureText(labelText).width;
+        var badgeW = txtW + 26 * wmState.zoom;
+        var badgeH = 18 * wmState.zoom;
+        var bx = ex - badgeW / 2;
+        var by = ey + objSize * 0.38;
 
-  const origOpenBldg = openBldgModal;
-  openBldgModal = function(id) {
-    if (!G.builtPlots.includes(id)) {
-      const b = BUILDINGS_DB.find(x => x.id === id);
-      const needTc = id !== 'tc' && (!G.builtPlots.includes('tc') || G.bldgs.tc < 1);
-      const c = getBldgCost(id, 1);
-      const ok = !needTc && G.res.food >= c.food && G.res.wood >= c.wood && G.res.stone >= c.stone && G.res.iron >= c.iron;
+        ctx.fillStyle = e.isMe ? 'rgba(22, 68, 115, 0.9)' : 'rgba(24, 20, 16, 0.85)';
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(bx, by, badgeW, badgeH, 5 * wmState.zoom);
+        } else {
+          ctx.rect(bx, by, badgeW, badgeH);
+        }
+        ctx.fill();
+        ctx.strokeStyle = e.isMe ? '#63b8ff' : '#9c7c4c';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
 
-      openModal(`🏗️ Pusta Parcela: ${b.name}`, `
-        <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
-          ${spriteHtml(IMG.bldgSheet, b.col, b.row, 5, 5, 52, true)}
-          <div style="font-size:11px; color:#b89f80;">${b.desc}</div>
-        </div>
-        ${needTc ? '<div style="color:#e74c3c; font-size:11px; font-weight:bold; margin-bottom:6px;">❌ Najpierw wybuduj Cytadelę (Ratusz) na głównym wzgórzu!</div>' : ''}
-        <div class="card" style="background:#1c130c; font-size:11px;">
-          <b>Koszt budowy (Poz. 1):</b><br>
-          🌴 ${fmtNum(c.food)} | 🪵 ${fmtNum(c.wood)} | 🧱 ${fmtNum(c.stone)} | ⛏️ ${fmtNum(c.iron)}
-        </div>
-        <button class="btn btn-green" style="width:100%; font-size:12px;" ${!ok?'disabled':''} onclick="constructNewBuilding('${id}')">🔨 WYBUDUJ OD ZERA</button>
-      `);
-      return;
-    }
-    origOpenBldg(id);
-  };
+        var rShield = 9.5 * wmState.zoom;
+        ctx.fillStyle = '#5c4124';
+        ctx.beginPath();
+        ctx.arc(bx + 4 * wmState.zoom, by + badgeH / 2, rShield, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#f5c451';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
 
-  renderCity();
-})();
-</script>
-<style>
-.sp-ico { mix-blend-mode: screen !important; filter: contrast(1.3) brightness(1.15) !important; background: transparent !important; border: none !important; }
-#view-city { padding: 0 !important; position: relative !important; height: calc(100vh - 142px) !important; overflow: auto !important; }
-#view-map { height: calc(100vh - 142px) !important; min-height: 440px !important; }
-.city-canvas { position: relative; width: 760px; height: 680px; background: url('9924.jpg') center/cover no-repeat; margin: 0 auto; }
-.city-plot { position: absolute; transform: translate(-50%, -50%); text-align: center; cursor: pointer; z-index: 5; }
-.plot-tag { background: rgba(18,12,8,0.88); border: 1px solid #c8963e; color: #ffd700; font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; white-space: nowrap; margin-top: -3px; }
-</style>
-<script>
-(function(){
-  Object.assign(IMG, {
-    iconApk:'9937.jpg', splash:'9936.jpg', resSheet:'9940.jpg', worldMap:'9923.jpg',
-    cityBase:'9924.jpg', bldgSheet:'9927.jpg', mapObjs:'9928.jpg', marchCols:'9935.jpg',
-    units:'9929.jpg', heroesSSR:'9925.jpg', heroesSR:'9926.jpg', conqPrev:'9527.jpg',
-    conqArena:'9930.jpg', banners:'9938.jpg', bagItems:'9931.jpg', recAcad:'9932.jpg',
-    tavernBg:'9933.jpg', allyBg:'9939.jpg', golemBg:'9934.jpg', intelBg:'9941.jpg', intelObjs:'9942.jpg'
-  });
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = 'bold ' + Math.max(8, Math.round(9.5 * wmState.zoom)) + 'px sans-serif';
+        ctx.fillText(String(e.lvl), bx + 4 * wmState.zoom, by + badgeH / 2);
 
-  if (!G.zeroInit) {
-    G.builtPlots = [];
-    Object.keys(G.bldgs).forEach(k => { G.bldgs[k] = 0; });
-    G.zeroInit = true;
-    saveGame(false);
-  }
-
-  const COORDS = {
-    tc:[380,145,74], wall:[380,545,68], embassy:[255,215,50], command:[505,215,50],
-    barracks:[210,320,52], stable:[550,320,52], range:[230,435,52], academy:[515,435,52],
-    infirmary:[325,380,48], storehouse:[440,380,48], watchtower:[155,220,48], tavern:[605,220,48],
-    food1:[95,380,42], food2:[95,465,42], food3:[155,535,42], food4:[235,585,42],
-    wood1:[665,380,42], wood2:[665,465,42], wood3:[605,535,42],
-    stone1:[525,585,42], stone2:[455,620,42], stone3:[305,620,42],
-    iron1:[130,305,40], iron2:[630,305,40], iron3:[380,275,44]
-  };
-
-  window.constructNewBuilding = function(id) {
-    const c = getBldgCost(id, 1);
-    if (G.res.food < c.food || G.res.wood < c.wood || G.res.stone < c.stone || G.res.iron < c.iron) return;
-    G.res.food -= c.food; G.res.wood -= c.wood; G.res.stone -= c.stone; G.res.iron -= c.iron;
-    G.builtPlots.push(id); G.bldgs[id] = 1; saveGame(false); closeModal(); renderCity();
-  };
-
-  const origOpen = openBldgModal;
-  openBldgModal = function(id) {
-    if (!G.builtPlots.includes(id)) {
-      const b = BUILDINGS_DB.find(x => x.id === id);
-      const needTc = id !== 'tc' && (!G.builtPlots.includes('tc') || G.bldgs.tc < 1);
-      const c = getBldgCost(id, 1);
-      const ok = !needTc && G.res.food >= c.food && G.res.wood >= c.wood && G.res.stone >= c.stone && G.res.iron >= c.iron;
-      openModal(`🏗️ Pusta Parcela: ${b.name}`, `
-        <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
-          ${spriteHtml(IMG.bldgSheet, b.col, b.row, 5, 5, 52, true)}
-          <div style="font-size:11px; color:#b89f80;">${b.desc}</div>
-        </div>
-        ${needTc ? '<div style="color:#e74c3c; font-size:11px; font-weight:bold; margin-bottom:6px;">❌ Najpierw wybuduj Cytadelę (Ratusz)!</div>' : ''}
-        <div class="card" style="background:#1c130c; font-size:11px;">Koszt: 🌴${fmtNum(c.food)} | 🪵${fmtNum(c.wood)} | 🧱${fmtNum(c.stone)} | ⛏️${fmtNum(c.iron)}</div>
-        <button class="btn btn-green" style="width:100%;" ${!ok?'disabled':''} onclick="constructNewBuilding('${id}')">🔨 WYBUDUJ OD ZERA</button>
-      `);
-      return;
-    }
-    origOpen(id);
-  };
-
-  renderCity = function() {
-    const el = document.getElementById('view-city');
-    const plots = BUILDINGS_DB.map(b => {
-      const [x, y, sz] = COORDS[b.id] ||;
-      if (!G.builtPlots.includes(b.id)) {
-        return `<div class="city-plot" style="left:${x}px; top:${y}px;" onclick="openBldgModal('${b.id}')">
-          <div style="width:40px; height:40px; border-radius:50%; background:rgba(20,14,9,0.8); border:2px dashed #ffd700; display:flex; align-items:center; justify-content:center; color:#ffd700; font-size:20px; font-weight:bold; margin:0 auto;">+</div>
-          <div class="plot-tag" style="color:#58d68d;">${b.name.split(' ')[0]}</div>
-        </div>`;
+        ctx.fillStyle = e.isMe ? '#9be0ff' : '#fff7e2';
+        ctx.textAlign = 'left';
+        ctx.font = 'bold ' + fontSize + 'px sans-serif';
+        ctx.fillText(labelText, bx + 17 * wmState.zoom, by + badgeH / 2);
       }
-      return `<div class="city-plot" style="left:${x}px; top:${y}px;" onclick="openBldgModal('${b.id}')">
-        ${spriteHtml(IMG.bldgSheet, b.col, b.row, 5, 5, sz, true)}
-        <div class="plot-tag">${b.name.split(' ')[0]} <span style="color:#fff;">Poz.${G.bldgs[b.id]}</span></div>
-      </div>`;
-    }).join('');
-    el.innerHTML = `<div class="city-canvas" style="background-image:url('${IMG.cityBase}')">${plots}</div>`;
-    if (!el.dataset.centered) { el.scrollLeft = 190; el.dataset.centered = '1'; }
+
+      var coordEl = document.getElementById('lr-coord-txt');
+      if (coordEl) {
+        coordEl.textContent = 'X:' + Math.round(wmState.camX) + ' Y:' + Math.round(wmState.camY);
+      }
+      var distEl = document.getElementById('lr-home-dist');
+      if (distEl) {
+        var km = Math.round(Math.hypot(wmState.camX - 427, wmState.camY - 735));
+        distEl.textContent = km + 'km';
+      }
+
+      requestAnimationFrame(drawFrame);
+    }
+    requestAnimationFrame(drawFrame);
+  }
+
+  function findMainContentContainer() {
+    var candidates = [
+      document.getElementById('view-container'),
+      document.getElementById('main-view'),
+      document.getElementById('game-view'),
+      document.getElementById('screen-body'),
+      document.querySelector('.view-area'),
+      document.querySelector('#app > div:nth-child(2)')
+    ];
+    for (var i = 0; i < candidates.length; i++) {
+      if (candidates[i]) return candidates[i];
+    }
+    var allDivs = document.querySelectorAll('body > div, #app > div');
+    for (var j = 0; j < allDivs.length; j++) {
+      var r = allDivs[j].getBoundingClientRect();
+      if (r.height > 320 && r.top >= 40 && r.bottom <= window.innerHeight - 40) {
+        return allDivs[j];
+      }
+    }
+    return null;
+  }
+
+  var origSwitchView = typeof window.switchView === 'function' ? window.switchView : null;
+  window.switchView = function(viewName) {
+    if (origSwitchView) {
+      try { origSwitchView.apply(this, arguments); } catch (e) {}
+    }
+    var target = findMainContentContainer();
+    if (!target) return;
+    if (viewName === 'heroes' || viewName === 'hero') {
+      renderLrHeroes(target);
+    } else if (viewName === 'bag' || viewName === 'inventory' || viewName === 'plecak') {
+      renderLrBag(target);
+    } else if (viewName === 'world' || viewName === 'map' || viewName === 'swiat') {
+      renderLrWorld(target);
+    }
   };
 
-  renderCity();
+  document.addEventListener('click', function(e) {
+    var el = e.target;
+    while (el && el !== document.body) {
+      var txt = (el.textContent || '').trim();
+      if (txt === 'Bohaterowie' || txt === 'Bohater') {
+        setTimeout(function() { renderLrHeroes(findMainContentContainer()); }, 10);
+        return;
+      }
+      if (txt === 'Plecak') {
+        setTimeout(function() { renderLrBag(findMainContentContainer()); }, 10);
+        return;
+      }
+      if (txt === 'Świat' || txt === 'Mapa') {
+        setTimeout(function() { renderLrWorld(findMainContentContainer()); }, 10);
+        return;
+      }
+      el = el.parentElement;
+    }
+  }, true);
+
 })();
 </script>
 </body>
 </html>
- <style>
-  #top-bar,#top-bar *{color:#f3e7d0!important}
-  #top-bar{background:linear-gradient(#5c4736,#3d2f23)!important;border-bottom:2px solid #8c7051!important}
-  #bottom-nav{background:linear-gradient(#5a4635,#382b20)!important;border-top:2px solid #f3c65f!important;grid-template-columns:repeat(6,1fr)!important}
-  #bottom-nav .nav-btn{color:#f3e7d0!important;font-weight:700!important}
-  #bottom-nav .nav-btn.active{background:radial-gradient(circle,rgba(243,198,95,.35),transparent)!important;color:#f3c65f!important}
-  #chat-bar{background:rgba(28,21,16,.92)!important;border-top:1px solid #8c7051!important}
-  #modal-win{background:linear-gradient(#f3ead8,#e3d5bc)!important;color:#3b2e23!important;border:2px solid #8c7051!important}
-  .card{background:#fff8eb!important;border:1.5px solid #b89b72!important;color:#3b2e23!important}
-  #view-city{padding:0!important;overflow:auto!important;position:relative!important}
-  #pf-city-canvas{position:relative;width:1200px;height:900px;background-size:100% 100%}
-  .pf-plot{position:absolute;transform:translate(-50%,-50%);text-align:center;cursor:pointer;z-index:5}
-  .pf-plus{width:42px;height:42px;border-radius:50%;background:rgba(43,138,158,.92);border:2px dashed #f3c65f;color:#fff;font-size:22px;font-weight:700;display:grid;place-items:center;margin:0 auto;box-shadow:0 0 12px rgba(243,198,95,.85)}
-  .pf-bimg{width:96px;height:96px;background-size:500% 500%;background-repeat:no-repeat;margin:0 auto;filter:drop-shadow(0 5px 5px rgba(0,0,0,.6))}
-  .pf-lbl{background:rgba(36,27,19,.92);border:1px solid #f3c65f;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;color:#fff;white-space:nowrap;display:inline-block;margin-top:-6px}
-  #pf-drawer{position:fixed;top:96px;left:0;width:225px;background:rgba(43,34,26,.95);border:1px solid #7a6248;border-left:none;border-radius:0 10px 10px 0;z-index:85;transform:translateX(-100%);transition:.25s;font-size:11px;color:#fff}
-  #pf-drawer.open{transform:translateX(0)}
-  #pf-dbtn{position:absolute;right:-22px;top:35%;width:22px;height:48px;background:#4e3d2f;border:1px solid #7a6248;border-left:none;border-radius:0 8px 8px 0;color:#f3c65f;display:grid;place-items:center;font-weight:700;cursor:pointer}
-  .pfd-sec{background:#463729;padding:4px 8px;font-weight:700;color:#f3c65f}
-  .pfd-row{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.08)}
-</style>
-<div id="pf-drawer"><div id="pf-dbtn" onclick="this.parentElement.classList.toggle('open');this.textContent=this.parentElement.classList.contains('open')?'◀':'▶'">▶</div><div class="pfd-sec">🔨 Budowa</div><div id="pfd-b" class="pfd-row">Wolne</div><div class="pfd-sec">🛡️ Szkolenie</div><div id="pfd-t" class="pfd-row">Brak</div><div class="pfd-sec">📘 Badania</div><div id="pfd-r" class="pfd-row">Brak</div><div class="pfd-sec">🚩 Przemarsze</div><div id="pfd-m" class="pfd-row">0 aktywnych</div></div>
-<script>
-(function(){
-  IMG.bldgSheet='./image_832d1005.jpg';
-  IMG.mapObjs='./image_c574c4b.jpg';
-  IMG.worldMap='./image_92c05d59.jpg';
-  var PCT={
-    tc:[29.2,19.5], wall:[61.2,89.0],
-    embassy:[47.5,24.5], command:[60.5,24.5], barracks:[54.0,32.5], stable:[67.5,32.5],
-    range:[18.5,42.5], academy:[10.5,49.5], infirmary:[24.5,49.5], store:[16.5,58.5],
-    tavern:[27.5,61.5], watchtower:[78.5,46.5],
-    food1:[32.5,70.5], food2:[41.5,73.5], food3:[26.5,79.5], food4:[51.5,74.5],
-    wood1:[36.5,82.5], wood2:[47.5,83.5],
-    stone1:[69.5,53.5], stone2:[82.5,53.5], stone3:[73.5,63.5], stone4:[86.5,63.5],
-    iron1:[34.5,89.5], iron2:[46.5,89.5], iron3:[78.5,74.5]
-  };
-  function stripBlackToPng(src,cb){
-    var im=new Image();im.crossOrigin='anonymous';
-    im.onload=function(){
-      var c=document.createElement('canvas');c.width=im.width;c.height=im.height;
-      var x=c.getContext('2d');x.drawImage(im,0,0);
-      var d=x.getImageData(0,0,c.width,c.height),p=d.data;
-      for(var i=0;i<p.length;i+=4){
-        var br=Math.max(p[i],p[i+1],p[i+2]);
-        if(br<32)p[i+3]=0;
-        else if(br<52)p[i+3]=Math.round((br-32)/20*255);
-      }
-      x.putImageData(d,0,0);cb(c.toDataURL('image/png'));
-    };
-    im.src=src;
-  }
-  stripBlackToPng('./image_832d1005.jpg',function(u){IMG.bldgSheet=u;renderCity();});
-  stripBlackToPng('./image_c574c4b.jpg',function(u){IMG.mapObjs=u;});
-  var nav=document.getElementById('bottom-nav');
-  if(nav){nav.innerHTML='<div class="nav-btn" onclick="switchView(\'conquest\',this)"><span>⚔️</span>Podbój</div><div class="nav-btn" onclick="switchView(\'heroes\',this)"><span>🦸</span>Bohaterowie</div><div class="nav-btn" onclick="switchView(\'bag\',this)"><span>🎒</span>Plecak</div><div class="nav-btn" onclick="openBldgModal(\'tavern\')"><span>⚖️</span>Sklep</div><div class="nav-btn" onclick="switchView(\'alliance\',this)"><span>🛡️</span>Sojusz</div><div class="nav-btn active" onclick="var m=this.dataset.m!==\'w\';this.dataset.m=m?\'w\':\'c\';this.innerHTML=m?\'<span>🏰</span>Miasto\':\'<span>🗺️</span>Świat\';switchView(m?\'map\':\'city\',this)"><span>🗺️</span>Świat</div>';}
-  var origDef=createDefaultState, origModal=openBldgModal;
-  window.createDefaultState=function(){var s=origDef();BUILDINGS_DB.forEach(function(b){s.bldgs[b.id]=0;});return s;};
-  window.buildLevelOne=function(id){
-    if(id!=='tc'&&(G.bldgs.tc||0)<1)return alert('Najpierw wybuduj Cytadelę na górnym tarasie!');
-    if(G.buildQueue)return alert('Kolejka budowy jest już zajęta!');
-    var cost=getBldgCost(id,1);
-    if(G.res.food<cost.food||G.res.wood<cost.wood)return alert('Za mało surowców!');
-    G.res.food-=cost.food;G.res.wood-=cost.wood;G.res.stone-=cost.stone;G.res.iron-=cost.iron;
-    G.buildQueue={id:id,targetLvl:1,endTime:Date.now()+10000,totalTime:10};
-    closeModal();updateTopBar();renderCity();
-  };
-  window.openBldgModal=function(id){
-    if((G.bldgs[id]||0)>0)return origModal(id);
-    var b=BUILDINGS_DB.find(function(x){return x.id===id;}),c=getBldgCost(id,1);
-    openModal(b.name+' (Nowy budynek)','<p style="margin-bottom:10px">'+b.desc+'</p><div class="card"><b>Koszt budowy (Poz. 1):</b><br>🌾 '+fmtNum(c.food)+' &nbsp; 🪵 '+fmtNum(c.wood)+' &nbsp; 🪨 '+fmtNum(c.stone)+'</div><button class="btn btn-green" style="width:100%;padding:10px;font-size:14px" onclick="buildLevelOne(\''+id+'\')">🔨 Wybuduj na tej parceli</button>');
-  };
-  window.finishBuildNow=function(){if(!G.buildQueue)return;G.bldgs[G.buildQueue.id]=G.buildQueue.targetLvl;G.buildQueue=null;updateTopBar();renderCity();};
-  window.renderCity=function(){
-    var el=document.getElementById('view-city'),now=Date.now();
-    el.innerHTML='<div id="pf-city-canvas" style="background-image:url(\''+IMG.cityBase+'\')">'+BUILDINGS_DB.map(function(b){
-      var lv=G.bldgs[b.id]||0,xy=PCT[b.id]||[50,50],xp=xy[0],yp=xy[1];
-      if(G.buildQueue&&G.buildQueue.id===b.id){
-        var rem=Math.max(0,(G.buildQueue.endTime-now)/1000);
-        return '<div class="pf-plot" style="left:'+xp+'%;top:'+yp+'%" onclick="finishBuildNow()"><div class="pf-plus" style="background:#d97706;font-size:16px">🔨</div><div class="pf-lbl" style="border-color:#4ade80">Budowa '+fmtTime(rem)+' <b style="color:#4ade80">[Darmowe ✓]</b></div></div>';
-      }
-      return lv===0
-        ?'<div class="pf-plot" style="left:'+xp+'%;top:'+yp+'%" onclick="openBldgModal(\''+b.id+'\')"><div class="pf-plus">+</div><div class="pf-lbl">'+b.name+'</div></div>'
-        :'<div class="pf-plot" style="left:'+xp+'%;top:'+yp+'%" onclick="openBldgModal(\''+b.id+'\')"><div class="pf-bimg" style="background-image:url(\''+IMG.bldgSheet+'\');background-position:'+(b.col*25)+'% '+(b.row*25)+'%"></div><div class="pf-lbl"><b style="color:#f3c65f">'+lv+'</b> '+b.name+'</div></div>';
-    }).join('')+'</div>';
-  };
-  setInterval(function(){var now=Date.now();if(G.buildQueue&&document.getElementById('view-city').classList.contains('active'))renderCity();document.getElementById('pfd-b').textContent=G.buildQueue?G.buildQueue.id+' ('+fmtTime((G.buildQueue.endTime-now)/1000)+')':'Wolne miejsce';},1000);
-  renderCity();
-})();
-</script>
-</body>
-</html>
+
