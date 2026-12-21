@@ -115,32 +115,24 @@ var IMG = {
   objs: './image_c574c4b.jpg'
 };
 var BLDGS = [
-  {id:'tc',name:'Cytadela',c:0,r:0,cost:500,desc:'Główna twierdza osady. Odblokowuje kolejne budynki.'},
-  {id:'wall',name:'Mur Pustynny',c:1,r:0,cost:350,desc:'Chroni mury miasta przed najazdami.'},
-  {id:'embassy',name:'Ambasada',c:2,r:0,cost:300,desc:'Umożliwia pomoc sojuszników i posiłki.'},
-  {id:'command',name:'Centrum Dowodzenia',c:3,r:0,cost:320,desc:'Zwiększa limit oddziałów w marszu.'},
+  {id:'tc',name:'Cytadela',c:0,r:0,cost:500,desc:'Główna twierdza osady. Odblokowuje kolejne budynki i podnosi ich maksymalny poziom.'},
+  {id:'wall',name:'Mur Pustynny',c:1,r:0,cost:350,desc:'Chroni mury miasta przed najazdami wroga.'},
+  {id:'embassy',name:'Ambasada',c:2,r:0,cost:300,desc:'Umożliwia pomoc sojuszników przy budowie oraz przyjmowanie posiłków.'},
+  {id:'command',name:'Centrum Dowodzenia',c:3,r:0,cost:320,desc:'Zwiększa limit oddziałów wysyłanych w jednym przemarszu.'},
   {id:'barracks',name:'Koszary Piechoty',c:4,r:0,cost:280,desc:'Szkoli ciężką piechotę z tarczami.'},
   {id:'stable',name:'Stajnie Lansjerów',c:0,r:1,cost:280,desc:'Szkoli szybką jazdę i lansjerów.'},
   {id:'range',name:'Strzelnica Łuczników',c:1,r:1,cost:280,desc:'Szkoli strzelców dalekiego zasięgu.'},
-  {id:'academy',name:'Akademia Badań',c:2,r:1,cost:350,desc:'Opracowuje technologie rozwoju i walki.'},
+  {id:'academy',name:'Akademia Badań',c:2,r:1,cost:350,desc:'Opracowuje technologie rozwoju, gospodarki i walki.'},
   {id:'infirmary',name:'Ambulatorium',c:3,r:1,cost:250,desc:'Leczy rannych żołnierzy po bitwach.'},
-  {id:'store',name:'Spichlerz',c:4,r:1,cost:220,desc:'Chroni surowce przed grabieżą.'},
-  {id:'watchtower',name:'Strażnica',c:0,r:2,cost:260,desc:'Ostrzega przed wrogimi marszami.'},
-  {id:'tavern',name:'Karawanseraj',c:1,r:2,cost:300,desc:'Rekrutacja bohaterów i handel.'},
-  {id:'food1',name:'Oaza Daktyli I',c:2,r:2,cost:120,desc:'Produkuje Zboże co godzinę.'},
-  {id:'food2',name:'Oaza Daktyli II',c:3,r:2,cost:140,desc:'Produkuje Zboże co godzinę.'},
-  {id:'food3',name:'Oaza Daktyli III',c:4,r:2,cost:160,desc:'Produkuje Zboże co godzinę.'},
-  {id:'food4',name:'Oaza Daktyli IV',c:0,r:3,cost:180,desc:'Produkuje Zboże co godzinę.'},
-  {id:'wood1',name:'Tartak I',c:1,r:3,cost:120,desc:'Produkuje Drewno co godzinę.'},
-  {id:'wood2',name:'Tartak II',c:2,r:3,cost:150,desc:'Produkuje Drewno co godzinę.'},
-  {id:'stone1',name:'Kamieniołom I',c:3,r:3,cost:160,desc:'Wydobywa Kamień co godzinę.'},
-  {id:'stone2',name:'Kamieniołom II',c:4,r:3,cost:180,desc:'Wydobywa Kamień co godzinę.'},
-  {id:'stone3',name:'Kamieniołom III',c:0,r:4,cost:200,desc:'Wydobywa Kamień co godzinę.'},
-  {id:'stone4',name:'Kamieniołom IV',c:1,r:4,cost:220,desc:'Wydobywa Kamień co godzinę.'},
-  {id:'iron1',name:'Kopalnia Żelaza I',c:2,r:4,cost:200,desc:'Wydobywa Żelazo co godzinę.'},
-  {id:'iron2',name:'Kopalnia Żelaza II',c:3,r:4,cost:220,desc:'Wydobywa Żelazo co godzinę.'},
-  {id:'iron3',name:'Kopalnia Żelaza III',c:4,r:4,cost:240,desc:'Wydobywa Żelazo co godzinę.'}
+  {id:'store',name:'Spichlerz',c:4,r:1,cost:220,desc:'Chroni zgromadzone surowce przed grabieżą.'},
+  {id:'watchtower',name:'Strażnica',c:0,r:2,cost:260,desc:'Ostrzega przed wrogimi marszami i wykrywa skład armii przeciwnika.'},
+  {id:'tavern',name:'Karawanseraj',c:1,r:2,cost:300,desc:'Miejsce rekrutacji bohaterów oraz handlu z wędrownymi kupcami.'},
+  {id:'food1',name:'Oaza Daktyli',c:2,r:2,cost:150,desc:'Produkuje Zboże co godzinę. Ulepszaj, aby zwiększyć wydobycie.'},
+  {id:'wood1',name:'Tartak',c:1,r:3,cost:150,desc:'Produkuje Drewno co godzinę. Ulepszaj, aby zwiększyć wydobycie.'},
+  {id:'stone1',name:'Kamieniołom',c:3,r:3,cost:180,desc:'Wydobywa Kamień co godzinę. Ulepszaj, aby zwiększyć wydobycie.'},
+  {id:'iron1',name:'Kopalnia Żelaza',c:2,r:4,cost:200,desc:'Wydobywa Żelazo co godzinę. Ulepszaj, aby zwiększyć wydobycie.'}
 ];
+
 var savedPct = JSON.parse(localStorage.getItem('pf_pct_v2') || 'null');
 var PCT = savedPct || {
   tc:[29.2,19.5],wall:[61.2,89.0],embassy:[47.5,24.5],command:[60.5,24.5],barracks:[54.0,32.5],
