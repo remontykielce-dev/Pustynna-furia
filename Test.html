@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  .tartak-animacja {
+    width: 300px;
+    height: 300px;
+    /* Zmień NAZWA-REPOZYTORIUM na nazwę Twojego folderu na GitHubie */
+    background-image: url('https://githubusercontent.com');
+    background-size: 200% 200%;
+    animation: praca-tartaku 0.8s steps(1) infinite;
+    border: 2px dashed #999;
+  }
+
+  @keyframes praca-tartaku {
+    0%   { background-position: 0% 0%; }
+    25%  { background-position: 100% 0%; }
+    50%  { background-position: 0% 100%; }
+    75%  { background-position: 100% 100%; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="tartak-animacja"></div>
+
+</body>
+</html>
