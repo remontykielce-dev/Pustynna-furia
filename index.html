@@ -1207,6 +1207,34 @@
 </script>
 </body>
 </html>
+  var galBtn = document.createElement('div');
+  galBtn.className = 'pf-res-pill';
+  galBtn.style.cursor = 'pointer';
+  galBtn.style.background = '#8c4a19';
+  galBtn.textContent = '🖼️ Pliki';
+  galBtn.onclick = function() {
+    var files = [
+      'image_24b389c6.jpg', 'image_3c11bea9.jpg', 'image_4ee6889e.jpg', 'image_540e2276.jpg',
+      'image_5e382db2.jpg', 'image_5f5707b4.jpg', 'image_6f2b8a4a.jpg', 'image_70a7940c.jpg',
+      'image_70de4132.jpg', 'image_832d1005.jpg', 'image_850becc4.jpg', 'image_90e1de76.jpg',
+      'image_92c05d59.jpg', 'image_c031bcf.jpg', 'image_c574c4b.jpg', 'image_cad9e0fc.jpg',
+      'image_cbb7cec6.jpg', 'image_cbcd9c06.jpg', 'image_dc2d9e2.jpg', 'image_f1f381fb.jpg'
+    ];
+    var h = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:65vh;overflow-y:auto;">';
+    for (var i = 0; i < files.length; i++) {
+      h += '<div style="background:#fff;padding:4px;border-radius:6px;text-align:center;border:1px solid #8c6b43;">' +
+           '<img src="./' + files[i] + '" style="width:100%;height:85px;object-fit:cover;border-radius:4px;">' +
+           '<div style="font-size:10px;font-weight:800;margin-top:2px;color:#000;">' + files[i] + '</div></div>';
+    }
+    h += '</div>';
+    showLrModal('Twoje pliki w repozytorium', h);
+  };
+  var tb = document.getElementById('pf-topbar');
+  if (tb) tb.appendChild(galBtn);
+})();
+</script>
+</body>
+</html>
 
 
 
