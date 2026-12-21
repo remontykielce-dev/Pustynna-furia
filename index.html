@@ -242,7 +242,7 @@ function renderCity(){
   var el = document.getElementById('city-map'), now = Date.now();
   el.style.backgroundImage = 'url(\'' + IMG.city + '\')';
   el.innerHTML = BLDGS.map(function(b){
-    var lv = G.bldgs[b.id] || 0, xy = PCT[b.id] ||;
+        var lv = G.bldgs[b.id] || 0, xy = PCT[b.id] ? PCT[b.id] : {0:50, 1:50};
     if(G.buildQ && G.buildQ.id === b.id){
       var rem = Math.max(0, (G.buildQ.end - now) / 1000);
       return '<div class="plot" style="left:' + xy[0] + '%;top:' + xy[1] + '%" onclick="finishBuildNow()"><div class="plus" style="background:#d97706;font-size:16px">🔨</div><div class="lbl" style="border-color:#4ade80">' + fmtT(rem) + ' <b style="color:#4ade80">[Darmowe ✓]</b></div></div>';
