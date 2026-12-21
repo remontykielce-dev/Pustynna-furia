@@ -540,6 +540,72 @@ setInterval(function(){
   }).join('');
 }, 1000);
 
+var ALL_IMGS = [
+  './image_24b389c6.jpg','./image_3c11bea9.jpg','./image_4ee6889e.jpg','./image_540e2276.jpg',
+  './image_5e382db2.jpg','./image_5f5707b4.jpg','./image_6f2b8a4a.jpg','./image_70a7940c.jpg',
+  './image_70de4132.jpg','./image_832d1005.jpg','./image_850becc4.jpg','./image_90e1de76.jpg',
+  './image_92c05d59.jpg','./image_c031bcf.jpg','./image_c574c4b.jpg','./image_cad9e0fc.jpg',
+  './image_cbb7cec6.jpg','./image_cbcd9c06.jpg','./image_dc2d9e2.jpg','./image_f1f381fb.jpg'
+];
+var SHEETS = JSON.parse(localStorage.getItem('pf_sheets_v1') || '{}');
+if(SHEETS.city) IMG.city = SHEETS.city;
+if(SHEETS.world){ IMG.world = SHEETS.world; wBg.src = SHEETS.world; }
+document.getElementById('r-tools').insertAdjacentHTML('afterbegin', '<button class="tbtn" onclick="openSheetPicker()" title="Przypisz grafiki">🖼️</button>');
+
+window.openSheetPicker = function(){
+  var m = document.getElementById('modal'), b = document.getElementById('m-body'), t = document.getElementById('m-title');
+  m.style.display = 'flex';
+  t.textContent = '🖼️ Podłącz swoje grafiki (wycina czarne tło)';
+  b.innerHTML = '<div class="grid">' + ALL_IMGS.map(function(src){
+    return '<div class="box" style="padding:4px">' +
+      '<img src="' + src + '" style="width:100%;height:62px;object-fit:contain;background:#1c1510;border-radius:4px">' +
+      '<button class="btn" style="padding:3px;font-size:10px;margin-top:3px" onclick="bindSheet(\'city\',\'' + src + '\')">🏰 Mapa Osady</button>' +
+      '<button class="btn" style="padding:3px;font-size:10px;margin-top:3px" onclick="bindSheet(\'world\',\'' + src + '\')">🗺️ Mapa Świata</button>' +
+      '<button class="btn" style="padding:3px;font-size:10px;margin-top:3px" onclick="bindSheet(\'heroes\',\'' + src + '\')">🦸 Bohaterowie</button>' +
+      '<button class="btn" style="padding:3px;font-size:10px;margin-top:3px" onclick="bindSheet(\'items\',\'' + src + '\')">🎒 Ikony Plecaka</button>' +
+      '<button class="btn" style="padding:3px;font-size:10px;margin-top:3px" onclick="bindSheet(\'conq\',\'' + src + '\')">⚔️ Tło Podboju</button>' +
+    '</div>';
+  }).join('') + '</div>';
+};
+
+window.bindSheet = function(slot, src){
+  if(slot === 'city' || slot === 'world' || slot === 'conq'){
+    SHEETS[slot] = src;
+    localStorage.setItem('pf_sheets_v1', JSON.stringify(SHEETS));
+    if(slot === 'city'){ IMG.city = src; renderCity(); }
+    if(slot === 'world'){ IMG.world = src; wBg.src = src; }
+    alert('Przypisano grafikę!');
+  } else {
+    stripBlack(src, function(cleanPng){
+      SHEETS[slot] = cleanPng;
+      localStorage.setItem('pf_sheets_v1', JSON.stringify(SHEETS));
+      alert('Wycięto czarne tło i przypisano arkusz!');
+    });
+  }
+};
+
+var origOpenTab = openTab;
+window.openTab = function(tab, btn){
+  origOpenTab(tab, btn);
+  var b = document.getElementById('m-body');
+  if(tab === 'heroes' && SHEETS.heroes){
+    b.querySelectorAll('.grid .box').forEach(function(card, idx){
+      var col = idx % 4, row = Math.floor(idx / 4);
+      card.insertAdjacentHTML('afterbegin', '<div style="width:74px;height:74px;margin:0 auto 4px;background-image:url(\'' + SHEETS.heroes + '\');background-size:400% 300%;background-position:' + (col*33.33) + '% ' + (row*50) + '%"></div>');
+    });
+  }
+  if(tab === 'bag' && SHEETS.items){
+    b.querySelectorAll('.grid .box').forEach(function(card, idx){
+      var col = idx % 4, row = Math.floor(idx / 4);
+      card.insertAdjacentHTML('afterbegin', '<div style="width:56px;height:56px;margin:0 auto 4px;background-image:url(\'' + SHEETS.items + '\');background-size:400% 400%;background-position:' + (col*33.33) + '% ' + (row*33.33) + '%"></div>');
+    });
+  }
+  if(tab === 'conquest' && SHEETS.conq){
+    var box = b.querySelector('.box');
+    if(box) box.style.background = 'linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.7)),url(\'' + SHEETS.conq + '\') center/cover';
+  }
+};
+
 stripBlack('./image_832d1005.jpg', function(u){ IMG.bldg = u; renderCity(); });
 stripBlack('./image_c574c4b.jpg', function(u){ wObjImg.src = u; });
 
@@ -553,5 +619,3 @@ drawWorld();
 </script>
 </body>
 </html>
-
-
