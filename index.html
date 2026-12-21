@@ -374,13 +374,14 @@
       if (e.target === wrap || e.target.id === 'lr-modal-x') wrap.remove();
     };
   }
-  var citySheetCache = null;
-  var cityPlotCoords = [, [34, 34], [66, 34], [24, 44], [76, 44],
-, [60, 46], [18, 56], [33, 56], [50, 56],
-, [82, 56], [25, 68], [42, 68], [58, 68],
-, [16, 78], [32, 79], [50, 79], [68, 79],
-, [28, 88], [44, 89], [58, 89], [74, 88]
+    var cityPlotCoords = [
+    new Array(50, 22), new Array(34, 34), new Array(66, 34), new Array(24, 44), new Array(76, 44),
+    new Array(40, 46), new Array(60, 46), new Array(18, 56), new Array(33, 56), new Array(50, 56),
+    new Array(67, 56), new Array(82, 56), new Array(25, 68), new Array(42, 68), new Array(58, 68),
+    new Array(75, 68), new Array(16, 78), new Array(32, 79), new Array(50, 79), new Array(68, 79),
+    new Array(84, 78), new Array(28, 88), new Array(44, 89), new Array(58, 89), new Array(74, 88)
   ];
+
   var cityBldgCatalog = [
     { id: 'citadel', name: 'Cytadela', row: 0, col: 0 },
     { id: 'barracks', name: 'Koszary Piechoty', row: 1, col: 0 },
