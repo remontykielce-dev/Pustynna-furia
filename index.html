@@ -5,608 +5,335 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Pustynna Furia</title>
 <style>
-  :root{
-    --dark:#3b2e23;
-    --bar:#4e3d2f;
-    --bar2:#3d2f23;
-    --parch:#ebe1ce;
-    --card:#fff8eb;
-    --gold:#f3c65f;
-    --teal:#2b8a9e;
-    --green:#58a535;
-    --red:#c0392b;
-    --brd:#7a6248;
-    --txt:#3b2e23;
-  }
+  :root{--bg:#2b2117;--bar:#4a3828;--bar2:#2e2218;--parch:#efe5d1;--card:#fff9ed;--gold:#f4c95d;--gold2:#b8862d;--teal:#29889c;--green:#4ca630;--red:#c43124;--txt:#36281c}
   *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
-  body{background:var(--dark);color:#f3e7d0;font-family:sans-serif;overflow:hidden;height:100vh;width:100vw}
-  #top{position:fixed;top:0;left:0;right:0;height:54px;background:linear-gradient(#5c4736,var(--bar2));border-bottom:2px solid var(--brd);display:flex;align-items:center;justify-content:space-between;padding:0 8px;z-index:900;font-size:12px}
-  .pill{background:rgba(0,0,0,.45);border:1px solid #8c7051;border-radius:12px;padding:2px 8px;display:flex;align-items:center;gap:4px}
-  #r-tools{position:fixed;right:8px;top:62px;display:flex;flex-direction:column;gap:6px;z-index:880}
-  .tbtn{width:40px;height:40px;border-radius:10px;background:linear-gradient(#5c4736,var(--bar2));border:1.5px solid var(--gold);color:#fff;font-size:17px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
-  #drawer{position:fixed;top:108px;left:0;width:236px;background:rgba(43,34,26,.96);border:1px solid var(--brd);border-left:none;border-radius:0 10px 10px 0;z-index:920;transform:translateX(-100%);transition:.25s;font-size:11px;box-shadow:3px 3px 12px rgba(0,0,0,.6)}
+  body{background:var(--bg);color:#f7ebd4;font-family:sans-serif;overflow:hidden;height:100vh;width:100vw}
+  #top{position:fixed;top:0;left:0;right:0;height:56px;background:linear-gradient(#594330,var(--bar2));border-bottom:2px solid var(--gold2);display:flex;align-items:center;justify-content:space-between;padding:0 8px;z-index:900;font-size:11px}
+  .av{width:42px;height:42px;border:2px solid var(--gold);border-radius:8px;background:linear-gradient(#8a6234,#4e351a);display:grid;place-items:center;font-size:22px;position:relative}
+  .vip{position:absolute;bottom:-4px;background:linear-gradient(#f4c95d,#b8862d);color:#2b1d0e;font-weight:800;font-size:9px;padding:0 5px;border-radius:6px;border:1px solid #fff}
+  .pill{background:rgba(0,0,0,.48);border:1px solid var(--gold2);border-radius:12px;padding:2px 7px;display:flex;align-items:center;gap:4px}
+  #q-stack{position:fixed;left:6px;top:62px;display:flex;flex-direction:column;gap:5px;z-index:860;width:154px}
+  .qcard{background:linear-gradient(90deg,rgba(48,36,25,.94),rgba(48,36,25,.78));border:1.5px solid var(--gold2);border-radius:8px;padding:4px 7px;font-size:10px;display:flex;align-items:center;gap:5px}
+  #r-events{position:fixed;right:6px;top:62px;display:flex;flex-direction:column;gap:6px;z-index:860}
+  .evbtn{width:46px;background:linear-gradient(#594330,var(--bar2));border:1.5px solid var(--gold);border-radius:10px;padding:3px 2px;text-align:center;font-size:9px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+  #drawer{position:fixed;top:195px;left:0;width:230px;background:rgba(42,32,23,.96);border:1.5px solid var(--gold2);border-left:none;border-radius:0 10px 10px 0;z-index:910;transform:translateX(-100%);transition:.25s;font-size:11px}
   #drawer.open{transform:translateX(0)}
-  #drawer-btn{position:absolute;right:-24px;top:38%;width:24px;height:52px;background:var(--bar);border:1px solid var(--brd);border-left:none;border-radius:0 8px 8px 0;color:var(--gold);display:grid;place-items:center;font-weight:700}
-  .dtabs{display:grid;grid-template-columns:1fr 1fr;background:#2a2018;border-bottom:1px solid var(--brd)}
-  .dtabs button{padding:7px;border:none;background:none;color:#bfa98a;font-weight:700;font-size:12px}
-  .dtabs button.act{background:var(--teal);color:#fff}
-  .dsec{background:#463729;padding:4px 8px;font-weight:700;color:var(--gold);display:flex;justify-content:space-between}
-  .drow{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.07)}
-  .prog{height:12px;background:#221a13;border-radius:6px;overflow:hidden;margin-top:3px;position:relative}
-  .prog>div{height:100%;background:linear-gradient(90deg,#6bc235,#468e20)}
-  .prog>span{position:absolute;inset:0;text-align:center;font-size:9px;line-height:12px}
-  #city-wrap,#world-wrap{position:fixed;inset:54px 0 58px 0;overflow:auto;background:#8c6d46}
-  #world-wrap{background:#b99768;display:none}
-  #city-map{position:relative;width:1200px;height:900px;background-size:100% 100%;background-repeat:no-repeat}
-  .plot{position:absolute;transform:translate(-50%,-50%);text-align:center;z-index:5}
-  .plus{width:42px;height:42px;border-radius:50%;background:rgba(43,138,158,.92);border:2px dashed var(--gold);color:#fff;font-size:22px;font-weight:700;display:grid;place-items:center;margin:0 auto;box-shadow:0 0 12px rgba(243,198,95,.85)}
-  .bimg{width:130px;height:130px;background-size:500% 500%;background-repeat:no-repeat;margin:0 auto;filter:drop-shadow(0 5px 5px rgba(0,0,0,.6))}
-  .lbl{background:rgba(36,27,19,.92);border:1px solid var(--gold);border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;color:#fff;white-space:nowrap;display:inline-block;margin-top:-4px}
-  #cal-bar{position:fixed;top:58px;left:8px;right:56px;background:rgba(36,27,19,.95);border:2px solid var(--gold);border-radius:10px;padding:5px 10px;z-index:890;display:none;align-items:center;justify-content:space-between;font-size:11px}
-  #coords{position:fixed;bottom:124px;left:50%;transform:translateX(-50%);background:rgba(36,27,19,.92);border:1px solid var(--gold);border-radius:14px;padding:4px 14px;font-size:12px;font-weight:700;display:none;z-index:860}
+  #drawer-btn{position:absolute;right:-22px;top:35%;width:22px;height:48px;background:var(--bar);border:1.5px solid var(--gold2);border-left:none;border-radius:0 8px 8px 0;color:var(--gold);display:grid;place-items:center;font-weight:700}
+  #city-wrap,#world-wrap{position:fixed;inset:56px 0 64px 0;overflow:auto;background:#8c6d46}
+  #world-wrap{background:#c5a474;display:none}
+  #city-map{position:relative;width:1280px;height:860px;background-size:100% 100%;background-repeat:no-repeat}
+  .spot{position:absolute;transform:translate(-50%,-75%);text-align:center;z-index:5}
+  .bimg{width:104px;height:104px;background-size:500% 500%;background-repeat:no-repeat;margin:0 auto;filter:drop-shadow(0 5px 5px rgba(0,0,0,.65))}
+  .lbl{background:linear-gradient(#4d3b2b,#2b2016);border:1.5px solid var(--gold);border-radius:8px;padding:2px 8px;font-size:10px;font-weight:700;color:#fff;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.6)}
+  .lbl span{display:block;font-size:9px;color:var(--gold)}
+  #chat{position:fixed;bottom:64px;left:0;right:0;height:22px;background:rgba(24,18,13,.9);padding:0 10px;font-size:10px;line-height:22px;color:#eadcc4;z-index:860;white-space:nowrap;overflow:hidden}
+  #nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:linear-gradient(#543f2d,#2d2117);border-top:2px solid var(--gold);display:grid;grid-template-columns:repeat(6,1fr);z-index:900;padding:3px 4px;gap:3px}
+  .mbtn{background:radial-gradient(circle,#6b5038,#38291c);border:1.5px solid var(--gold2);border-radius:50%;width:52px;height:52px;margin:auto;color:#f7ebd4;font-size:9px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .mbtn.act{border-color:var(--gold);box-shadow:0 0 10px rgba(244,201,93,.65);color:var(--gold)}
+  .mbtn.war{background:radial-gradient(circle,#d94838,#7d1c12);border-color:var(--gold);border-radius:12px;width:100%;height:54px;font-size:11px}
+  #modal{position:fixed;inset:56px 0 64px 0;background:var(--parch);color:var(--txt);z-index:940;display:none;flex-direction:column}
+  .mhdr{background:linear-gradient(#594330,var(--bar2));color:#fff;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:700;border-bottom:2px solid var(--gold)}
+  .mbody{flex:1;overflow:auto;padding:10px;font-size:12px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .box{background:var(--card);border:1.5px solid #bfa176;border-radius:8px;padding:8px;text-align:center}
+  .hcard{border-radius:8px;border:2px solid var(--gold2);overflow:hidden;position:relative;height:122px;display:flex;flex-direction:column;justify-content:space-between;padding:4px;color:#fff;text-shadow:0 1px 2px #000}
+  .h-ssr{background:linear-gradient(#e0a628,#7a500c)}
+  .h-sr{background:linear-gradient(#8e54c7,#431e6b)}
+  .btn{background:linear-gradient(#38a3b8,#217485);border:1px solid #8ce0f0;color:#fff;font-weight:700;padding:8px 10px;border-radius:8px;width:100%;margin-top:6px;font-size:12px}
+  .btn-g{background:linear-gradient(#6bc235,#468e20);border-color:#a5e878}
   @keyframes alarm{0%,100%{box-shadow:inset 0 0 28px 10px rgba(255,20,20,.92)}50%{box-shadow:inset 0 0 44px 18px rgba(255,20,20,.3)}}
   #atk-frame{position:fixed;inset:0;pointer-events:none;z-index:9999;display:none;animation:alarm 1.1s infinite}
-  #atk-badge{position:fixed;right:8px;top:210px;background:rgba(165,15,15,.95);border:2px solid #ff5252;border-radius:10px;padding:4px 8px;font-size:11px;font-weight:700;text-align:center;z-index:885;display:none}
-  #quest{position:fixed;bottom:84px;left:8px;right:8px;height:34px;background:linear-gradient(90deg,rgba(46,36,27,.95),rgba(46,36,27,.75));border:1px solid var(--brd);border-radius:18px;display:flex;align-items:center;padding:0 12px;gap:8px;font-size:12px;z-index:860}
-  #chat{position:fixed;bottom:58px;left:0;right:0;height:22px;background:rgba(28,21,16,.92);padding:0 10px;font-size:11px;line-height:22px;color:#e5d7be;z-index:860;white-space:nowrap;overflow:hidden}
-  #nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:linear-gradient(#5a4635,#382b20);border-top:2px solid var(--gold);display:grid;grid-template-columns:repeat(6,1fr);z-index:900}
-  #nav button{background:none;border:none;color:#f3e7d0;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-  #nav button.act{background:radial-gradient(circle,rgba(243,198,95,.35),transparent);color:var(--gold)}
-  #modal{position:fixed;inset:54px 0 58px 0;background:var(--parch);color:var(--txt);z-index:940;display:none;flex-direction:column}
-  .mhdr{background:linear-gradient(#5c4736,var(--bar2));color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:700;border-bottom:2px solid var(--gold)}
-  .mbody{flex:1;overflow:auto;padding:10px;font-size:12px}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .box{background:var(--card);border:2px solid #b89b72;border-radius:8px;padding:8px;text-align:center;color:var(--txt)}
-  .btn{background:linear-gradient(#38a3b8,#217485);border:1px solid #8ce0f0;color:#fff;font-weight:700;padding:8px 12px;border-radius:8px;width:100%;margin-top:8px;font-size:13px}
-  .btn-g{background:linear-gradient(#6bc235,#468e20);border-color:#a5e878}
-  #pop{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;place-items:center;z-index:960}
-  .card{width:88%;max-width:340px;background:var(--parch);color:var(--txt);border:3px solid var(--brd);border-radius:12px;padding:14px;text-align:center}
+  #coords{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:rgba(36,27,19,.92);border:1px solid var(--gold);border-radius:14px;padding:3px 12px;font-size:11px;font-weight:700;display:none;z-index:860}
+  #w-zoom{position:fixed;right:8px;bottom:95px;display:none;flex-direction:column;gap:5px;z-index:870}
 </style>
 </head>
 <body>
 <div id="top">
   <div style="display:flex;align-items:center;gap:6px">
-    <div style="width:38px;height:38px;border:2px solid var(--gold);border-radius:6px;background:#6b4e35;display:grid;place-items:center;font-size:20px">👑</div>
+    <div class="av">👑<span class="vip">VIP 12</span></div>
     <div>
-      <div class="pill">⚔️ <b id="hud-pwr">0</b></div>
-      <div style="font-size:10px;color:#d8c3a0;margin-top:2px">👷 <span id="hud-bld">0/2</span> &nbsp; 🌾 <span id="hud-food">5.0K</span> &nbsp; 🪵 <span id="hud-wood">5.0K</span></div>
+      <div style="font-weight:700;color:var(--gold)">Imperator Pustyni</div>
+      <div class="pill" style="margin-top:2px">⚔️ <b id="hud-pwr">0</b> &nbsp; 👥 <span id="hud-pop">4/4</span></div>
     </div>
   </div>
   <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
-    <div class="pill" style="border-color:#4fc3f7">💎 <b id="hud-gems">500</b> <span style="background:var(--green);padding:0 5px;border-radius:4px">+</span></div>
-    <div class="pill" style="color:var(--gold)">🛡️ <b>VIP 1</b></div>
+    <div style="display:flex;gap:4px">
+      <div class="pill">🌾 <b id="hud-food">12.5K</b></div>
+      <div class="pill">🪵 <b id="hud-wood">10.8K</b></div>
+    </div>
+    <div style="display:flex;gap:4px">
+      <div class="pill">🪨 <b id="hud-stone">8.9K</b></div>
+      <div class="pill" style="border-color:#4fc3f7">💎 <b id="hud-gems">1 200</b> <span style="background:var(--green);padding:0 4px;border-radius:4px">+</span></div>
+    </div>
   </div>
 </div>
-<div id="r-tools">
-  <button class="tbtn" onclick="startCalib()" title="Ustaw place">🎯</button>
-  <button class="tbtn" onclick="openTab('mail')" title="Poczta">✉️</button>
-  <button class="tbtn" onclick="openTab('orders')" title="Rozkaz Lorda">📜</button>
+
+<div id="q-stack">
+  <div class="qcard" onclick="openBldg('tc')"><span>📜</span><div><b style="color:var(--gold)">Misje Główne</b><div id="q-main">Rozbuduj Pałac (Poz. 1)</div></div></div>
+  <div class="qcard" onclick="G.res.food+=500;saveG();updHud();alert('Odebrano nagrodę dzienną!')"><span>✅</span><div><b style="color:#7ce854">Misje Dzienne</b><div>Odbierz nagrodę</div></div></div>
+  <div class="qcard" onclick="openTab('beartrap')"><span>🐻</span><div><b style="color:var(--gold)">Bear Trap</b><div id="bt-timer">Aktywne • 29:45</div></div></div>
 </div>
-<div id="cal-bar"><span id="cal-txt">Dotknij plac dla budynku</span><button onclick="stopCalib()" style="background:#a33;border:1px solid var(--gold);color:#fff;padding:2px 8px;border-radius:5px">✕</button></div>
+
+<div id="r-events">
+  <div class="evbtn" onclick="openTab('shop')">🎁<br>Sklep</div>
+  <div class="evbtn" onclick="openTab('beartrap')">🐻<br>Boss</div>
+  <div class="evbtn" onclick="openTab('mail')">✉️<br>Poczta</div>
+</div>
+
 <div id="drawer">
   <div id="drawer-btn" onclick="this.parentElement.classList.toggle('open');this.textContent=this.parentElement.classList.contains('open')?'◀':'▶'">▶</div>
-  <div class="dtabs"><button class="act" onclick="dMode('city',this)">Miasto</button><button onclick="dMode('wild',this)">Pustkowie</button></div>
-  <div id="d-city"><div class="dsec"><span>🔨 Kolejka budowania</span><span id="d-bcnt">0/2</span></div><div id="d-build"></div><div class="dsec"><span>🛡️ Szkolenie oddziałów</span></div><div id="d-train"></div><div class="dsec"><span>📘 Badania</span></div><div id="d-tech"></div></div>
-  <div id="d-wild" style="display:none"><div class="dsec"><span>🚩 Przemarsz</span><span id="d-mcnt">3/6</span></div><div id="d-march"></div></div>
+  <div style="background:#463729;padding:5px 8px;font-weight:700;color:var(--gold)">🔨 Budowa i Kolejki</div>
+  <div id="d-list" style="padding:6px 8px">Brak aktywnych kolejek</div>
 </div>
-<div id="city-wrap"><div id="city-map" onclick="onCityTap(event)"></div></div>
-<div id="world-wrap"><canvas id="wcan" width="1600" height="1600" onclick="onWorldTap(event)"></canvas></div>
-<div id="coords">🔍 #51 X:377 Y:493</div>
-<div id="atk-frame"></div>
-<div id="atk-badge">⚔️ ATAK<div id="atk-t">00:00:52</div></div>
-<div id="quest"><span>📜</span><span id="quest-txt">Kliknij pustą parcelę (+) i wybuduj Cytadelę (0/1)</span></div>
-<div id="chat">💬 <b>[System]</b> Witaj w Pustynnej Furii! Postaw pierwszy budynek na mapie.</div>
-<div id="nav">
-  <button onclick="openTab('conquest',this)">⚔️<span>Podbój</span></button>
-  <button onclick="openTab('heroes',this)">🦸<span>Bohaterowie</span></button>
-  <button onclick="openTab('bag',this)">🎒<span>Plecak</span></button>
-  <button onclick="openTab('shop',this)">⚖️<span>Sklep</span></button>
-  <button onclick="openTab('alliance',this)">🛡️<span>Sojusz</span></button>
-  <button class="act" id="btn-world" onclick="toggleWorld(this)">🗺️<span>Świat</span></button>
-</div>
-<div id="modal"><div class="mhdr"><span id="m-title">Zakładka</span><button onclick="document.getElementById('modal').style.display='none'" style="background:#a33;border:1px solid var(--gold);color:#fff;border-radius:6px;padding:3px 9px">✕</button></div><div class="mbody" id="m-body"></div></div>
-<div id="pop" onclick="if(event.target===this)this.style.display='none'"><div class="card" id="pop-body"></div></div>
-<script>
 
+<div id="city-wrap"><div id="city-map"></div></div>
+<div id="world-wrap"><canvas id="wcan" width="1200" height="1200" onclick="onWorldTap(event)"></canvas></div>
+<div id="w-zoom">
+  <button class="evbtn" style="font-size:16px" onclick="setZoom(1.3)">➕</button>
+  <button class="evbtn" style="font-size:16px" onclick="setZoom(0.75)">➖</button>
+  <button class="evbtn" onclick="toggleServers()">🌐<br>Serwery</button>
+</div>
+<div id="coords">🔍 Serwer #51 • X:600 Y:600</div>
+<div id="atk-frame"></div>
+<div id="chat">💬 <b>[Sojusz]</b> Kto dołącza na rajd Bear Trap? Zbiórka za 2 min!</div>
+
+<div id="nav">
+  <button class="mbtn" onclick="openTab('bag',this)">🎒<span>Plecak</span></button>
+  <button class="mbtn" onclick="openTab('heroes',this)">🦸<span>Bohater</span></button>
+  <button class="mbtn" onclick="openTab('alliance',this)">🛡️<span>Sojusz</span></button>
+  <button class="mbtn act" id="btn-world" onclick="toggleWorld(this)">🗺️<span>Mapa</span></button>
+  <button class="mbtn" onclick="openTab('tech',this)">📘<span>Badania</span></button>
+  <button class="mbtn war" onclick="openTab('conquest',this)">⚔️<span>Walka</span></button>
+</div>
+
+<div id="modal"><div class="mhdr"><span id="m-title">Ekran</span><button onclick="document.getElementById('modal').style.display='none'" style="background:#a33;border:1px solid var(--gold);color:#fff;border-radius:6px;padding:3px 10px">✕</button></div><div class="mbody" id="m-body"></div></div>
+<script>
 var IMG = {
-  city: './image_540e2276.jpg',
+  city: './image_70a7940c.jpg',
   bldg: './image_832d1005.jpg',
   world: './image_92c05d59.jpg',
-  objs: './image_c574c4b.jpg'
+  objs: './image_c574c4b.jpg',
+  heroes: './image_f1f381fb.jpg'
 };
 var BLDGS = [
-  {id:'tc',name:'Cytadela',c:0,r:0,cost:500,desc:'Główna twierdza osady. Odblokowuje kolejne budynki i podnosi ich maksymalny poziom.'},
-  {id:'wall',name:'Mur Pustynny',c:1,r:0,cost:350,desc:'Chroni mury miasta przed najazdami wroga.'},
-  {id:'embassy',name:'Ambasada',c:2,r:0,cost:300,desc:'Umożliwia pomoc sojuszników przy budowie oraz przyjmowanie posiłków.'},
-  {id:'command',name:'Centrum Dowodzenia',c:3,r:0,cost:320,desc:'Zwiększa limit oddziałów wysyłanych w jednym przemarszu.'},
-  {id:'barracks',name:'Koszary Piechoty',c:4,r:0,cost:280,desc:'Szkoli ciężką piechotę z tarczami.'},
-  {id:'stable',name:'Stajnie Lansjerów',c:0,r:1,cost:280,desc:'Szkoli szybką jazdę i lansjerów.'},
-  {id:'range',name:'Strzelnica Łuczników',c:1,r:1,cost:280,desc:'Szkoli strzelców dalekiego zasięgu.'},
-  {id:'academy',name:'Akademia Badań',c:2,r:1,cost:350,desc:'Opracowuje technologie rozwoju, gospodarki i walki.'},
-  {id:'infirmary',name:'Ambulatorium',c:3,r:1,cost:250,desc:'Leczy rannych żołnierzy po bitwach.'},
-  {id:'store',name:'Spichlerz',c:4,r:1,cost:220,desc:'Chroni zgromadzone surowce przed grabieżą.'},
-  {id:'watchtower',name:'Strażnica',c:0,r:2,cost:260,desc:'Ostrzega przed wrogimi marszami i wykrywa skład armii przeciwnika.'},
-  {id:'tavern',name:'Karawanseraj',c:1,r:2,cost:300,desc:'Miejsce rekrutacji bohaterów oraz handlu z wędrownymi kupcami.'},
-  {id:'food1',name:'Oaza Daktyli',c:2,r:2,cost:150,desc:'Produkuje Zboże co godzinę. Ulepszaj, aby zwiększyć wydobycie.'},
-  {id:'wood1',name:'Tartak',c:1,r:3,cost:150,desc:'Produkuje Drewno co godzinę. Ulepszaj, aby zwiększyć wydobycie.'},
-  {id:'stone1',name:'Kamieniołom',c:3,r:3,cost:180,desc:'Wydobywa Kamień co godzinę. Ulepszaj, aby zwiększyć wydobycie.'},
-  {id:'iron1',name:'Kopalnia Żelaza',c:2,r:4,cost:200,desc:'Wydobywa Żelazo co godzinę. Ulepszaj, aby zwiększyć wydobycie.'}
+  {id:'tc',name:'Pałac (Cytadela)',x:48,y:24,c:0,r:0,cost:500,type:'main',desc:'Główna twierdza osady. Odblokowuje kolejne poziomy.'},
+  {id:'academy',name:'Akademia',x:30,y:34,c:2,r:1,cost:350,type:'tech',desc:'Badania rozwoju, gospodarki i taktyki wojennej.'},
+  {id:'barracks',name:'Koszary',x:29,y:53,c:4,r:0,cost:280,type:'mil',desc:'Szkolenie ciężkiej piechoty pustynnej.'},
+  {id:'stable',name:'Stajnie',x:68,y:34,c:0,r:1,cost:280,type:'mil',desc:'Szkolenie szybkich lansjerów na wielbłądach.'},
+  {id:'range',name:'Strzelnica',x:71,y:53,c:1,r:1,cost:280,type:'mil',desc:'Szkolenie strzelców wyborowych.'},
+  {id:'embassy',name:'Ambasada',x:53,y:50,c:2,r:0,cost:300,type:'main',desc:'Pomoc sojuszników przy budowie i posiłki.'},
+  {id:'store',name:'Spichlerz',x:38,y:70,c:4,r:1,cost:220,type:'main',desc:'Chroni surowce przed grabieżą.'},
+  {id:'watchtower',name:'Wieża Strażnicza',x:78,y:68,c:0,r:2,cost:260,type:'main',desc:'Wykrywa zbliżające się armie wroga.'},
+  {id:'wall',name:'Mury Obronne',x:54,y:77,c:1,r:0,cost:350,type:'main',desc:'Główna brama i fortyfikacje osady.'},
+  {id:'house1',name:'Dom Osadników I',x:41,y:44,c:4,r:1,cost:140,type:'house',desc:'Zapewnia łóżka i schronienie dla mieszkańców (+4 osadników).'},
+  {id:'house2',name:'Dom Osadników II',x:61,y:43,c:4,r:1,cost:160,type:'house',desc:'Zapewnia łóżka i schronienie dla mieszkańców (+4 osadników).'},
+  {id:'food1',name:'Oaza Daktyli',x:43,y:58,c:2,r:2,cost:150,type:'res',desc:'Produkuje Zboże co godzinę.'},
+  {id:'wood1',name:'Tartak',x:64,y:60,c:1,r:3,cost:150,type:'res',desc:'Produkuje Drewno co godzinę.'},
+  {id:'stone1',name:'Kamieniołom',x:22,y:65,c:3,r:3,cost:180,type:'res',desc:'Wydobywa Kamień co godzinę.'},
+  {id:'iron1',name:'Kopalnia Żelaza',x:82,y:46,c:2,r:4,cost:200,type:'res',desc:'Wydobywa Żelazo co godzinę.'}
 ];
-
-var savedPct = JSON.parse(localStorage.getItem('pf_pct_v2') || 'null');
-var PCT = savedPct || {
-  tc:[29.2,19.5],wall:[61.2,89.0],embassy:[47.5,24.5],command:[60.5,24.5],barracks:[54.0,32.5],
-  stable:[67.5,32.5],range:[18.5,42.5],academy:[10.5,49.5],infirmary:[24.5,49.5],store:[16.5,58.5],
-  tavern:[27.5,61.5],watchtower:[78.5,46.5],food1:[32.5,70.5],food2:[41.5,73.5],food3:[26.5,79.5],
-  food4:[51.5,74.5],wood1:[36.5,82.5],wood2:[47.5,83.5],stone1:[69.5,53.5],stone2:[82.5,53.5],
-  stone3:[73.5,63.5],stone4:[86.5,63.5],iron1:[34.5,89.5],iron2:[46.5,89.5],iron3:[78.5,74.5]
-};
-var G = JSON.parse(localStorage.getItem('pf_save_v1') || 'null') || {
-  res:{food:8000,wood:8000,stone:4000,iron:2000,gems:600},
-  bldgs:{}, troops:{inf:0,cav:0,arc:0},
-  stage:1, afkFood:480, vip:1,
-  buildQ:null, trainQ:{inf:null,cav:null,arc:null}, techQ:null,
-  tech:{growth:1,econ:1,battle:1},
+var G = JSON.parse(localStorage.getItem('pf_v3') || 'null') || {
+  res:{food:12500,wood:10800,stone:8900,iron:6700,gems:1200,xp:4500},
+  bldgs:{tc:1,wall:1,embassy:1,barracks:1,house1:1,food1:1,wood1:1},
+  workers:{food1:2,wood1:2,stone1:0,iron1:0},
+  furn:{}, troops:{inf:200,cav:150,arc:150}, stage:1, afk:640, buildQ:null,
   heroes:[
-    {name:'Jabel',rar:'SSR',cls:'Jazda',lv:1,stars:3,pwr:1800},
-    {name:'Howard',rar:'SR',cls:'Piechota',lv:1,stars:2,pwr:1100},
-    {name:'Quinn',rar:'SR',cls:'Łucznicy',lv:1,stars:2,pwr:1050},
-    {name:'Chenko',rar:'SR',cls:'Jazda',lv:1,stars:1,pwr:900}
+    {name:'Jabel',rar:'SSR',cls:'🐎',role:'🐻 Bear Trap',roleDesc:'Lider Rajdu • +25% Obrażeń',lv:12,stars:4,pwr:18400,c:0,r:0},
+    {name:'Helga',rar:'SSR',cls:'🛡️',role:'🏰 Rajdy',roleDesc:'Atak Garnizonu • +20% Ataku',lv:10,stars:3,pwr:15200,c:1,r:0},
+    {name:'Saul',rar:'SSR',cls:'🏹',role:'🐻 Bear Trap',roleDesc:'Wsparcie Strzelców • +25% Kryt',lv:10,stars:3,pwr:14900,c:2,r:0},
+    {name:'Howard',rar:'SR',cls:'🛡️',role:'🛡️ Obrona',roleDesc:'Obrona Murów • -20% Strat',lv:8,stars:3,pwr:11100,c:3,r:0},
+    {name:'Chenko',rar:'SR',cls:'🐎',role:'🐻 Bear Trap',roleDesc:'Dołączający • +25% Obrażeń',lv:8,stars:2,pwr:10400,c:0,r:1},
+    {name:'Quinn',rar:'SR',cls:'🏹',role:'🐺 Bestie',roleDesc:'Polowania • -20% Staminy',lv:7,stars:2,pwr:9800,c:1,r:1},
+    {name:'Cloris',rar:'SR',cls:'🏹',role:'🌾 Zbiórka',roleDesc:'Zbiórka Zboża • +30% Szybkości',lv:6,stars:2,pwr:8500,c:2,r:1},
+    {name:'Zinman',rar:'SSR',cls:'🏹',role:'🔨 Budowa',roleDesc:'Rozwój • -15% Czasu Budowy',lv:6,stars:2,pwr:9200,c:3,r:1}
   ]
 };
-function saveG(){localStorage.setItem('pf_save_v1',JSON.stringify(G));}
-function stripBlack(src,cb){
-  var im=new Image();im.crossOrigin='anonymous';
-  im.onload=function(){
-    var c=document.createElement('canvas');c.width=im.width;c.height=im.height;
-    var x=c.getContext('2d');x.drawImage(im,0,0);
-    var d=x.getImageData(0,0,c.width,c.height),p=d.data;
-    for(var i=0;i<p.length;i+=4){
-      var br=Math.max(p[i],p[i+1],p[i+2]);
-      if(br<32)p[i+3]=0;
-      else if(br<52)p[i+3]=Math.round((br-32)/20*255);
-    }
-    x.putImageData(d,0,0);cb(c.toDataURL('image/png'));
-  };
-  im.src=src;
-}
-function fmtN(n){
-  if(n>=1e6)return(n/1e6).toFixed(2)+'M';
-  if(n>=1e3)return(n/1e3).toFixed(1)+'K';
-  return Math.floor(n).toString();
-}
-function fmtT(s){
-  s=Math.max(0,Math.floor(s));
-  var h=String(Math.floor(s/3600)).padStart(2,'0');
-  var m=String(Math.floor((s%3600)/60)).padStart(2,'0');
-  var sc=String(s%60).padStart(2,'0');
-  return h+':'+m+':'+sc;
-}
-function getPwr(){
-  var p=0;
-  Object.keys(G.bldgs).forEach(function(k){p+=(G.bldgs[k]||0)*450;});
-  p+=(G.troops.inf+G.troops.cav+G.troops.arc)*12;
-  G.heroes.forEach(function(h){p+=h.pwr+(h.lv-1)*250;});
-  return p;
-}
+function saveG(){localStorage.setItem('pf_v3',JSON.stringify(G));}
+function fmtN(n){return n>=1e6?(n/1e6).toFixed(1)+'M':(n>=1e3?(n/1e3).toFixed(1)+'K':Math.floor(n));}
+function stripBlack(src,cb){var im=new Image();im.crossOrigin='anonymous';im.onload=function(){var c=document.createElement('canvas');c.width=im.width;c.height=im.height;var x=c.getContext('2d');x.drawImage(im,0,0);var d=x.getImageData(0,0,c.width,c.height),p=d.data;for(var i=0;i<p.length;i+=4){var br=Math.max(p[i],p[i+1],p[i+2]);if(br<30)p[i+3]=0;}x.putImageData(d,0,0);cb(c.toDataURL('image/png'));};im.src=src;}
 function updHud(){
-  document.getElementById('hud-pwr').textContent=getPwr().toLocaleString('pl-PL');
-  document.getElementById('hud-bld').textContent=(G.buildQ?'1/2':'0/2');
+  var pwr=0;Object.keys(G.bldgs).forEach(function(k){pwr+=(G.bldgs[k]||0)*1200;});
+  G.heroes.forEach(function(h){pwr+=h.pwr+(h.lv-1)*400;});
+  var maxP=4+((G.bldgs.house1||0)+(G.bldgs.house2||0))*4,usedW=0;
+  Object.keys(G.workers).forEach(function(k){usedW+=G.workers[k]||0;});
+  document.getElementById('hud-pwr').textContent=pwr.toLocaleString('pl-PL');
+  document.getElementById('hud-pop').textContent=Math.max(0,maxP-usedW)+'/'+maxP;
   document.getElementById('hud-food').textContent=fmtN(G.res.food);
   document.getElementById('hud-wood').textContent=fmtN(G.res.wood);
+  document.getElementById('hud-stone').textContent=fmtN(G.res.stone);
   document.getElementById('hud-gems').textContent=G.res.gems.toLocaleString('pl-PL');
-  var qt=document.getElementById('quest-txt');
-  if((G.bldgs.tc||0)<1)qt.textContent='Kliknij pustą parcelę (+) i wybuduj Cytadelę (0/1)';
-  else if((G.bldgs.embassy||0)<1)qt.textContent='Wybuduj Ambasadę na wyznaczonej parceli (0/1)';
-  else qt.textContent='Wyczyść '+G.stage+' etap podboju lub rozbuduj Cytadelę (Poz. '+G.bldgs.tc+')';
-}
-
-var calIdx = -1;
-function startCalib(){
-  calIdx = 0;
-  document.getElementById('cal-bar').style.display = 'flex';
-  updCalTxt();
-}
-function stopCalib(){
-  calIdx = -1;
-  document.getElementById('cal-bar').style.display = 'none';
-}
-function updCalTxt(){
-  var t = document.getElementById('cal-txt');
-  if(calIdx < 0 || calIdx >= BLDGS.length){
-    t.innerHTML = 'Zapisano wszystkie 25! <button onclick="prompt(\'Skopiuj PCT:\',JSON.stringify(PCT))" style="background:#58a535;border:none;color:#fff;padding:2px 6px;border-radius:4px">📋 PCT</button>';
-    return;
-  }
-  t.innerHTML = 'Dotknij plac (' + (calIdx + 1) + '/25): <b style="color:#f3c65f">' + BLDGS[calIdx].name + '</b>';
-}
-function onCityTap(e){
-  if(calIdx < 0) return;
-  var r = e.currentTarget.getBoundingClientRect();
-  var xp = +(((e.clientX - r.left) / r.width) * 100).toFixed(1);
-  var yp = +(((e.clientY - r.top) / r.height) * 100).toFixed(1);
-  PCT[BLDGS[calIdx].id] = [xp, yp];
-  localStorage.setItem('pf_pct_v2', JSON.stringify(PCT));
-  calIdx++;
-  updCalTxt();
-  renderCity();
+  document.getElementById('q-main').textContent='Rozbuduj Pałac (Poz. '+(G.bldgs.tc||1)+')';
 }
 function renderCity(){
-  var el = document.getElementById('city-map'), now = Date.now();
-  el.style.backgroundImage = 'url(\'' + IMG.city + '\')';
-  el.innerHTML = BLDGS.map(function(b){
-        var lv = G.bldgs[b.id] || 0, xy = PCT[b.id] ? PCT[b.id] : {0:50, 1:50};
-    if(G.buildQ && G.buildQ.id === b.id){
-      var rem = Math.max(0, (G.buildQ.end - now) / 1000);
-      return '<div class="plot" style="left:' + xy[0] + '%;top:' + xy[1] + '%" onclick="finishBuildNow()"><div class="plus" style="background:#d97706;font-size:16px">🔨</div><div class="lbl" style="border-color:#4ade80">' + fmtT(rem) + ' <b style="color:#4ade80">[Darmowe ✓]</b></div></div>';
-    }
-    return lv === 0
-      ? '<div class="plot" style="left:' + xy[0] + '%;top:' + xy[1] + '%" onclick="openBldg(' + '\'' + b.id + '\')"><div class="plus">+</div><div class="lbl">' + b.name + '</div></div>'
-      : '<div class="plot" style="left:' + xy[0] + '%;top:' + xy[1] + '%" onclick="openBldg(' + '\'' + b.id + '\')"><div class="bimg" style="background-image:url(\'' + IMG.bldg + '\');background-position:' + (b.c * 25) + '% ' + (b.r * 25) + '%"></div><div class="lbl"><b style="color:#f3c65f">' + lv + '</b> ' + b.name + '</div></div>';
+  var el=document.getElementById('city-map');
+  el.style.backgroundImage='url(\''+IMG.city+'\')';
+  el.innerHTML=BLDGS.map(function(b){
+    var lv=G.bldgs[b.id]||0;
+    return '<div class="spot" style="left:'+b.x+'%;top:'+b.y+'%" onclick="openBldg(\''+b.id+'\')">' +
+      (lv>0?'<div class="bimg" style="background-image:url(\''+IMG.bldg+'\');background-position:'+(b.c*25)+'% '+(b.r*25)+'%"></div>':'') +
+      '<div class="lbl">'+b.name+'<span>'+(lv>0?'Poziom '+lv:'Dotknij: Buduj')+'</span></div></div>';
   }).join('');
 }
-
 function openBldg(id){
-  if(calIdx >= 0) return;
-  var b = BLDGS.find(function(x){return x.id === id;}), lv = G.bldgs[id] || 0;
-  var cost = Math.floor(b.cost * Math.pow(1.35, lv));
-  var h = '<h3>' + b.name + ' (Poz. ' + lv + ' → ' + (lv + 1) + ')</h3>';
-  h += '<p style="margin:6px 0;font-size:12px">' + b.desc + '</p>';
-  h += '<div class="box" style="margin:8px 0">Koszt: 🌾 <b>' + fmtN(cost) + '</b> &nbsp; 🪵 <b>' + fmtN(cost) + '</b></div>';
-  h += '<button class="btn btn-g" onclick="startBuild(\'' + id + '\',' + cost + ')">🔨 ' + (lv === 0 ? 'Wybuduj tutaj' : 'Ulepsz budynek') + '</button>';
-  if(lv > 0 && (id === 'barracks' || id === 'stable' || id === 'range')){
-    var u = id === 'barracks' ? 'inf' : (id === 'stable' ? 'cav' : 'arc');
-    var un = id === 'barracks' ? 'Piechurów' : (id === 'stable' ? 'Lansjerów' : 'Łuczników');
-    h += '<button class="btn" onclick="trainUnit(\'' + u + '\')">🛡️ Szkol 50 ' + un + ' (1000 🌾)</button>';
-  }
-  if(lv > 0 && id === 'academy'){
-    h += '<button class="btn" onclick="startTech()">📘 Rozpocznij Badania (1500 🪵)</button>';
-  }
-  document.getElementById('pop-body').innerHTML = h;
-  document.getElementById('pop').style.display = 'grid';
+  var b=BLDGS.find(function(x){return x.id===id;}),lv=G.bldgs[id]||0,cost=Math.floor(b.cost*Math.pow(1.3,lv));
+  var m=document.getElementById('modal'),bd=document.getElementById('m-body');
+  document.getElementById('m-title').textContent='🏛️ '+b.name+' • Poziom '+lv;
+  m.style.display='flex';
+  var items=b.type==='house'?['Łóżka','Chłodzenie','Meble','Lampy']:(b.type==='res'?['Narzędzia','Wózki','Magazyn','Oświetlenie']:['Wyposażenie','Sztandary','Zbrojownia','Magazyn']);
+  var w=G.workers[id]||0;
+  bd.innerHTML='<div class="box" style="background:linear-gradient(#594330,#36281c);color:#fff;margin-bottom:8px">' +
+    '<div style="width:96px;height:96px;margin:0 auto;background-image:url(\''+IMG.bldg+'\');background-size:500% 500%;background-position:'+(b.c*25)+'% '+(b.r*25)+'%"></div>' +
+    '<p style="font-size:11px;margin:4px 0">'+b.desc+'</p>' +
+    (b.type==='res'&&lv>0?'<div style="margin-top:6px">👷 Osadnicy: <b>'+w+'/4</b> <button style="padding:2px 8px;margin-left:6px" onclick="if((G.workers[\''+id+'\']||0)<4){G.workers[\''+id+'\']=(G.workers[\''+id+'\']||0)+1;saveG();updHud();openBldg(\''+id+'\');}">➕ Przydziel</button></div>':'') +
+    '</div><b style="display:block;margin-bottom:5px">⚙️ Ulepszenia wnętrza budynku:</b><div class="grid2">' +
+    items.map(function(it,idx){var k=id+'_'+idx,flv=G.furn[k]||0,fc=150*(flv+1);return '<div class="box"><b>'+it+'</b><br><span style="font-size:10px">Poz. '+flv+'/5</span><button class="btn" onclick="if(G.res.wood>='+fc+'){G.res.wood-='+fc+';G.furn[\''+k+'\']='+(flv+1)+';saveG();updHud();openBldg(\''+id+'\');}else{alert(\'Za mało Drewna\');}">Ulepsz ('+fc+' 🪵)</button></div>';}).join('') +
+    '</div><button class="btn btn-g" style="margin-top:10px;padding:10px" onclick="if(G.res.food>='+cost+'&&G.res.wood>='+cost+'){G.res.food-='+cost+';G.res.wood-='+cost+';G.bldgs[\''+id+'\']='+(lv+1)+';saveG();updHud();renderCity();openBldg(\''+id+'\');}else{alert(\'Za mało surowców!\');}">🔨 '+(lv===0?'Wybuduj budynek':'Ulepsz Budynek Poz. '+lv+' → '+(lv+1))+' ('+fmtN(cost)+' 🌾🪵)</button>';
 }
-function startBuild(id, cost){
-  if(id !== 'tc' && (G.bldgs.tc || 0) < 1) return alert('Najpierw wybuduj Cytadelę!');
-  if(G.buildQ) return alert('Kolejka budowy jest już zajęta!');
-  if(G.res.food < cost || G.res.wood < cost) return alert('Za mało surowców!');
-  G.res.food -= cost; G.res.wood -= cost;
-  var dur = 10 + (G.bldgs[id] || 0) * 5;
-  G.buildQ = {id:id, name:BLDGS.find(function(x){return x.id===id;}).name, lv:(G.bldgs[id]||0)+1, end:Date.now()+dur*1000, dur:dur};
-  document.getElementById('pop').style.display = 'none';
-  saveG(); updHud(); renderCity();
-}
-function finishBuildNow(){
-  if(!G.buildQ) return;
-  G.bldgs[G.buildQ.id] = G.buildQ.lv;
-  G.buildQ = null;
-  saveG(); updHud(); renderCity();
+   function openHeroProfile(idx, sub){
+  sub = sub || 'attr';
+  var h = G.heroes[idx], bd = document.getElementById('m-body');
+  document.getElementById('m-title').textContent = h.name + ' [' + h.rar + '] • ' + h.role;
+  var prev = (idx + G.heroes.length - 1) % G.heroes.length, next = (idx + 1) % G.heroes.length;
+  var body = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+    '<button class="btn" style="width:42px;margin:0" onclick="openHeroProfile(' + prev + ',\'' + sub + '\')">◀</button>' +
+    '<div style="text-align:center"><b style="font-size:15px">' + h.name + '</b> <span style="color:#b8862d;font-weight:700">[' + h.rar + ']</span><div style="font-size:11px;color:#29889c;font-weight:700">' + h.roleDesc + '</div></div>' +
+    '<button class="btn" style="width:42px;margin:0" onclick="openHeroProfile(' + next + ',\'' + sub + '\')">▶</button></div>' +
+    '<div class="box" style="background:linear-gradient(#4a3828,#2b2016);color:#fff;margin-bottom:8px">' +
+    '<div style="width:110px;height:110px;margin:0 auto;background-image:url(\'' + IMG.heroes + '\');background-size:400% 300%;background-position:' + (h.c*33.33) + '% ' + (h.r*50) + '%"></div>' +
+    '<div style="color:#f4c95d;font-size:15px;margin:3px 0">' + '★★★★★'.slice(0, h.stars) + '</div>' +
+    '<div>Moc: <b>' + (h.pwr + (h.lv-1)*400).toLocaleString('pl-PL') + '</b> • Poziom: <b>' + h.lv + '</b></div></div>';
+  if(sub === 'attr'){
+    body += '<button class="btn btn-g" onclick="if(G.res.xp>=300){G.res.xp-=300;G.heroes[' + idx + '].lv++;saveG();updHud();openHeroProfile(' + idx + ',\'attr\');}else{alert(\'Za mało XP Bohatera!\');}">⬆️ Ulepsz Poziom za XP (300 XP • Masz: ' + fmtN(G.res.xp) + ')</button>';
+  } else if(sub === 'skills'){
+    body += '<div class="grid2"><div class="box"><b>⚔️ Atak Ekspedycji</b><br>Obrażenia: <b>' + (140 + h.lv*12) + '%</b></div><div class="box"><b>🐻 Bonus Rajdu</b><br>Obrażenia Bossa: <b>+' + (15 + h.stars*5) + '%</b></div></div>';
+  } else {
+    body += '<div class="grid2"><div class="box">🪖 Hełm <b>Poz.' + h.lv + '</b></div><div class="box">🛡️ Zbroja <b>Poz.' + h.lv + '</b></div><div class="box">🧤 Rękawice <b>Poz.' + h.lv + '</b></div><div class="box">👢 Buty <b>Poz.' + h.lv + '</b></div></div>';
+  }
+  body += '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:10px">' +
+    '<button class="btn" onclick="openHeroProfile(' + idx + ',\'attr\')">Atrybuty</button>' +
+    '<button class="btn" onclick="openHeroProfile(' + idx + ',\'skills\')">Umiejętności</button>' +
+    '<button class="btn" onclick="openHeroProfile(' + idx + ',\'gear\')">Ekwipunek</button></div>';
+  bd.innerHTML = body;
 }
 
-function trainUnit(u){
-  if(G.trainQ[u]) return alert('Szkolenie tej jednostki już trwa!');
-  if(G.res.food < 1000) return alert('Za mało Zboża!');
-  G.res.food -= 1000;
-  G.trainQ[u] = {cnt:50, end:Date.now()+15000, dur:15};
-  document.getElementById('pop').style.display = 'none';
-  saveG(); updHud();
-}
-function startTech(){
-  if(G.techQ) return alert('Badania już trwają!');
-  if(G.res.wood < 1500) return alert('Za mało Drewna!');
-  G.res.wood -= 1500;
-  G.techQ = {name:'Taktyka Pustynna', end:Date.now()+20000, dur:20};
-  document.getElementById('pop').style.display = 'none';
-  saveG(); updHud();
-}
-function dMode(m, b){
-  document.querySelectorAll('.dtabs button').forEach(function(x){x.classList.remove('act');});
-  b.classList.add('act');
-  document.getElementById('d-city').style.display = m === 'city' ? 'block' : 'none';
-  document.getElementById('d-wild').style.display = m === 'wild' ? 'block' : 'none';
-}
-function updDrawer(){
-  var now = Date.now();
-  document.getElementById('d-bcnt').textContent = (G.buildQ ? '1/2' : '0/2');
-  var bPct = G.buildQ ? Math.min(100, 100 - ((G.buildQ.end - now) / (G.buildQ.dur * 10))) : 0;
-  document.getElementById('d-build').innerHTML = '<div class="drow"><div style="flex:1"><div>' + (G.buildQ ? G.buildQ.name + ' → Poz.' + G.buildQ.lv : 'Wolne miejsce budowy') + '</div><div class="prog"><div style="width:' + bPct + '%"></div><span>' + (G.buildQ ? fmtT((G.buildQ.end - now)/1000) : 'Dostępne') + '</span></div></div></div>';
-  var trList = [{k:'inf',n:'Piechur ('+G.troops.inf+')'},{k:'cav',n:'Lansjer ('+G.troops.cav+')'},{k:'arc',n:'Łucznik ('+G.troops.arc+')'}];
-  document.getElementById('d-train').innerHTML = trList.map(function(t){
-    var q = G.trainQ[t.k], pct = q ? Math.min(100, 100 - ((q.end - now) / (q.dur * 10))) : 0;
-    return '<div class="drow"><div style="flex:1"><div>' + t.n + '</div><div class="prog"><div style="width:' + pct + '%"></div><span>' + (q ? fmtT((q.end - now)/1000) : 'Gotowe do akcji') + '</span></div></div></div>';
-  }).join('');
-  var tPct = G.techQ ? Math.min(100, 100 - ((G.techQ.end - now) / (G.techQ.dur * 10))) : 0;
-  document.getElementById('d-tech').innerHTML = '<div class="drow"><div style="flex:1"><div>' + (G.techQ ? G.techQ.name : 'Brak aktywnych badań') + '</div><div class="prog"><div style="width:' + tPct + '%"></div><span>' + (G.techQ ? fmtT((G.techQ.end - now)/1000) : 'Bezczynny') + '</span></div></div></div>';
+function openTab(tab, btn){
+  if(btn){ document.querySelectorAll('.mbtn').forEach(function(b){b.classList.remove('act');}); btn.classList.add('act'); }
+  var m = document.getElementById('modal'), bd = document.getElementById('m-body'), t = document.getElementById('m-title');
+  m.style.display = 'flex';
+  if(tab === 'heroes'){
+    t.textContent = '🦸 Bohaterowie (' + G.heroes.length + ')';
+    bd.innerHTML = '<div class="grid4">' + G.heroes.map(function(h, idx){
+      return '<div class="hcard ' + (h.rar==='SSR'?'h-ssr':'h-sr') + '" onclick="openHeroProfile(' + idx + ',\'attr\')">' +
+        '<div style="display:flex;justify-content:space-between;font-size:10px"><span>' + h.cls + '</span><span style="background:rgba(0,0,0,.6);padding:0 4px;border-radius:4px">' + h.role.split(' ')[0] + '</span></div>' +
+        '<div style="flex:1;background-image:url(\'' + IMG.heroes + '\');background-size:400% 300%;background-position:' + (h.c*33.33) + '% ' + (h.r*50) + '%"></div>' +
+        '<div style="text-align:center;font-size:10px"><b>Poz.' + h.lv + '</b><div style="color:#f4c95d;line-height:1">' + '★★★★★'.slice(0,h.stars) + '</div></div></div>';
+    }).join('') + '</div>' +
+    '<div class="grid2" style="margin-top:8px"><button class="btn" onclick="alert(\'Obóz Szkoleniowy synchronizuje poziomy bohaterów!\')">⛺ Obóz Szkoleniowy</button>' +
+    '<button class="btn btn-g" onclick="if(G.res.gems>=200){G.res.gems-=200;G.res.xp+=1000;saveG();updHud();alert(\'Zrekrutowano wsparcie i +1000 XP!\');}">🔑 Rekrutuj (200 💎)</button></div>';
+  } else if(tab === 'conquest'){
+    t.textContent = '⚔️ Podbój — Etap ' + G.stage;
+    bd.innerHTML = '<div class="box" style="background:linear-gradient(#4a3828,#2b2016);color:#fff;padding:12px">' +
+      '<h3>🏰 Twierdza Pustyni — Etap ' + G.stage + '</h3><p style="font-size:11px;margin:6px 0">Pasywny łup: <b>' + fmtN(G.afk) + ' 🌾</b></p>' +
+      '<button class="btn btn-g" onclick="G.res.food+=Math.floor(G.afk);G.res.xp+=250;G.afk=0;saveG();updHud();openTab(\'conquest\')">📦 Odbierz Łup Karawany (+250 XP)</button>' +
+      '<button class="btn" style="background:linear-gradient(#d94838,#7d1c12)" onclick="G.stage++;G.res.gems+=30;G.res.xp+=500;saveG();updHud();openTab(\'conquest\')">⚔️ Wyzwanie: Bitwa 5 Bohaterów</button></div>';
+  } else if(tab === 'beartrap'){
+    t.textContent = '🐻 Pułapka Sojuszu (Bear Trap)';
+    bd.innerHTML = '<div class="box"><h3>🐻 Wielki Niedźwiedź Pustyni</h3><p style="margin:6px 0">Wybierz bohaterów z ikoną <b>🐻</b> (Jabel, Saul, Chenko), aby zadać maksymalne obrażenia!</p>' +
+      '<button class="btn btn-g" onclick="G.res.gems+=50;G.res.xp+=600;saveG();updHud();alert(\'Rajd Bear Trap zakończony! +50 💎 +600 XP\')">🚩 Rozpocznij Rajd Bear Trap</button></div>';
+  } else if(tab === 'bag'){
+    t.textContent = '🎒 Plecak';
+    bd.innerHTML = '<div class="grid2"><div class="box">🌾 Zboże: <b>' + fmtN(G.res.food) + '</b></div><div class="box">🪵 Drewno: <b>' + fmtN(G.res.wood) + '</b></div><div class="box">🪨 Kamień: <b>' + fmtN(G.res.stone) + '</b></div><div class="box">📘 XP Bohatera: <b>' + fmtN(G.res.xp) + '</b></div></div>';
+  } else if(tab === 'alliance'){
+    t.textContent = '🛡️ Sojusz [ICE]';
+    bd.innerHTML = '<div class="box"><p>Sztandary Sojuszu zajmują kwadratowe strefy <b>7×7 kafelków</b> na mapie świata.</p>' +
+      '<button class="btn" style="background:#c43124" onclick="m.style.display=\'none\';enemyAtk=true">🚨 Testuj Alarm Ataku Wroga</button>' +
+      '<button class="btn btn-g" onclick="enemyAtk=false">✅ Wyłącz Alarm</button></div>';
+  } else {
+    t.textContent = '📜 ' + tab.toUpperCase();
+    bd.innerHTML = '<div class="box"><b>Bonusy królestwa i wydarzeń</b><button class="btn btn-g" onclick="G.res.gems+=100;saveG();updHud();alert(\'Odebrano 100 Diamentów!\')">Odbierz 100 💎</button></div>';
+  }
 }
 
-var MARCHES = [
-  {type:'own', x1:800, y1:800, x2:610, y2:640, t:'Ty (Zbiórka Zboża)'},
-  {type:'ally', x1:960, y1:710, x2:730, y2:580, t:'[ICE] Sojusznik'},
-  {type:'other', x1:500, y1:950, x2:690, y2:1010, t:'Obcy gracz'}
-];
-var W_OBJS = [
-  {name:'Oaza Zboża Poz.4', x:610, y:640, c:0, r:1},
-  {name:'Kopalnia Żelaza Poz.3', x:980, y:680, c:2, r:1},
-  {name:'Obóz Bandytów Poz.12', x:690, y:1010, c:0, r:2},
-  {name:'Wielki Skorpion (Boss)', x:920, y:960, c:1, r:2}
-];
-var wBg = new Image(), wObjImg = new Image(), dashOff = 0;
+var wZoom = 1, srvView = false, enemyAtk = false, dashOff = 0, selTile = {x:600, y:600};
+var wCan = document.getElementById('wcan'), wCtx = wCan.getContext('2d'), wBg = new Image(), wObjs = new Image();
 wBg.src = IMG.world;
 function toggleWorld(btn){
-  var toW = btn.dataset.m !== 'world';
-  btn.dataset.m = toW ? 'world' : 'city';
-  btn.innerHTML = toW ? '🏰<span>Miasto</span>' : '🗺️<span>Świat</span>';
+  var toW = btn.dataset.m !== 'w'; btn.dataset.m = toW ? 'w' : 'c';
+  btn.innerHTML = toW ? '🏰<span>Miasto</span>' : '🗺️<span>Mapa</span>';
   document.getElementById('world-wrap').style.display = toW ? 'block' : 'none';
+  document.getElementById('w-zoom').style.display = toW ? 'flex' : 'none';
   document.getElementById('coords').style.display = toW ? 'block' : 'none';
-  if(toW){
-    var w = document.getElementById('world-wrap');
-    w.scrollLeft = 610; w.scrollTop = 600;
-  }
+  if(toW){ var w = document.getElementById('world-wrap'); w.scrollLeft = 420; w.scrollTop = 420; }
 }
-function simAttack(on, sec){
-  MARCHES = MARCHES.filter(function(m){return m.type !== 'enemy';});
-  if(on) MARCHES.push({type:'enemy', x1:1120, y1:520, x2:800, y2:800, t:'Wróg (Atak na miasto!)', sec:sec || 52});
-}
+function setZoom(f){ wZoom = Math.max(0.45, Math.min(1.6, wZoom * f)); wCan.style.width = (1200*wZoom)+'px'; wCan.style.height = (1200*wZoom)+'px'; }
+function toggleServers(){ srvView = !srvView; document.getElementById('coords').textContent = srvView ? '🌐 Mapa Kontynentu (Serwery #47–#55 • Przejście zablokowane poza SvS)' : '🔍 Serwer #51 • X:' + selTile.x + ' Y:' + selTile.y; }
 function onWorldTap(e){
   var r = e.currentTarget.getBoundingClientRect();
-  var wx = Math.round(e.clientX - r.left), wy = Math.round(e.clientY - r.top);
-  document.getElementById('coords').textContent = '🔍 #51 X:' + Math.floor(wx/2) + ' Y:' + Math.floor(wy/2);
-  MARCHES[0].x2 = wx; MARCHES[0].y2 = wy; MARCHES[0].t = 'Ty (Marsz X:' + Math.floor(wx/2) + ' Y:' + Math.floor(wy/2) + ')';
+  selTile.x = Math.floor(((e.clientX - r.left) / r.width) * 1200);
+  selTile.y = Math.floor(((e.clientY - r.top) / r.height) * 1200);
+  document.getElementById('coords').textContent = srvView ? '🔒 Inny Serwer — Przejście zablokowane (tylko SvS)' : '🔍 Serwer #51 • X:' + selTile.x + ' Y:' + selTile.y;
 }
-var wCan = document.getElementById('wcan'), wCtx = wCan.getContext('2d');
-var M_COLS = {own:'#39e639', ally:'#38b6ff', other:'#ffffff', enemy:'#ff2a2a'};
 function drawWorld(){
-  dashOff = (dashOff - 0.6) % 24;
-  wCtx.fillStyle = '#c4a373';
-  wCtx.fillRect(0, 0, 1600, 1600);
-  if(wBg.complete && wBg.naturalWidth) wCtx.drawImage(wBg, 0, 0, 1600, 1600);
-  wCtx.strokeStyle = 'rgba(56,182,255,0.75)';
-  wCtx.lineWidth = 4;
-  wCtx.strokeRect(560, 560, 500, 500);
-  if(wObjImg.complete && wObjImg.naturalWidth){
-    var sw = wObjImg.width / 4, sh = wObjImg.height / 4;
-    W_OBJS.forEach(function(o){
-      wCtx.drawImage(wObjImg, o.c * sw, o.r * sh, sw, sh, o.x - 42, o.y - 42, 84, 84);
-      wCtx.fillStyle = 'rgba(36,27,19,0.88)';
-      wCtx.fillRect(o.x - 54, o.y + 38, 108, 18);
-      wCtx.fillStyle = '#fff';
-      wCtx.font = 'bold 10px sans-serif';
-      wCtx.textAlign = 'center';
-      wCtx.fillText(o.name, o.x, o.y + 50);
-    });
-    wCtx.drawImage(wObjImg, 0, 0, sw, sh, 748, 748, 104, 104);
+  dashOff = (dashOff - 0.5) % 20;
+  wCtx.fillStyle = '#c5a474'; wCtx.fillRect(0, 0, 1200, 1200);
+  if(srvView){
+    for(var gx=0; gx<3; gx++) for(var gy=0; gy<3; gy++){
+      var id = 47 + gy*3 + gx, bx = gx*400, by = gy*400;
+      wCtx.strokeStyle = '#594330'; wCtx.lineWidth = 4; wCtx.strokeRect(bx+4, by+4, 392, 392);
+      wCtx.fillStyle = id===51 ? 'rgba(41,136,156,0.28)' : 'rgba(0,0,0,0.22)'; wCtx.fillRect(bx+4, by+4, 392, 392);
+      wCtx.fillStyle = '#fff'; wCtx.font = 'bold 18px sans-serif'; wCtx.textAlign = 'center';
+      wCtx.fillText('Serwer #' + id + (id===51?' (Twój)':' 🔒'), bx+200, by+205);
+    }
+    requestAnimationFrame(drawWorld); return;
   }
-  var atk = false, minS = 999;
-  MARCHES.forEach(function(m){
-    if(m.type === 'enemy'){ atk = true; minS = Math.min(minS, m.sec || 52); }
+  if(wBg.complete && wBg.naturalWidth) wCtx.drawImage(wBg, 0, 0, 1200, 1200);
+  wCtx.strokeStyle = 'rgba(0,0,0,0.08)'; wCtx.lineWidth = 1;
+  for(var i=0; i<=1200; i+=20){ wCtx.beginPath(); wCtx.moveTo(i,0); wCtx.lineTo(i,1200); wCtx.stroke(); wCtx.beginPath(); wCtx.moveTo(0,i); wCtx.lineTo(1200,i); wCtx.stroke(); }
+  wCtx.fillStyle = 'rgba(56,182,255,0.22)'; wCtx.strokeStyle = '#38b6ff'; wCtx.lineWidth = 2;
+  wCtx.fillRect(360, 460, 140, 140); wCtx.strokeRect(360, 460, 140, 140);
+  wCtx.strokeStyle = 'rgba(220,40,40,0.6)'; wCtx.strokeRect(480, 480, 240, 240);
+  wCtx.fillStyle = '#7a3b2e'; wCtx.fillRect(540, 540, 120, 120); wCtx.strokeStyle = '#f4c95d'; wCtx.strokeRect(540, 540, 120, 120);
+  wCtx.fillStyle = '#fff'; wCtx.font = 'bold 12px sans-serif'; wCtx.textAlign = 'center'; wCtx.fillText('👑 ZAMEK KRÓLEWSKI (6×6)', 600, 605);
+  var towers = [[480,480],[660,480],[480,660],[660,660]];
+  towers.forEach(function(tw, idx){
+    wCtx.fillStyle = '#4a3828'; wCtx.fillRect(tw[0], tw[1], 60, 60); wCtx.strokeRect(tw[0], tw[1], 60, 60);
+    wCtx.fillStyle = '#f4c95d'; wCtx.fillText('Wieża '+(idx+1), tw[0]+30, tw[1]+34);
+  });
+     var lines = [
+    {c:'#39e639',x1:420,y1:520,x2:selTile.x,y2:selTile.y},
+    {c:'#38b6ff',x1:460,y1:560,x2:600,y2:600},
+    {c:'#ffffff',x1:300,y1:700,x2:440,y2:680}
+  ];
+  if(enemyAtk) lines.push({c:'#ff2a2a',x1:820,y1:380,x2:420,y2:520});
+  lines.forEach(function(l){
     wCtx.save();
-    wCtx.strokeStyle = M_COLS[m.type] || '#fff';
-    wCtx.lineWidth = 4;
-    wCtx.setLineDash([12, 7]);
+    wCtx.strokeStyle = l.c;
+    wCtx.lineWidth = 3;
+    wCtx.setLineDash(new Array(10, 6));
     wCtx.lineDashOffset = dashOff;
-    wCtx.beginPath(); wCtx.moveTo(m.x1, m.y1); wCtx.lineTo(m.x2, m.y2); wCtx.stroke();
+    wCtx.beginPath();
+    wCtx.moveTo(l.x1, l.y1);
+    wCtx.lineTo(l.x2, l.y2);
+    wCtx.stroke();
     wCtx.restore();
   });
-  wCtx.fillStyle = 'rgba(36,27,19,0.92)';
-  wCtx.fillRect(742, 848, 116, 22);
-  wCtx.fillStyle = '#f3c65f';
-  wCtx.font = 'bold 11px sans-serif';
-  wCtx.textAlign = 'center';
-  wCtx.fillText('1 Moje miasto', 800, 863);
-  document.getElementById('atk-frame').style.display = atk ? 'block' : 'none';
-  document.getElementById('atk-badge').style.display = atk ? 'block' : 'none';
-  if(atk) document.getElementById('atk-t').textContent = '00:00:' + String(minS).padStart(2, '0');
+  wCtx.strokeStyle = '#f4c95d';
+  wCtx.lineWidth = 2;
+  wCtx.strokeRect(Math.floor(selTile.x/20)*20, Math.floor(selTile.y/20)*20, 20, 20);
+  document.getElementById('atk-frame').style.display = enemyAtk ? 'block' : 'none';
   requestAnimationFrame(drawWorld);
 }
-function openTab(tab, btn){
-  if(btn){
-    document.querySelectorAll('#nav button').forEach(function(b){b.classList.remove('act');});
-    btn.classList.add('act');
-  }
-  var m = document.getElementById('modal'), b = document.getElementById('m-body'), t = document.getElementById('m-title');
-  m.style.display = 'flex';
-  if(tab === 'conquest'){
-    var rate = 1200 + G.stage * 320;
-    t.textContent = '⚔️ Podbój — Etap ' + G.stage;
-    b.innerHTML = '<div class="box" style="background:linear-gradient(#3b4d5e,#263340);color:#fff;padding:14px">' +
-      '<h3>🏰 Twierdza Etapu ' + G.stage + '</h3>' +
-      '<p style="margin:6px 0;font-size:11px">Karawana eskortuje łupy • Stawka: <b>' + fmtN(rate) + ' Zboża / godz.</b></p>' +
-      '<div style="display:flex;justify-content:center;gap:6px;margin:10px 0">' +
-      [G.stage-1, G.stage, G.stage+1, G.stage+2].filter(function(x){return x>0;}).map(function(s){
-        return '<span style="padding:4px 8px;border-radius:10px;background:' + (s===G.stage?'#f3c65f;color:#2b2117;font-weight:700':'rgba(0,0,0,.45)') + '">' + s + '</span>';
-      }).join('') + '</div>' +
-      '<button class="btn btn-g" onclick="G.res.food+=Math.floor(G.afkFood);G.afkFood=0;saveG();updHud();openTab(\'conquest\')">📦 Odbierz Pasywny Dochód (' + fmtN(G.afkFood) + ' 🌾)</button>' +
-      '<button class="btn" onclick="if(getPwr()>=G.stage*800){G.stage++;G.res.gems+=25;saveG();updHud();openTab(\'conquest\');}else{alert(\'Za mała Moc! Wymagane: \'+(G.stage*800));}">⚔️ Podbij Etap ' + G.stage + ' (Moc ' + (G.stage*800) + ')</button></div>';
-  }
-  if(tab === 'heroes'){
-    t.textContent = '🦸 Bohaterowie i Obóz Szkoleniowy';
-    b.innerHTML = '<div style="display:flex;gap:6px;margin-bottom:8px">' +
-      '<button class="btn" style="margin:0" onclick="recruitHero()">🔑 Rekrutacja (200 💎)</button>' +
-      '<button class="btn btn-g" style="margin:0" onclick="campSync()">⛺ Obóz Szkoleniowy</button></div>' +
-      '<div class="grid">' + G.heroes.map(function(h, idx){
-        var stars = '★★★★★'.slice(0, h.stars);
-        return '<div class="box" onclick="lvlUpHero(' + idx + ')">' +
-          '<div style="font-size:10px;color:#2b8a9e;font-weight:700">' + h.cls + ' [' + h.rar + ']</div>' +
-          '<b style="font-size:13px">' + h.name + '</b>' +
-          '<div style="color:#d48806;margin:3px 0">' + stars + '</div>' +
-          '<div>Poz. <b>' + h.lv + '</b></div>' +
-          '<div style="font-size:10px;color:#6e5841;margin-top:2px">Dotknij: Ulepsz (300 🌾)</div></div>';
-      }).join('') + '</div>';
-  }
-  if(tab === 'bag'){
-    t.textContent = '🎒 Plecak';
-    b.innerHTML = '<div style="display:flex;gap:4px;margin-bottom:8px;overflow-x:auto">' +
-      ['Zasoby','Przyśpiesz','Dochód','Ekwipunek','Inne'].map(function(k, i){
-        return '<button style="padding:5px 9px;border:none;border-radius:6px;font-weight:700;background:' + (i===0?'#2b8a9e;color:#fff':'#cbb898;color:#3b2e23') + '">' + k + '</button>';
-      }).join('') + '</div>' +
-      '<div class="grid">' +
-      '<div class="box">🌾 Zboże<br><b>' + fmtN(G.res.food) + '</b></div>' +
-      '<div class="box">🪵 Drewno<br><b>' + fmtN(G.res.wood) + '</b></div>' +
-      '<div class="box">🪨 Kamień<br><b>' + fmtN(G.res.stone) + '</b></div>' +
-      '<div class="box">⛓️ Żelazo<br><b>' + fmtN(G.res.iron) + '</b></div>' +
-      '<div class="box">⏩ 5 min.<br><b>x27</b></div>' +
-      '<div class="box">🔑 Złoty Klucz<br><b>x5</b></div></div>';
-  }
-  if(tab === 'shop'){
-    t.textContent = '⚖️ Sklep — Wędrowny Handlarz';
-    b.innerHTML = '<div style="background:#b83227;color:#fff;padding:6px;border-radius:6px;text-align:center;font-weight:700;margin-bottom:8px">🎪 Zniżki do -60% • Odnowienie za 07:07:36</div>' +
-      '<div class="grid">' +
-      '<div class="box"><span style="background:#c0392b;color:#fff;padding:1px 5px;border-radius:4px">-60%</span><br>🌾 10K<br><button class="btn" onclick="if(G.res.gems>=2){G.res.gems-=2;G.res.food+=10000;saveG();updHud();openTab(\'shop\');}">💎 2</button></div>' +
-      '<div class="box"><span style="background:#c0392b;color:#fff;padding:1px 5px;border-radius:4px">-60%</span><br>🪵 10K<br><button class="btn" onclick="if(G.res.gems>=2){G.res.gems-=2;G.res.wood+=10000;saveG();updHud();openTab(\'shop\');}">💎 2</button></div>' +
-      '<div class="box"><span style="background:#27ae60;color:#fff;padding:1px 5px;border-radius:4px">-40%</span><br>🪨 5K<br><button class="btn" onclick="if(G.res.gems>=5){G.res.gems-=5;G.res.stone+=5000;saveG();updHud();openTab(\'shop\');}">💎 5</button></div></div>';
-  }
-  if(tab === 'alliance'){
-    t.textContent = '🛡️ Sojusz [ICE]';
-    b.innerHTML = '<div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px">' +
-      '<div class="box">⚔️ <b>Wojna Sojuszu</b><br><span style="font-size:10px">Aktywne rajdy: 2</span></div>' +
-      '<div class="box">🎁 <b>Skrzynie Łupów</b><br><span style="font-size:10px">Do odebrania: 3</span></div>' +
-      '<div class="box">🚩 <b>Terytorium</b><br><span style="font-size:10px">Sztandary: 4/10</span></div>' +
-      '<div class="box">📘 <b>Technologia</b><br><span style="font-size:10px">Wpłaty dzienne</span></div></div>' +
-      '<button class="btn" style="background:#b83227" onclick="m.style.display=\'none\';simAttack(true,52)">🚨 Testuj Alarm Ataku Wroga (52s)</button>' +
-      '<button class="btn btn-g" onclick="simAttack(false)">✅ Wyłącz Alarm Ataku</button>';
-  }
-
-  if(tab === 'mail'){
-    t.textContent = '✉️ Poczta Królestwa';
-    b.innerHTML = '<div class="box" style="text-align:left;margin-bottom:8px">' +
-      '<b>[System] Założenie Osady na Pustyni</b>' +
-      '<p style="margin:4px 0;font-size:11px">Odbierz przydział startowy za wybudowanie Cytadeli.</p>' +
-      '<button class="btn btn-g" onclick="G.res.gems+=150;saveG();updHud();alert(\'Odebrano 150 Diamentów!\')">Odbierz 150 💎</button></div>';
-  }
-  if(tab === 'orders'){
-    t.textContent = '📜 Rozkaz Lorda';
-    b.innerHTML = '<div class="box" style="text-align:left">' +
-      '<b>Dekret Produkcji i Szybkiego Marszu</b>' +
-      '<p style="margin:4px 0;font-size:11px">Natychmiast zbiera 2-godzinną produkcję ze wszystkich kopalń w mieście.</p>' +
-      '<button class="btn" onclick="G.res.food+=2500;G.res.wood+=2500;saveG();updHud();alert(\'Zebrano 2 500 Zboża i Drewna!\')">⚡ Wydaj Rozkaz</button></div>';
-  }
-}
-function recruitHero(){
-  if(G.res.gems < 200) return alert('Za mało Diamentów!');
-  G.res.gems -= 200;
-  var pool = [
-    {name:'Helga',rar:'SSR',cls:'Piechota',lv:1,stars:3,pwr:1950},
-    {name:'Saul',rar:'SSR',cls:'Łucznicy',lv:1,stars:3,pwr:1900},
-    {name:'Gordon',rar:'SR',cls:'Piechota',lv:1,stars:2,pwr:1150}
-  ];
-  var pick = pool[Math.floor(Math.random() * pool.length)];
-  G.heroes.push(pick);
-  saveG(); updHud(); openTab('heroes');
-}
-function lvlUpHero(idx){
-  if(G.res.food < 300) return alert('Za mało Zboża!');
-  G.res.food -= 300;
-  G.heroes[idx].lv++;
-  saveG(); updHud(); openTab('heroes');
-}
-function campSync(){
-  var maxLv = 1;
-  G.heroes.forEach(function(h){if(h.lv > maxLv) maxLv = h.lv;});
-  G.heroes.forEach(function(h){h.lv = maxLv;});
-  saveG(); updHud(); openTab('heroes');
-  alert('Obóz Szkoleniowy zrównał wszystkich bohaterów do poziomu ' + maxLv + '!');
-}
-setInterval(function(){
-  var now = Date.now();
-  G.afkFood += (1200 + G.stage * 320) / 3600;
-  if(G.buildQ && now >= G.buildQ.end){
-    G.bldgs[G.buildQ.id] = G.buildQ.lv;
-    G.buildQ = null;
-    saveG(); updHud(); renderCity();
-  }
-  ['inf','cav','arc'].forEach(function(k){
-    if(G.trainQ[k] && now >= G.trainQ[k].end){
-      G.troops[k] += G.trainQ[k].cnt;
-      G.trainQ[k] = null;
-      saveG(); updHud();
-    }
-  });
-  if(G.techQ && now >= G.techQ.end){
-    G.tech.battle++;
-    G.techQ = null;
-    saveG(); updHud();
-  }
-  if(G.buildQ && document.getElementById('world-wrap').style.display !== 'block') renderCity();
-  updDrawer();
-  document.getElementById('d-mcnt').textContent = MARCHES.length + '/6';
-  document.getElementById('d-march').innerHTML = MARCHES.map(function(m){
-    return '<div class="drow"><b>' + m.t + '</b></div>';
-  }).join('');
-}, 1000);
-
-var ALL_IMGS = [
-  './image_24b389c6.jpg','./image_3c11bea9.jpg','./image_4ee6889e.jpg','./image_540e2276.jpg',
-  './image_5e382db2.jpg','./image_5f5707b4.jpg','./image_6f2b8a4a.jpg','./image_70a7940c.jpg',
-  './image_70de4132.jpg','./image_832d1005.jpg','./image_850becc4.jpg','./image_90e1de76.jpg',
-  './image_92c05d59.jpg','./image_c031bcf.jpg','./image_c574c4b.jpg','./image_cad9e0fc.jpg',
-  './image_cbb7cec6.jpg','./image_cbcd9c06.jpg','./image_dc2d9e2.jpg','./image_f1f381fb.jpg'
-];
-var SHEETS = JSON.parse(localStorage.getItem('pf_sheets_v1') || '{}');
-if(SHEETS.city) IMG.city = SHEETS.city;
-if(SHEETS.world){ IMG.world = SHEETS.world; wBg.src = SHEETS.world; }
-document.getElementById('r-tools').insertAdjacentHTML('afterbegin', '<button class="tbtn" onclick="openSheetPicker()" title="Przypisz grafiki">🖼️</button>');
-
-window.openSheetPicker = function(){
-  var m = document.getElementById('modal'), b = document.getElementById('m-body'), t = document.getElementById('m-title');
-  m.style.display = 'flex';
-  t.textContent = '🖼️ Podłącz swoje grafiki (wycina czarne tło)';
-  b.innerHTML = '<div class="grid">' + ALL_IMGS.map(function(src){
-    return '<div class="box" style="padding:4px">' +
-      '<img src="' + src + '" style="width:100%;height:62px;object-fit:contain;background:#1c1510;border-radius:4px">' +
-      '<button class="btn" style="padding:3px;font-size:10px;margin-top:3px" onclick="bindSheet(\'city\',\'' + src + '\')">🏰 Mapa Osady</button>' +
-      '<button class="btn" style="padding:3px;font-size:10px;margin-top:3px" onclick="bindSheet(\'world\',\'' + src + '\')">🗺️ Mapa Świata</button>' +
-      '<button class="btn" style="padding:3px;font-size:10px;margin-top:3px" onclick="bindSheet(\'heroes\',\'' + src + '\')">🦸 Bohaterowie</button>' +
-      '<button class="btn" style="padding:3px;font-size:10px;margin-top:3px" onclick="bindSheet(\'items\',\'' + src + '\')">🎒 Ikony Plecaka</button>' +
-      '<button class="btn" style="padding:3px;font-size:10px;margin-top:3px" onclick="bindSheet(\'conq\',\'' + src + '\')">⚔️ Tło Podboju</button>' +
-    '</div>';
-  }).join('') + '</div>';
-};
-
-window.bindSheet = function(slot, src){
-  if(slot === 'city' || slot === 'world' || slot === 'conq'){
-    SHEETS[slot] = src;
-    localStorage.setItem('pf_sheets_v1', JSON.stringify(SHEETS));
-    if(slot === 'city'){ IMG.city = src; renderCity(); }
-    if(slot === 'world'){ IMG.world = src; wBg.src = src; }
-    alert('Przypisano grafikę!');
-  } else {
-    stripBlack(src, function(cleanPng){
-      SHEETS[slot] = cleanPng;
-      localStorage.setItem('pf_sheets_v1', JSON.stringify(SHEETS));
-      alert('Wycięto czarne tło i przypisano arkusz!');
-    });
-  }
-};
-
-var origOpenTab = openTab;
-window.openTab = function(tab, btn){
-  origOpenTab(tab, btn);
-  var b = document.getElementById('m-body');
-  if(tab === 'heroes' && SHEETS.heroes){
-    b.querySelectorAll('.grid .box').forEach(function(card, idx){
-      var col = idx % 4, row = Math.floor(idx / 4);
-      card.insertAdjacentHTML('afterbegin', '<div style="width:74px;height:74px;margin:0 auto 4px;background-image:url(\'' + SHEETS.heroes + '\');background-size:400% 300%;background-position:' + (col*33.33) + '% ' + (row*50) + '%"></div>');
-    });
-  }
-  if(tab === 'bag' && SHEETS.items){
-    b.querySelectorAll('.grid .box').forEach(function(card, idx){
-      var col = idx % 4, row = Math.floor(idx / 4);
-      card.insertAdjacentHTML('afterbegin', '<div style="width:56px;height:56px;margin:0 auto 4px;background-image:url(\'' + SHEETS.items + '\');background-size:400% 400%;background-position:' + (col*33.33) + '% ' + (row*33.33) + '%"></div>');
-    });
-  }
-  if(tab === 'conquest' && SHEETS.conq){
-    var box = b.querySelector('.box');
-    if(box) box.style.background = 'linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.7)),url(\'' + SHEETS.conq + '\') center/cover';
-  }
-};
 
 stripBlack('./image_832d1005.jpg', function(u){ IMG.bldg = u; renderCity(); });
-stripBlack('./image_c574c4b.jpg', function(u){ wObjImg.src = u; });
-
+stripBlack('./image_f1f381fb.jpg', function(u){ IMG.heroes = u; });
+stripBlack('./image_c574c4b.jpg', function(u){ wObjs.src = u; });
+setInterval(function(){ G.afk += 0.5; updHud(); }, 1000);
 var cw = document.getElementById('city-wrap');
-cw.scrollLeft = 220;
-cw.scrollTop = 60;
+cw.scrollLeft = 240;
+cw.scrollTop = 40;
 updHud();
 renderCity();
-updDrawer();
 drawWorld();
 </script>
 </body>
